@@ -1,0 +1,1662 @@
+{
+  "migrated_on": "2026-11-02",
+  "layout_version": 2,
+  "frame_count": 331,
+  "moves": [
+    {
+      "from": "res/yier/action/default_0.png",
+      "to": "res/yier/action/00_默认/0000.png",
+      "sha256": "148282a381310f4112903395cce1746249ec2ee4f71ce1f9fcf05bf81ee2f827"
+    },
+    {
+      "from": "res/yier/action/default_1.png",
+      "to": "res/yier/action/00_默认/0001.png",
+      "sha256": "60a65dac16b81e557944319afad5632c193408f2816f6307fe444287e1b4653c"
+    },
+    {
+      "from": "res/yier/action/default_10.png",
+      "to": "res/yier/action/00_默认/0010.png",
+      "sha256": "efdc44cd16b1222ce0ab6169f9d3f2d8cea00f16c039563abbf6139f2cadb923"
+    },
+    {
+      "from": "res/yier/action/default_11.png",
+      "to": "res/yier/action/00_默认/0011.png",
+      "sha256": "8ac3349e63e0f977651f6cced5b3bae75dbe83d5c6cf7d62af29a2f557901403"
+    },
+    {
+      "from": "res/yier/action/default_12.png",
+      "to": "res/yier/action/00_默认/0012.png",
+      "sha256": "97c235d61abe8b59816e4a48e699afef4ac41877dab5e6d95f775056f3cf98db"
+    },
+    {
+      "from": "res/yier/action/default_13.png",
+      "to": "res/yier/action/00_默认/0013.png",
+      "sha256": "25a150f0eada50f001729bd3281a8c43e941a760744dffa13deb932e0e36cd2c"
+    },
+    {
+      "from": "res/yier/action/default_14.png",
+      "to": "res/yier/action/00_默认/0014.png",
+      "sha256": "ed6bfc5016c7760886416c25362b588c72a6a41e0115ea2fbce5e4f2caa9bfbc"
+    },
+    {
+      "from": "res/yier/action/default_15.png",
+      "to": "res/yier/action/00_默认/0015.png",
+      "sha256": "8c37e2e501ec74d424efd349f4cdd61bef4e53c03f5ee236cdd9e4f6eb11a744"
+    },
+    {
+      "from": "res/yier/action/default_2.png",
+      "to": "res/yier/action/00_默认/0002.png",
+      "sha256": "dcb29979a2eb6ae1c903cf1aa8e418d0b96562d6a5239f8b7e2d45747a083726"
+    },
+    {
+      "from": "res/yier/action/default_3.png",
+      "to": "res/yier/action/00_默认/0003.png",
+      "sha256": "0ca789cced81ab64090030b29031322182dfdf91041885ba3ab91b3e3f97c2d5"
+    },
+    {
+      "from": "res/yier/action/default_4.png",
+      "to": "res/yier/action/00_默认/0004.png",
+      "sha256": "11225b4a1adfa54bc08ec3c2a54d38c96ea8aa2bab9a10f95269e39dbe4530e4"
+    },
+    {
+      "from": "res/yier/action/default_5.png",
+      "to": "res/yier/action/00_默认/0005.png",
+      "sha256": "f2fc0ec4b5ab88c7a58f048dc510eb3a6518035bda4f7dfead4e1f7ae5ddeb75"
+    },
+    {
+      "from": "res/yier/action/default_6.png",
+      "to": "res/yier/action/00_默认/0006.png",
+      "sha256": "f8511c5254b29cd1fa004331f523b0628f63624cb5aee44045929d7e68f92e73"
+    },
+    {
+      "from": "res/yier/action/default_7.png",
+      "to": "res/yier/action/00_默认/0007.png",
+      "sha256": "457f44e04a68e114366d5c0485177185bf579dbb53a8bd090c999b88e933fe79"
+    },
+    {
+      "from": "res/yier/action/default_8.png",
+      "to": "res/yier/action/00_默认/0008.png",
+      "sha256": "77ca6192ecb36d6e4b7cb17cfab045338646e396196ccddc2a75fae6433432d3"
+    },
+    {
+      "from": "res/yier/action/default_9.png",
+      "to": "res/yier/action/00_默认/0009.png",
+      "sha256": "09cb029df43a1147b473d5990701ed7f4a8357a035623ae4e4f0601371b63bee"
+    },
+    {
+      "from": "res/yier/action/interact2_0.png",
+      "to": "res/yier/action/01_趴桌_透明版/0000.png",
+      "sha256": "59bc59f09e0313a8d3535da6631602d79119c6ad880e81bdb8b241fd82520e30"
+    },
+    {
+      "from": "res/yier/action/interact2_1.png",
+      "to": "res/yier/action/01_趴桌_透明版/0001.png",
+      "sha256": "c51755b9e230bab867914be17dfa7e73bbcc907ab58616ce6a1b8ad4a9395e01"
+    },
+    {
+      "from": "res/yier/action/interact2_10.png",
+      "to": "res/yier/action/01_趴桌_透明版/0010.png",
+      "sha256": "212bdce76f8ca93666ecb737d280269d32416d3667098305522b7dc35e5a7eb8"
+    },
+    {
+      "from": "res/yier/action/interact2_11.png",
+      "to": "res/yier/action/01_趴桌_透明版/0011.png",
+      "sha256": "5833a9aeb2ca5a2d50a6f6729a8255e138024b0c58abec0ee8e20870655928a1"
+    },
+    {
+      "from": "res/yier/action/interact2_12.png",
+      "to": "res/yier/action/01_趴桌_透明版/0012.png",
+      "sha256": "e316ae471300f28e28ff9a962be5ca52ecdf578f92034314f35c5c1153515fa1"
+    },
+    {
+      "from": "res/yier/action/interact2_13.png",
+      "to": "res/yier/action/01_趴桌_透明版/0013.png",
+      "sha256": "51d747a8d9ddcbd1c1e26f35378b7d4721294e68f0b811a49007f3fb289aff4c"
+    },
+    {
+      "from": "res/yier/action/interact2_14.png",
+      "to": "res/yier/action/01_趴桌_透明版/0014.png",
+      "sha256": "fc1798fda741031447a59665bd10222769b4fbb4e358f9dca404680dae96776c"
+    },
+    {
+      "from": "res/yier/action/interact2_15.png",
+      "to": "res/yier/action/01_趴桌_透明版/0015.png",
+      "sha256": "dd0487ee658e8335be13245ffbd7641d4ca640064750b4d85a355e5113338e45"
+    },
+    {
+      "from": "res/yier/action/interact2_16.png",
+      "to": "res/yier/action/01_趴桌_透明版/0016.png",
+      "sha256": "0534163a28c165910ae9a0fc93233e8c7d0cce7484a7aa6bf61b745a164904f1"
+    },
+    {
+      "from": "res/yier/action/interact2_17.png",
+      "to": "res/yier/action/01_趴桌_透明版/0017.png",
+      "sha256": "fc2a72e0caaf2a99e45b7fe4719621d60156339bd599c33fa8375a370c01fddf"
+    },
+    {
+      "from": "res/yier/action/interact2_18.png",
+      "to": "res/yier/action/01_趴桌_透明版/0018.png",
+      "sha256": "d0cd41f1a751debf4cc3f352d618381bcb8c25fafd2e47e3526587871dc88a5d"
+    },
+    {
+      "from": "res/yier/action/interact2_19.png",
+      "to": "res/yier/action/01_趴桌_透明版/0019.png",
+      "sha256": "7ecab9351a65410bfc73ae781f764576333e4d41dfdaaf958e84970c829cf30a"
+    },
+    {
+      "from": "res/yier/action/interact2_2.png",
+      "to": "res/yier/action/01_趴桌_透明版/0002.png",
+      "sha256": "c96f76c5e4976fdae1bd074931bc7577fc9b8399a24195113098789caa4536b2"
+    },
+    {
+      "from": "res/yier/action/interact2_20.png",
+      "to": "res/yier/action/01_趴桌_透明版/0020.png",
+      "sha256": "bc38c4061cada5862166030c2acfa3f0dcb25fbc83e019165a1a6066c756a2aa"
+    },
+    {
+      "from": "res/yier/action/interact2_21.png",
+      "to": "res/yier/action/01_趴桌_透明版/0021.png",
+      "sha256": "e7e32064f58230b5a7bd0113dc07121ee883ae0fc370394d4ad3f7e1a46624bc"
+    },
+    {
+      "from": "res/yier/action/interact2_22.png",
+      "to": "res/yier/action/01_趴桌_透明版/0022.png",
+      "sha256": "2462ec96d655797e1776b0ae3d05eef68901ab3169d6c7992d16c86a25a21a63"
+    },
+    {
+      "from": "res/yier/action/interact2_23.png",
+      "to": "res/yier/action/01_趴桌_透明版/0023.png",
+      "sha256": "2390c45797cf8b3823595315ce91b9409efa079e5f614e0528fa8c2fbb557fa6"
+    },
+    {
+      "from": "res/yier/action/interact2_24.png",
+      "to": "res/yier/action/01_趴桌_透明版/0024.png",
+      "sha256": "62e61c00b5f333272635018974a9c3ad600bcabcb3d5e2743f1c6d54d5f7f282"
+    },
+    {
+      "from": "res/yier/action/interact2_25.png",
+      "to": "res/yier/action/01_趴桌_透明版/0025.png",
+      "sha256": "8344baea574ef06ed55a9c4d47c99a52666bf1123c86216b69a58e09108662e5"
+    },
+    {
+      "from": "res/yier/action/interact2_26.png",
+      "to": "res/yier/action/01_趴桌_透明版/0026.png",
+      "sha256": "87fc5d1437b3a467aca8853ad8b0d8ed6b6396519e596333531d92cfe415d2d2"
+    },
+    {
+      "from": "res/yier/action/interact2_27.png",
+      "to": "res/yier/action/01_趴桌_透明版/0027.png",
+      "sha256": "47737e6f0f0a160681de3746786ac234e9e75039658a05e587cbf1cc029ef761"
+    },
+    {
+      "from": "res/yier/action/interact2_28.png",
+      "to": "res/yier/action/01_趴桌_透明版/0028.png",
+      "sha256": "4106607633c838ebbcedac46330b29e0cf2b3d121ec1600ccce1dc15025733c3"
+    },
+    {
+      "from": "res/yier/action/interact2_29.png",
+      "to": "res/yier/action/01_趴桌_透明版/0029.png",
+      "sha256": "bc7c6d69101693e85818ecb5baa89bd63742bc5a63c16acd9fc0d3f70a89ee02"
+    },
+    {
+      "from": "res/yier/action/interact2_3.png",
+      "to": "res/yier/action/01_趴桌_透明版/0003.png",
+      "sha256": "6fa27ecaacfe0ed8b517047217bc539ed867c976b670190e62b11551298395e5"
+    },
+    {
+      "from": "res/yier/action/interact2_30.png",
+      "to": "res/yier/action/01_趴桌_透明版/0030.png",
+      "sha256": "30da593d1516838fe15635abac6dd3b26623c5838a0a618000874bb521404a07"
+    },
+    {
+      "from": "res/yier/action/interact2_31.png",
+      "to": "res/yier/action/01_趴桌_透明版/0031.png",
+      "sha256": "21c7768cc142055172834c3ae844b8dfb4b9967e813dd66f3070525a14cc8229"
+    },
+    {
+      "from": "res/yier/action/interact2_32.png",
+      "to": "res/yier/action/01_趴桌_透明版/0032.png",
+      "sha256": "39445d4851fa346c893a0a7e08449b134dcdbca17e8b0a6808c318328e84349a"
+    },
+    {
+      "from": "res/yier/action/interact2_33.png",
+      "to": "res/yier/action/01_趴桌_透明版/0033.png",
+      "sha256": "2fe8466231515617cebd794dedf0d45cdfa31d0f2078365de355b454b5933101"
+    },
+    {
+      "from": "res/yier/action/interact2_4.png",
+      "to": "res/yier/action/01_趴桌_透明版/0004.png",
+      "sha256": "75c8b1ed81f69cb4d9bfad3fcf0c29b1b4bc57631326c539d77ac943b6599dae"
+    },
+    {
+      "from": "res/yier/action/interact2_5.png",
+      "to": "res/yier/action/01_趴桌_透明版/0005.png",
+      "sha256": "0bd30730da3e8d164f398bed8cd993f5620c496c6f6ea8adc7ecdeb125219678"
+    },
+    {
+      "from": "res/yier/action/interact2_6.png",
+      "to": "res/yier/action/01_趴桌_透明版/0006.png",
+      "sha256": "2563292bbcd998b22aa100984f19b358417453cb0b68fdd581d1d6c9a27c67d5"
+    },
+    {
+      "from": "res/yier/action/interact2_7.png",
+      "to": "res/yier/action/01_趴桌_透明版/0007.png",
+      "sha256": "9f5e7caec43b8a77e35fff30be4a7bc9ccff47196e3e93883aa3cd4d8f0d6df2"
+    },
+    {
+      "from": "res/yier/action/interact2_8.png",
+      "to": "res/yier/action/01_趴桌_透明版/0008.png",
+      "sha256": "8ef98829d1ef41abf79a53f3bec460ef031943d3e3f078ed3419acaa00e5d444"
+    },
+    {
+      "from": "res/yier/action/interact2_9.png",
+      "to": "res/yier/action/01_趴桌_透明版/0009.png",
+      "sha256": "623f7c172b415285b8e1a4e7d2493119f05e9ecda425edc1cad6f519682c7206"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_001_0.png",
+      "to": "res/yier/action/02_冲鸭/0000.png",
+      "sha256": "479db60ce2e264141594c780971420342261804a8b1020d1c7d14c4d770e2a93"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_001_1.png",
+      "to": "res/yier/action/02_冲鸭/0001.png",
+      "sha256": "cb4e0203b149c669ad54fe72442b7f0e416e6c1a1e8845dbc8c38bee543ee6c6"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_001_10.png",
+      "to": "res/yier/action/02_冲鸭/0010.png",
+      "sha256": "a0462137f7d3312fe9c0443fde22442bfeae822779cb058e4370a91aaf75ff4f"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_001_11.png",
+      "to": "res/yier/action/02_冲鸭/0011.png",
+      "sha256": "5a4b549024ca9287984964cc076aa9a431c55d6e60718c937b10af6379368806"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_001_12.png",
+      "to": "res/yier/action/02_冲鸭/0012.png",
+      "sha256": "6d731f6fb34d65982da98122e36d59086b5c77327a34cc08f30f3de5ad155a30"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_001_13.png",
+      "to": "res/yier/action/02_冲鸭/0013.png",
+      "sha256": "8eab84ba90dc460d894c22ba43fe3fa9929669e9476c791bf3b3352d61485b5c"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_001_14.png",
+      "to": "res/yier/action/02_冲鸭/0014.png",
+      "sha256": "a1cc513f62af6d8d7388ab94542e6f4566073779bdda4b96c4e8334f05375d74"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_001_15.png",
+      "to": "res/yier/action/02_冲鸭/0015.png",
+      "sha256": "243988341d20512eb16034af45f97f0181150e826b5af6be69698d9705b8f9d7"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_001_16.png",
+      "to": "res/yier/action/02_冲鸭/0016.png",
+      "sha256": "39d2cd65284effb3b7064667b971dd99483b90b62190ea132cf8845ec9c5ce05"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_001_17.png",
+      "to": "res/yier/action/02_冲鸭/0017.png",
+      "sha256": "f4ad9e05d7d94fddfa0acefd6740cb2266fc64da4a470237a8be92562a2b1a9b"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_001_18.png",
+      "to": "res/yier/action/02_冲鸭/0018.png",
+      "sha256": "3b46a23c623390eb9e7f11d8b4baf70d5580451a58293f43882187a3a1033006"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_001_19.png",
+      "to": "res/yier/action/02_冲鸭/0019.png",
+      "sha256": "912234bf632c4ef3c33adbcc177fa1d486e329ebdf6311da527521f42f575eae"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_001_2.png",
+      "to": "res/yier/action/02_冲鸭/0002.png",
+      "sha256": "717e766146495fad31fd43bb0839b6589090b231c7f79c391366f6947c1cd8cf"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_001_20.png",
+      "to": "res/yier/action/02_冲鸭/0020.png",
+      "sha256": "3c2866153bcae8ece33e8d538fc855189eff22843664a472a2543a5b00b92f64"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_001_21.png",
+      "to": "res/yier/action/02_冲鸭/0021.png",
+      "sha256": "00a625e1667b206efbe27f4d4b4ba1153e0f890b9abf4cd9cb5f14b4fb4e0f24"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_001_22.png",
+      "to": "res/yier/action/02_冲鸭/0022.png",
+      "sha256": "3db0a817e61b0b6ac1b6f451ad7482801aba12d217788d3af0c530cfb3188034"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_001_23.png",
+      "to": "res/yier/action/02_冲鸭/0023.png",
+      "sha256": "5f1df424015d997eb427db04990989398091ba68fb06fb4532cbc6b164ac2bce"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_001_24.png",
+      "to": "res/yier/action/02_冲鸭/0024.png",
+      "sha256": "848030b8d4f3d41b82c277a4f2ff03eabb4f2bb3078d93e25332cfb2aa6f672b"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_001_25.png",
+      "to": "res/yier/action/02_冲鸭/0025.png",
+      "sha256": "8e2b39c13da3589c433d5e489c7393753e07e83a44fc0b72b2b88749a2b65c75"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_001_26.png",
+      "to": "res/yier/action/02_冲鸭/0026.png",
+      "sha256": "19b2a69424dce3ed6b6966a5eb2f71006404a164d744073d9ec5bcabcda3ae4a"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_001_27.png",
+      "to": "res/yier/action/02_冲鸭/0027.png",
+      "sha256": "43fbad18d9f81ca54a7cd21e5ef901b53a8948b59f3ea8df97ce1e3bf2d248e7"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_001_3.png",
+      "to": "res/yier/action/02_冲鸭/0003.png",
+      "sha256": "e2ef14809a5ae6d490c9fa66ea9276fe8693f391774e063a1377869bcc40d2cc"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_001_4.png",
+      "to": "res/yier/action/02_冲鸭/0004.png",
+      "sha256": "59405a3b43f6aedce01b01828cceb2db2fba3b7429d981f97ad031915638bc65"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_001_5.png",
+      "to": "res/yier/action/02_冲鸭/0005.png",
+      "sha256": "b8a3fa7910ff0b18e0d1c0ab6f14ced710bb7454f35285c571b9f445d93c0594"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_001_6.png",
+      "to": "res/yier/action/02_冲鸭/0006.png",
+      "sha256": "8bbaed0af39d330bb90d343e5f90c4538ba7556ce3fdbf6bc27a24ed76855249"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_001_7.png",
+      "to": "res/yier/action/02_冲鸭/0007.png",
+      "sha256": "fe32b7fbbe2f6d8e6c1f640fae346f1bbd98135f813a4dca2c45d68e711a70c5"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_001_8.png",
+      "to": "res/yier/action/02_冲鸭/0008.png",
+      "sha256": "23468388f65b2bf25cae8d39cb802f944eb4c9100ac804ad5b104f882ea9400f"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_001_9.png",
+      "to": "res/yier/action/02_冲鸭/0009.png",
+      "sha256": "17f75e3093de34e143d0d02b96aba265c210be4e420a4f21791c70ba14afb5ac"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_002_0.png",
+      "to": "res/yier/action/03_biu/0000.png",
+      "sha256": "c267d5dd9cfdb0ce825f551c9d617cde3dd0d54509a77b04a9f390db3bfb34ab"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_002_1.png",
+      "to": "res/yier/action/03_biu/0001.png",
+      "sha256": "ae6c36d80720af2be37c09ec56fa4c2b8704ff328dc67a062797ad35701ac51d"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_002_10.png",
+      "to": "res/yier/action/03_biu/0010.png",
+      "sha256": "6daa3f80090dcadadbfc177d415f9845ef0cb4990c857628d5b2de4dfb6c6812"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_002_11.png",
+      "to": "res/yier/action/03_biu/0011.png",
+      "sha256": "bd35a71165aa6d8ae5b07006281cadb6858b31327b9e317398a7c2df0f2d8069"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_002_12.png",
+      "to": "res/yier/action/03_biu/0012.png",
+      "sha256": "f441157b6030d2785e278421cfc160872b92214c36c45a096428ed19288a6e73"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_002_13.png",
+      "to": "res/yier/action/03_biu/0013.png",
+      "sha256": "be56980953c191f19e40fa5f687513114692cb8e49e7dea176dae25993e7195f"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_002_14.png",
+      "to": "res/yier/action/03_biu/0014.png",
+      "sha256": "3658b74f9bd36c2d201d081d2096a2312bab8b5399fbd0962b13a5dd10a5ffb7"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_002_15.png",
+      "to": "res/yier/action/03_biu/0015.png",
+      "sha256": "74b580a175808c336010d3690adb3813412b609df15a05e71349bd3d67a04945"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_002_16.png",
+      "to": "res/yier/action/03_biu/0016.png",
+      "sha256": "7dc433bfc149ed1867b2d2769cc2721c469eb703daf2ebcf6a969937a018f9c8"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_002_17.png",
+      "to": "res/yier/action/03_biu/0017.png",
+      "sha256": "712dcfd3cbc7afe7cc4fb12c364d37f11e0a4b9f9bee424c5a275ac7a9820be0"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_002_18.png",
+      "to": "res/yier/action/03_biu/0018.png",
+      "sha256": "02c1e82aea0d712b1cddaf7816e23984862164b1328d07d6974630b19ec974ed"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_002_19.png",
+      "to": "res/yier/action/03_biu/0019.png",
+      "sha256": "0da2afb2efa0d7d6485b1214da70dcf025a97b648faae1424ae0f301811250c4"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_002_2.png",
+      "to": "res/yier/action/03_biu/0002.png",
+      "sha256": "cc18a6601e9d5f145c86f66f18357dca3440950fd22160e18f30f73aa046a6ff"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_002_20.png",
+      "to": "res/yier/action/03_biu/0020.png",
+      "sha256": "845fbf2d7b37a4e85be127f50f6f1fae0062c4b1950075d0d11026ca3df506f3"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_002_21.png",
+      "to": "res/yier/action/03_biu/0021.png",
+      "sha256": "da1f01b0bfc3ff2b21aac509c31e2e5492bec9df3cebc00452ed5c947afe0f24"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_002_22.png",
+      "to": "res/yier/action/03_biu/0022.png",
+      "sha256": "8e72a38afbfc798c4c1058a176cc308f406d3f6f8d5edc64576f2b5eecbc5022"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_002_23.png",
+      "to": "res/yier/action/03_biu/0023.png",
+      "sha256": "4cf939c3b277398e174a9397ddcf43627684d77f2f3c2fb2dc78772e21178373"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_002_24.png",
+      "to": "res/yier/action/03_biu/0024.png",
+      "sha256": "910ae984556dd11498ef4fe8409243efff5b4960c9fa9343b2d147b818615452"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_002_25.png",
+      "to": "res/yier/action/03_biu/0025.png",
+      "sha256": "f2f18def078b5571d77cf611d3959072b0df7223a0d43e4bfbcbca3845efe730"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_002_26.png",
+      "to": "res/yier/action/03_biu/0026.png",
+      "sha256": "3443030bf21ceacc0ebf3792e2f194a5e452abda2005e765a70f90f956d4ca09"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_002_27.png",
+      "to": "res/yier/action/03_biu/0027.png",
+      "sha256": "64f44cd382b3069a531854980844c326e71b35cfad629d88ff92d20645a04319"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_002_28.png",
+      "to": "res/yier/action/03_biu/0028.png",
+      "sha256": "5e7ac3faa66e8328df82b03c7ce1e22e1040c73faef74ea0f5817f44db9f3248"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_002_3.png",
+      "to": "res/yier/action/03_biu/0003.png",
+      "sha256": "f8e556c62196988eedeafbc3ecc518b341841c787751d8e7d23efa9d3cba4890"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_002_4.png",
+      "to": "res/yier/action/03_biu/0004.png",
+      "sha256": "a7297203f9a5e8537a07fee96047f21ea6b4f403721b89dc767716f61615e629"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_002_5.png",
+      "to": "res/yier/action/03_biu/0005.png",
+      "sha256": "d482d8f1dd0b65b3d6fa3d55f44ed53cf128fad885eec7e19dd709b572a7d25e"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_002_6.png",
+      "to": "res/yier/action/03_biu/0006.png",
+      "sha256": "5f75194f94fd69ec1039be1835bcc804916b28ae2f853353684284b2f795bc31"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_002_7.png",
+      "to": "res/yier/action/03_biu/0007.png",
+      "sha256": "4272e02dce849a1f4c349da81c94d10ba74f95f7f415896b74c2421f420aeb4f"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_002_8.png",
+      "to": "res/yier/action/03_biu/0008.png",
+      "sha256": "6c99bea09287510a29e77ce1eb4b49389e2fac92d8b5186fdf83059630cdc147"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_002_9.png",
+      "to": "res/yier/action/03_biu/0009.png",
+      "sha256": "ddd662ce5fdeb34724ab1df7c57a063f3a5f8544213b24a6b2d905a7562340b7"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_004_0.png",
+      "to": "res/yier/action/04_不想上班/0000.png",
+      "sha256": "c93aa1a9091c5fdbe5c3d531aca8053027f09f62b7d0be779fe4935c4ee30dbd"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_004_1.png",
+      "to": "res/yier/action/04_不想上班/0001.png",
+      "sha256": "9d6e498a62580ffe8e65a460a03f60c821e7dca5256823011494de2192c8171c"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_004_10.png",
+      "to": "res/yier/action/04_不想上班/0010.png",
+      "sha256": "4f804bfe6419c2fd3a4d8ef0482d8cf8a856f497df226699898ddfcee12b5c1b"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_004_11.png",
+      "to": "res/yier/action/04_不想上班/0011.png",
+      "sha256": "375bc377999a1c77dead08198d6d18f508b70718e9397afe52563ec59032417d"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_004_12.png",
+      "to": "res/yier/action/04_不想上班/0012.png",
+      "sha256": "29f98b0617d2be14bca6ddea2a9e13a3172eb847e702194b7a68d0f9ab312263"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_004_13.png",
+      "to": "res/yier/action/04_不想上班/0013.png",
+      "sha256": "8f6335657e4c299020ed2325c4e5f4d60f8228c1e8e020e9d6278e1b386d6e3c"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_004_14.png",
+      "to": "res/yier/action/04_不想上班/0014.png",
+      "sha256": "1c318d6dc7fea8e4c26bd584a51062519519bf63458909bab7932dc4d77971a7"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_004_15.png",
+      "to": "res/yier/action/04_不想上班/0015.png",
+      "sha256": "757db7d1eda1faede8113f364c8482b06db334f620f152eb7f9f61b3798eb8aa"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_004_16.png",
+      "to": "res/yier/action/04_不想上班/0016.png",
+      "sha256": "b9ea0f5b1ab0748be85837742b7710382ef6f34f66cbd1b2ece0d5401626f41c"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_004_17.png",
+      "to": "res/yier/action/04_不想上班/0017.png",
+      "sha256": "41567eb2d3fc548a5c0eea67a86b70dbd0f1881af3c30fce2d862f38ec9b528b"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_004_18.png",
+      "to": "res/yier/action/04_不想上班/0018.png",
+      "sha256": "147f73be75691494b532746b8d2e277dd4ce283bf5018252e7e0476ed9b4a2ee"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_004_19.png",
+      "to": "res/yier/action/04_不想上班/0019.png",
+      "sha256": "d3e11ab690763d74133e517bcb3fe37ada29baa792cf7a249fad0771fb03e552"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_004_2.png",
+      "to": "res/yier/action/04_不想上班/0002.png",
+      "sha256": "0ad1b6d3e0d3248a18ba32b68f2a298faf7159343001a60097b35c4c29311276"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_004_20.png",
+      "to": "res/yier/action/04_不想上班/0020.png",
+      "sha256": "b6725d9ee6a97cb37ca5244d5eb3fe6a0c613315ca1ea124350e0d3fa631509d"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_004_21.png",
+      "to": "res/yier/action/04_不想上班/0021.png",
+      "sha256": "d95f9cb0614beae820878a74b1eed0563d06ffe23fb73ef3dff2a866d6cb50ba"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_004_22.png",
+      "to": "res/yier/action/04_不想上班/0022.png",
+      "sha256": "99f15f2e7f66d9c7ed7acb5e7d1b9c47ffc3140ccdab84ece6f0e9455df84129"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_004_23.png",
+      "to": "res/yier/action/04_不想上班/0023.png",
+      "sha256": "4ca05c8eabb23b3f2fb032db3547f4b239b5b3c9d4802172697289baa1fa2158"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_004_24.png",
+      "to": "res/yier/action/04_不想上班/0024.png",
+      "sha256": "921f1de7a8b4a31fe3b9e9ce5f2c97306dd415569bce6f4a6ac5f04be217969a"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_004_25.png",
+      "to": "res/yier/action/04_不想上班/0025.png",
+      "sha256": "e102173c69c3f12df5741b99939c1c0c7245d65a3dd6367527dce9dadec95060"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_004_26.png",
+      "to": "res/yier/action/04_不想上班/0026.png",
+      "sha256": "1f7c32f13d2556a3f08ec99f298b0b2295b255c550772dd430f85a2a82a3a98a"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_004_27.png",
+      "to": "res/yier/action/04_不想上班/0027.png",
+      "sha256": "d3499704b5719d28450e6afa2f46c65e9829726cb660531c8d50cd56f1e07f38"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_004_28.png",
+      "to": "res/yier/action/04_不想上班/0028.png",
+      "sha256": "b9a56ad4262bffb9da6f01d3eadea4a34a46003dd002ce0cd36960bb7da29059"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_004_29.png",
+      "to": "res/yier/action/04_不想上班/0029.png",
+      "sha256": "6187d34e960f118daad5392db5f3338237b8834a90f573d474bd1f7422121684"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_004_3.png",
+      "to": "res/yier/action/04_不想上班/0003.png",
+      "sha256": "32c7ec30adb8ecfc9fa369a7de037f68df0850ac1e50360f2179465422152414"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_004_30.png",
+      "to": "res/yier/action/04_不想上班/0030.png",
+      "sha256": "2173bc36704076cf723fcdbc068a3fbb8199e8f8e8b7faf3253bb313790ef15a"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_004_31.png",
+      "to": "res/yier/action/04_不想上班/0031.png",
+      "sha256": "b30f20dec4970642c1c01c5034d924dde9c1820f534342c54607d47f498ec074"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_004_32.png",
+      "to": "res/yier/action/04_不想上班/0032.png",
+      "sha256": "15676869404692d6b8b8bf2f5dc449e0a89f44ac280ecf0c4d2a2d903d2cd09f"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_004_33.png",
+      "to": "res/yier/action/04_不想上班/0033.png",
+      "sha256": "98e62345d5c76aefde96cbb2556a4633ea74302086e0d483637b15af3e292f7d"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_004_34.png",
+      "to": "res/yier/action/04_不想上班/0034.png",
+      "sha256": "075825ea282cccb79bdb1c9bd54df378327843f17cd7351e4dfba5a1bdb8c243"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_004_35.png",
+      "to": "res/yier/action/04_不想上班/0035.png",
+      "sha256": "adc69b18eda654bc547387228c80fea2a22775849d6ef5be42f85776b023881d"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_004_36.png",
+      "to": "res/yier/action/04_不想上班/0036.png",
+      "sha256": "27170fe9d44d9638df1c8926de868bdf01d13aa6e3c36d1b9853c84c05d1efae"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_004_37.png",
+      "to": "res/yier/action/04_不想上班/0037.png",
+      "sha256": "d33b9a5755df8881504c50700d607e6336d49368079e62d25ed0172756bac51c"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_004_38.png",
+      "to": "res/yier/action/04_不想上班/0038.png",
+      "sha256": "f35ca350d951e66191e403c5803602e3ce811b88f0d2b344b808b0f7ab8a34ae"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_004_4.png",
+      "to": "res/yier/action/04_不想上班/0004.png",
+      "sha256": "f836dd4267ed690ec717b469ade7a9680dc788075fe32f93210ad3485373c953"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_004_5.png",
+      "to": "res/yier/action/04_不想上班/0005.png",
+      "sha256": "96a7f6ea25382d49ab559b0790cf9793fcefaa93c0e56c84ccb876dd2fd4784e"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_004_6.png",
+      "to": "res/yier/action/04_不想上班/0006.png",
+      "sha256": "fe57f8851e2da07e79cf85a6181f966347a0c6c05665e0fa89a202076fb976ae"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_004_7.png",
+      "to": "res/yier/action/04_不想上班/0007.png",
+      "sha256": "685d4d7ddc466f9bd372cf5377a72a622841f3e7e2c0e1f474708efd21ea772e"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_004_8.png",
+      "to": "res/yier/action/04_不想上班/0008.png",
+      "sha256": "30de594b9208eebe921703b68f5afd9587c9c3f17b87615e04acbc660454958e"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_004_9.png",
+      "to": "res/yier/action/04_不想上班/0009.png",
+      "sha256": "fa7e2d05d0207352f64c45f677732d3b5496a7659f93929a799a456bc046beec"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_005_0.png",
+      "to": "res/yier/action/05_哈/0000.png",
+      "sha256": "1a51d10e723e0dfb3dcea10d6cca7b4d2a7fe9fe3554bd8bf19093d10673d454"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_005_1.png",
+      "to": "res/yier/action/05_哈/0001.png",
+      "sha256": "bc0ceef13ad2874580ec1d0a0e8464f9d1da94a514d63422dc18459cc1bea029"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_005_10.png",
+      "to": "res/yier/action/05_哈/0010.png",
+      "sha256": "b51d62241c7c992076a3edcff11693f2c6b5c7255afad8634e27d1af051401e3"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_005_11.png",
+      "to": "res/yier/action/05_哈/0011.png",
+      "sha256": "98b1dda7c53b2eee3aeb735f3714c16d44be9a8e789921b91e95447e69866e28"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_005_12.png",
+      "to": "res/yier/action/05_哈/0012.png",
+      "sha256": "626465c16ab8017c73f0188de9b56c8e7d99065879ecfef2126bf6576c664321"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_005_13.png",
+      "to": "res/yier/action/05_哈/0013.png",
+      "sha256": "84ce4dec860394b76654d825365b103dff98040d5cad25f0e6fba2fb3cc8ed17"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_005_14.png",
+      "to": "res/yier/action/05_哈/0014.png",
+      "sha256": "a4bd2919f01b01a7b307ed3364a591b99ddcd1d8e90c97380f8c85fb519449c5"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_005_15.png",
+      "to": "res/yier/action/05_哈/0015.png",
+      "sha256": "858e4a9e53939a3ba499a502c7596575502238736b1c5d200ff537a69fb62008"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_005_16.png",
+      "to": "res/yier/action/05_哈/0016.png",
+      "sha256": "80d3d425ca2f14ae712bafb29cf82e1b46b027f0a1aa5906e19d37eba72079e1"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_005_17.png",
+      "to": "res/yier/action/05_哈/0017.png",
+      "sha256": "ddc545fbf3cf899a3e7484706aac1ecdb854221f0c8a1023a8e92a6af7489137"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_005_18.png",
+      "to": "res/yier/action/05_哈/0018.png",
+      "sha256": "850b5e906afc1272300a330731e9eb21e7847586fe81261a6dad7a9011701e35"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_005_19.png",
+      "to": "res/yier/action/05_哈/0019.png",
+      "sha256": "59101d18f9d63d5ea1a404ab9127c17da1fc584a3ef8566accfb6b0e84995ced"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_005_2.png",
+      "to": "res/yier/action/05_哈/0002.png",
+      "sha256": "892fea4230b18c47319a1cee82add569e7420ec8044212931fa97cc46b02ea0d"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_005_20.png",
+      "to": "res/yier/action/05_哈/0020.png",
+      "sha256": "11a782bf90e099582fe1ceb930915ee0875b44d9da5a13594ce7085d58c0c308"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_005_21.png",
+      "to": "res/yier/action/05_哈/0021.png",
+      "sha256": "8538de1c055f8dac75d3464be17ea991a364a5b1b552ff62aa3d5827aa52e530"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_005_22.png",
+      "to": "res/yier/action/05_哈/0022.png",
+      "sha256": "cc4b1ef2474145b49be822defdd9f82cfff35b7e4bf5098cb4369674da6374b0"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_005_23.png",
+      "to": "res/yier/action/05_哈/0023.png",
+      "sha256": "db438c15b3c60c152dd5913199e2f9ea1b02a2cf23003fd55a22e0a8505cfba8"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_005_24.png",
+      "to": "res/yier/action/05_哈/0024.png",
+      "sha256": "9128b90974b3228bca31bca93ac1658a6dd24e9c769f116f85a7e883f41799d3"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_005_25.png",
+      "to": "res/yier/action/05_哈/0025.png",
+      "sha256": "93eb4f03534cea1b93245f896212857dad0f5c61fd4d1807ddffa210bd45be33"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_005_26.png",
+      "to": "res/yier/action/05_哈/0026.png",
+      "sha256": "0d50b7f428e57c4178c5dfd93552fa31b36e3930b4fc174f0ab01bc5fd299a3e"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_005_27.png",
+      "to": "res/yier/action/05_哈/0027.png",
+      "sha256": "bd4fdcb612f0984ed1b99a204b66cde077d25994952a179e04ce8489d9e6b79d"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_005_28.png",
+      "to": "res/yier/action/05_哈/0028.png",
+      "sha256": "a6ed9ef05279f8a80adbce18871ece05de761e1f6ef7871006265df70484139e"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_005_29.png",
+      "to": "res/yier/action/05_哈/0029.png",
+      "sha256": "990135a995be8d7530918463de95cc979769a379cf163c45db678907d26d1251"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_005_3.png",
+      "to": "res/yier/action/05_哈/0003.png",
+      "sha256": "82c833fd3e97b55a443208351903fb3263a672986379703863df3e41818dd400"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_005_30.png",
+      "to": "res/yier/action/05_哈/0030.png",
+      "sha256": "b1c135bd619d0c867995b07aea6af72ab958dbdb36b8147a6a8a7e398a3a2ca3"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_005_31.png",
+      "to": "res/yier/action/05_哈/0031.png",
+      "sha256": "289b7f6f685b065fcb341e85c2d9c802eced035757c35970c99072e3cada6b63"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_005_32.png",
+      "to": "res/yier/action/05_哈/0032.png",
+      "sha256": "310cfc30c9981438b90cea04075160c653872b924acd09431916049c2f8e1ec0"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_005_33.png",
+      "to": "res/yier/action/05_哈/0033.png",
+      "sha256": "0a1b13dbc12b4791cf984ba2ff2da021b8f3e7112c7f459960b2c4ee7d45eae9"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_005_4.png",
+      "to": "res/yier/action/05_哈/0004.png",
+      "sha256": "38a5e2dae4cf83c05bdb13c61a5b29b6aa93595a0d958916f8bc216a6a42c8a4"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_005_5.png",
+      "to": "res/yier/action/05_哈/0005.png",
+      "sha256": "068f6837a9c07756f34650f8dd3d9cd577b31dabf257de3b865559b11910b009"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_005_6.png",
+      "to": "res/yier/action/05_哈/0006.png",
+      "sha256": "0314e6726d98a9203a88d76a45e6e9324d3ba8bc8ed53cbeb9dcdbfe212cc5d1"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_005_7.png",
+      "to": "res/yier/action/05_哈/0007.png",
+      "sha256": "44c60e09ee34de575f0cc3037bc835e7bb76a747bb0c655bd023c01332207fd0"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_005_8.png",
+      "to": "res/yier/action/05_哈/0008.png",
+      "sha256": "e94d83883dfc0f557848ef4f4c81e5288324fbb59ebd5ee54a2a4d35792e2901"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_005_9.png",
+      "to": "res/yier/action/05_哈/0009.png",
+      "sha256": "3f789c0c5447049d5a5703db1a065ce6f87ba3913126afa52f8cd2fc9ed97839"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_006_0.png",
+      "to": "res/yier/action/06_失敬/0000.png",
+      "sha256": "c18aec5310bb5e5ec06c105fba67ff43ecd70b858ddec463a707757055ce7f6d"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_006_1.png",
+      "to": "res/yier/action/06_失敬/0001.png",
+      "sha256": "795db4b281ff2d3f0e11e261705ddcf3931598bc3710e0d605753c96119fdb2e"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_006_10.png",
+      "to": "res/yier/action/06_失敬/0010.png",
+      "sha256": "cc96059eed396b64c3f59be10c0775e594ff32c36ead39e00a2b9ace93b44375"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_006_11.png",
+      "to": "res/yier/action/06_失敬/0011.png",
+      "sha256": "7422997fceaaf645f5b55c9c916d5ff0de994a82dca5e74683319d04f31770b4"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_006_12.png",
+      "to": "res/yier/action/06_失敬/0012.png",
+      "sha256": "a2a8870e983bb4b2f6ca838cbc45ef4ab283f1f6d9a77a3a26068726d15f4f1b"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_006_13.png",
+      "to": "res/yier/action/06_失敬/0013.png",
+      "sha256": "6b16a439f73d3898e864ddbd4dc8fc199800809c5b317d22f07a28b678d6bae4"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_006_14.png",
+      "to": "res/yier/action/06_失敬/0014.png",
+      "sha256": "0c620848a4ef5f0b8f4417471180cc4c0826626eaf5868ab4a0143d4eaa6c74d"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_006_15.png",
+      "to": "res/yier/action/06_失敬/0015.png",
+      "sha256": "4e0b54849fc1718130dd5882658cc977073ef2c26671797fe925facc2ff7f35b"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_006_16.png",
+      "to": "res/yier/action/06_失敬/0016.png",
+      "sha256": "bc4d11f286b7abbf2f60141942cc3fa2859a1524925716952a7c72048fe47e23"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_006_17.png",
+      "to": "res/yier/action/06_失敬/0017.png",
+      "sha256": "c6fd923a51d6751e577cbdfbbb8e21e3353b62b4ac8f3e793ed2a3009aa67cb7"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_006_2.png",
+      "to": "res/yier/action/06_失敬/0002.png",
+      "sha256": "5f6fd64b98b21969b95af86f318fe7043c23ae3bb6e756b25913012105b77b33"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_006_3.png",
+      "to": "res/yier/action/06_失敬/0003.png",
+      "sha256": "3020ce0cd92bcd2e59cb80b1fa792e7440fc152a358d9e0b4fd435c2e242ff31"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_006_4.png",
+      "to": "res/yier/action/06_失敬/0004.png",
+      "sha256": "693c24f2ee4395049217de2427ab864051727bbdbf861b05b922d36e859f137c"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_006_5.png",
+      "to": "res/yier/action/06_失敬/0005.png",
+      "sha256": "6ae5bf8a813e8822fdec39837f7c582c3ec5ef6029f5058ef515469c0a2a4d6c"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_006_6.png",
+      "to": "res/yier/action/06_失敬/0006.png",
+      "sha256": "742eca8049513f1c4a83d924d66b7f8b7b7417e5017265d71f092503e4ac704f"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_006_7.png",
+      "to": "res/yier/action/06_失敬/0007.png",
+      "sha256": "a6659e87176685229e78b28faecec4a6aea3ff5e2344af1c694c9ff2fdf75020"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_006_8.png",
+      "to": "res/yier/action/06_失敬/0008.png",
+      "sha256": "f626b8e86a5f5bdf86e56089d84bc003f54d1edb957ece4b6ca7fda4ef92829b"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_006_9.png",
+      "to": "res/yier/action/06_失敬/0009.png",
+      "sha256": "50641ff80c827c5e0a0bdce86c4618e8401832991a79f686aa4de41ee631eb70"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_007_0.png",
+      "to": "res/yier/action/07_切/0000.png",
+      "sha256": "335f07a903ad1343b6c10f39eb0d4066d3e75178eec40a34a97d05abda26985a"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_007_1.png",
+      "to": "res/yier/action/07_切/0001.png",
+      "sha256": "af47b7e7d479d945849ecff5cec9c74d6a7a8056b60ed3876c2ff94d8fd84620"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_007_10.png",
+      "to": "res/yier/action/07_切/0010.png",
+      "sha256": "ad4fc698a99c069655f92d247685cb6bc02afb26cc1b3d198bc5b8b6226c32fb"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_007_11.png",
+      "to": "res/yier/action/07_切/0011.png",
+      "sha256": "864db7e5ff290c64da70e03385b68bf62d187d7a157f44ba4d145639174253ed"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_007_12.png",
+      "to": "res/yier/action/07_切/0012.png",
+      "sha256": "af51bfa75baa12935204ad345abfa0a0290a1edcccb23f92aaa3f9fd0d57d605"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_007_13.png",
+      "to": "res/yier/action/07_切/0013.png",
+      "sha256": "46d5732186dd40f69960da3c7e2389ea4b074eebe59c6b112bc6c297a476d80d"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_007_14.png",
+      "to": "res/yier/action/07_切/0014.png",
+      "sha256": "625df77de7c78bc4709ee6bc891ea0004e3a7188aa9e1ff4ff840a9bb0d1079d"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_007_15.png",
+      "to": "res/yier/action/07_切/0015.png",
+      "sha256": "2e14edda645a6a847f92c61279eb87395a0bde294a3041be507a51dce8425cc2"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_007_16.png",
+      "to": "res/yier/action/07_切/0016.png",
+      "sha256": "5c277d6ec06f3dc27671ba78e3736d7283c801a597d0c2c616b98f703778355b"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_007_17.png",
+      "to": "res/yier/action/07_切/0017.png",
+      "sha256": "268789c42b488a4fa0bd48450be13a9bc16a76503ac0d4989b0e77516ba15dda"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_007_18.png",
+      "to": "res/yier/action/07_切/0018.png",
+      "sha256": "d37ea1c17297b4409531ca636c6fc9d7ae4bbcf58453adccf05d138ed22fe52a"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_007_19.png",
+      "to": "res/yier/action/07_切/0019.png",
+      "sha256": "1164650d88dc199d059c551d337c039d2d78f2a859df0d6269b46ab7524afcfa"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_007_2.png",
+      "to": "res/yier/action/07_切/0002.png",
+      "sha256": "7751b35fc9977808262c1322465e8bf6d24d9d1d3e1e5236ab37751f5c35b02d"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_007_20.png",
+      "to": "res/yier/action/07_切/0020.png",
+      "sha256": "3787b9fe273dce1b5c11f95b389052144d581737bad4a92f3d5c67f5c2281bad"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_007_21.png",
+      "to": "res/yier/action/07_切/0021.png",
+      "sha256": "bc00cd2dac950b5cae397ad2363d3c4dd26d3b89a36769bd751874e93f9fbfec"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_007_22.png",
+      "to": "res/yier/action/07_切/0022.png",
+      "sha256": "39db8d2bc39e557b67a6ebe1a6fc638ad704d09b720d4e990acb123d3a110f0f"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_007_23.png",
+      "to": "res/yier/action/07_切/0023.png",
+      "sha256": "0d9aaa38fb62d29eb8fd26688de88ded8d2507b50caad7436becb74a49cedabd"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_007_24.png",
+      "to": "res/yier/action/07_切/0024.png",
+      "sha256": "477fb0d536847166ab89f7cf904806a9365b98d34d1704d467c311ea8d5b4340"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_007_25.png",
+      "to": "res/yier/action/07_切/0025.png",
+      "sha256": "5597221a1020cc671e836ddc12a1a4f3c11f1572bb277010429f1bf8c740d6e4"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_007_26.png",
+      "to": "res/yier/action/07_切/0026.png",
+      "sha256": "a4afadab349390dcbf6f02df0908ba16fe7abcfbe2d91ce6510ff287720e56f6"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_007_3.png",
+      "to": "res/yier/action/07_切/0003.png",
+      "sha256": "284574d35710b84940e1ec602067a95760b7390ff97e68d9e8f23f8f0292bd01"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_007_4.png",
+      "to": "res/yier/action/07_切/0004.png",
+      "sha256": "27ddc846840f08dd196b46f3ce8001aa02062ded69c16156b6bfdd9de6bd80ff"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_007_5.png",
+      "to": "res/yier/action/07_切/0005.png",
+      "sha256": "3c692a84f7bc7ab4ce1743d3181ba86224400ace1e6c39b4b1f59df90fc225af"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_007_6.png",
+      "to": "res/yier/action/07_切/0006.png",
+      "sha256": "3022532aaa01125bd02cce1e513e8cbfec0d66d9f0c9730d65c7c4c280ddd705"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_007_7.png",
+      "to": "res/yier/action/07_切/0007.png",
+      "sha256": "73d7c535a196ee5592c87a8aa0c9e2c5348c17e1b4a933287938d5a7ea6fa85c"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_007_8.png",
+      "to": "res/yier/action/07_切/0008.png",
+      "sha256": "c0bfbf20428a95958330f727eb63656dcc2c07145df8d726a6052d7c64ed2ec0"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_007_9.png",
+      "to": "res/yier/action/07_切/0009.png",
+      "sha256": "893c99aad22565ed4d51c482cc4c8c71ab4c7ac0ccb35d186cd4f827710e5660"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_009_0.png",
+      "to": "res/yier/action/08_呕/0000.png",
+      "sha256": "69d442a91ad256e89a1a8a75071869130bc55ed0f216d3557fe2dff11dd838a7"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_009_1.png",
+      "to": "res/yier/action/08_呕/0001.png",
+      "sha256": "e038828aae75fc6de7f47c60e1559bbe79e7ac2ddd50a6cc1df28f3ef72af566"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_009_10.png",
+      "to": "res/yier/action/08_呕/0010.png",
+      "sha256": "694149845aad02a38f68c3580ec0dbaef938225a4d7c223166efc2cac6a4051d"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_009_11.png",
+      "to": "res/yier/action/08_呕/0011.png",
+      "sha256": "1fd3a9e69372da362351d64421af6ba914f69d554c0e0e447c72079aec7c7cb2"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_009_12.png",
+      "to": "res/yier/action/08_呕/0012.png",
+      "sha256": "edc999cbf4988bda1e5003f3b8d779b44bd89741c6ed3b22b787abfb32c2e60f"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_009_13.png",
+      "to": "res/yier/action/08_呕/0013.png",
+      "sha256": "b59c388e5b5b28f6711e1743e558debf57fa8e71fa3073e7dfd67f1de75c2272"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_009_14.png",
+      "to": "res/yier/action/08_呕/0014.png",
+      "sha256": "8cfe067ae683fe1fff1c6f4f1399d9e0e42f343a19f38fc75224fcfcf98cac06"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_009_15.png",
+      "to": "res/yier/action/08_呕/0015.png",
+      "sha256": "664ea9f0899ccf0fa306e524ccf77c1f2c16343f4f13674955d5a67161b846df"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_009_16.png",
+      "to": "res/yier/action/08_呕/0016.png",
+      "sha256": "5c981689ec638d611776703cf1d3bc3fd161d14049ad6961c1104ce475f30f88"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_009_17.png",
+      "to": "res/yier/action/08_呕/0017.png",
+      "sha256": "54f491376fd86672a4976cf2c28c5ec12fd05139c4290228058ee1625d5978d6"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_009_18.png",
+      "to": "res/yier/action/08_呕/0018.png",
+      "sha256": "877dd02232439c9a6267c004a639385e7d20f38d655fae7703f4862d8ffe1b05"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_009_19.png",
+      "to": "res/yier/action/08_呕/0019.png",
+      "sha256": "7af8176bce71edee61b12adfabee58c3d114d38de8c7181c85618a05ad5b5082"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_009_2.png",
+      "to": "res/yier/action/08_呕/0002.png",
+      "sha256": "27ca50aeae8acdeb23b3e8ead6f2eef93ed56df7ae9e202e40669af4c39181b2"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_009_20.png",
+      "to": "res/yier/action/08_呕/0020.png",
+      "sha256": "25761d629241e3cbc84ab70c8708e727252fb045410f617e260b61a5a1f031d0"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_009_21.png",
+      "to": "res/yier/action/08_呕/0021.png",
+      "sha256": "9c7f9c3420b3c2d78417af982fe898a7e3f0e975d2bcf8b12222caab2d587a86"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_009_22.png",
+      "to": "res/yier/action/08_呕/0022.png",
+      "sha256": "daebcf9f1f5f9915a16625d75460152537dab8eb9e27d167b4c862176fdb9b55"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_009_23.png",
+      "to": "res/yier/action/08_呕/0023.png",
+      "sha256": "16fa3b5ed6592600daf01e39e309d216f20b327ae5040c5dae3da8eba457db79"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_009_24.png",
+      "to": "res/yier/action/08_呕/0024.png",
+      "sha256": "ddc689390145a633e9c3d8ab93f95892482aec0a6da6a11b31f9d660f9242fda"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_009_3.png",
+      "to": "res/yier/action/08_呕/0003.png",
+      "sha256": "cc0bc8e8b9b3cde6ff3c93e1e3c0f4bf0cbcca18f4bfaf7097b1364c84ad5bef"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_009_4.png",
+      "to": "res/yier/action/08_呕/0004.png",
+      "sha256": "39fbb5296c5471571dea5912741d67cd9ae0991668b3fd6c726bb03c844cae80"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_009_5.png",
+      "to": "res/yier/action/08_呕/0005.png",
+      "sha256": "b958c48cde24233c255d30f46d1828aaf62b572e6907dd37ad36643bc20748ed"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_009_6.png",
+      "to": "res/yier/action/08_呕/0006.png",
+      "sha256": "0e6e0f37d142c0dc94bc3dbc271cac40d237f10c684f2f23748ccaed25227e05"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_009_7.png",
+      "to": "res/yier/action/08_呕/0007.png",
+      "sha256": "ee0927631213e57d4aca87c33607013ed232c9d9bb1e052cad6330fa845f614f"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_009_8.png",
+      "to": "res/yier/action/08_呕/0008.png",
+      "sha256": "f2c6511787b0de6a63668284ef871c401eda63e3784250bfc706a3e500f72ff8"
+    },
+    {
+      "from": "res/yier/action/zhihu_557914631_009_9.png",
+      "to": "res/yier/action/08_呕/0009.png",
+      "sha256": "2a7f9629897b5d49b023bb8f973627ab272ebde97b439756b156af4362e2b6cc"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_010_0.png",
+      "to": "res/bubu/action/00_默认_张开怀抱/0000.png",
+      "sha256": "509dcbc1802054a5a777a9604802618617a5c727a101ea2fd5e2c2227bf3bd1e"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_010_1.png",
+      "to": "res/bubu/action/00_默认_张开怀抱/0001.png",
+      "sha256": "6213c7fc2b613532c5951892b2b31ab9af7a18cb68c11f017e3206a9308dba8d"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_010_10.png",
+      "to": "res/bubu/action/00_默认_张开怀抱/0010.png",
+      "sha256": "ed96422d0107c09b68e415fd9e623ac13c235033e4db9035a605a06585e4b31b"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_010_11.png",
+      "to": "res/bubu/action/00_默认_张开怀抱/0011.png",
+      "sha256": "2b066472ebc80db296056526277d7e25161c1e0bcd4bf94fdfd2419887369740"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_010_12.png",
+      "to": "res/bubu/action/00_默认_张开怀抱/0012.png",
+      "sha256": "c2eb6364e8f5f88b28daa4724bc52ef99a6f8339753a4fa537588e01b351bb98"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_010_13.png",
+      "to": "res/bubu/action/00_默认_张开怀抱/0013.png",
+      "sha256": "a38fd9c53f07b4fc4f0ecb27a5de16232701694ffcbe3a427588918141eeed6d"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_010_14.png",
+      "to": "res/bubu/action/00_默认_张开怀抱/0014.png",
+      "sha256": "6f89fd7fcf128c1c941f57af554c56b95441496e75143e675df155e685b3d681"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_010_15.png",
+      "to": "res/bubu/action/00_默认_张开怀抱/0015.png",
+      "sha256": "a8c269df5f131760c38bd037c828123c4215ae859b354f071428e2f0eb084374"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_010_16.png",
+      "to": "res/bubu/action/00_默认_张开怀抱/0016.png",
+      "sha256": "8f7a57826f901d61294b2decd231ae38df539fc05475d8373124edfc3e89fc59"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_010_17.png",
+      "to": "res/bubu/action/00_默认_张开怀抱/0017.png",
+      "sha256": "83194bd9b7c0bb1e69ef827f34547680dd46406ccb992912c21ab066c86745d0"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_010_18.png",
+      "to": "res/bubu/action/00_默认_张开怀抱/0018.png",
+      "sha256": "4005578b90aab86a52245394657e687b3ad35a3c79d25cc314e35bfece159921"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_010_19.png",
+      "to": "res/bubu/action/00_默认_张开怀抱/0019.png",
+      "sha256": "0c4c154bc5be12f27c2176870d6d852fa79435ad94e74fcc47858b93182b4b53"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_010_2.png",
+      "to": "res/bubu/action/00_默认_张开怀抱/0002.png",
+      "sha256": "a4205cf396d64d9e6a2dade9d1643fce3f4b6d14a7fd908176e7eed646f15a9d"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_010_20.png",
+      "to": "res/bubu/action/00_默认_张开怀抱/0020.png",
+      "sha256": "161ed4e96235a7e8d5b58e4ab3c4709052952e995b0a66cf450dcb0c08ae074e"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_010_21.png",
+      "to": "res/bubu/action/00_默认_张开怀抱/0021.png",
+      "sha256": "31df204adef56feab81b8475f2761200d73fa72c9bd42c5c7565eaddbee6bf6c"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_010_22.png",
+      "to": "res/bubu/action/00_默认_张开怀抱/0022.png",
+      "sha256": "4bdb2a2fc0a450c8ee903e9d7e265249df249256a4b9a059fc4728e884ba38c5"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_010_23.png",
+      "to": "res/bubu/action/00_默认_张开怀抱/0023.png",
+      "sha256": "0dee77b5dbd8262cf625e54a7ebe2a035313dd2262e74a9a619dce62b732a71d"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_010_24.png",
+      "to": "res/bubu/action/00_默认_张开怀抱/0024.png",
+      "sha256": "e261d8bb5f61e143300d7b499fec19f8fe0f6914cce9af48c87a3ca0e3495b09"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_010_25.png",
+      "to": "res/bubu/action/00_默认_张开怀抱/0025.png",
+      "sha256": "faeb82615b96106a93cb36c70eb498372df43bda639cb53ff08be66feab5d8d3"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_010_26.png",
+      "to": "res/bubu/action/00_默认_张开怀抱/0026.png",
+      "sha256": "f50de356dd162188d07037ea70b20e8f34e0a987dd9e5eee5ca25042d3363510"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_010_27.png",
+      "to": "res/bubu/action/00_默认_张开怀抱/0027.png",
+      "sha256": "9feee5189ca85fe34056c7acd1d19570e824cbca79ec3a48b884c4320554e654"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_010_28.png",
+      "to": "res/bubu/action/00_默认_张开怀抱/0028.png",
+      "sha256": "ac6a44ddcf0ed8b652b2678aeacd724d44ba58a65e52c3bb059f555c0840b061"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_010_29.png",
+      "to": "res/bubu/action/00_默认_张开怀抱/0029.png",
+      "sha256": "d3df2d804b747f2e22dc73e7c4bfe27014a0a6f049c52f3cbbe2dece3514ab1a"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_010_3.png",
+      "to": "res/bubu/action/00_默认_张开怀抱/0003.png",
+      "sha256": "c50b1de916dcca44e1530b80e15904ac1cf67c088c47b929cb1b078acb744b75"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_010_30.png",
+      "to": "res/bubu/action/00_默认_张开怀抱/0030.png",
+      "sha256": "319a505882fb488bdd43d0733570868dc5db28803a0f40ab17c80872d7489758"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_010_4.png",
+      "to": "res/bubu/action/00_默认_张开怀抱/0004.png",
+      "sha256": "6b4e8e042a2566820d633d4da43c01b30be1b77c97a906d423da193c03cad6df"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_010_5.png",
+      "to": "res/bubu/action/00_默认_张开怀抱/0005.png",
+      "sha256": "d6f0c461ce36f58be9e66fd07c8fef935f5cf85637aa66ae26b53c879e7d99e6"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_010_6.png",
+      "to": "res/bubu/action/00_默认_张开怀抱/0006.png",
+      "sha256": "b852c994b60034664003644a38c49549fd8eefb4662e96ab0f1102f1868ef5a1"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_010_7.png",
+      "to": "res/bubu/action/00_默认_张开怀抱/0007.png",
+      "sha256": "b2676a5e2e56c34029c631badda16955575ab7ddb1f920bc8b497d3d34fec776"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_010_8.png",
+      "to": "res/bubu/action/00_默认_张开怀抱/0008.png",
+      "sha256": "bf7f9f0a1328928b1df82f271a8fdccaf13bc452054cc9d78ac7afb6cec27cf4"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_010_9.png",
+      "to": "res/bubu/action/00_默认_张开怀抱/0009.png",
+      "sha256": "8e91f7f26c123c679b719f85436b055a36a3e208fe2a89c62ff18dff8fddc99d"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_003_0.png",
+      "to": "res/bubu/action/01_哎呀/0000.png",
+      "sha256": "c1cbf7a01e18d1e825b2800f9da37883d5b7bf1818da2cd90027cd37d1c2c6d5"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_003_1.png",
+      "to": "res/bubu/action/01_哎呀/0001.png",
+      "sha256": "66a709f04218ce918f4fc992b3f69ecd4e8b85227ddb1db6a4439b999a5d910b"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_003_10.png",
+      "to": "res/bubu/action/01_哎呀/0010.png",
+      "sha256": "d5e2c95dae62d36ad1481567a2d1b627def00e3a3a1cd0519d1850e2d86c1ee9"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_003_11.png",
+      "to": "res/bubu/action/01_哎呀/0011.png",
+      "sha256": "9873b05fbc82ff7fcf4090bc271e564ea6019fccd76a218c6d2f9acd191c9f5d"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_003_12.png",
+      "to": "res/bubu/action/01_哎呀/0012.png",
+      "sha256": "e6f2a28548ee731c8592a1bbe3c9b4580141281f57f390cb0854c163af26baa9"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_003_13.png",
+      "to": "res/bubu/action/01_哎呀/0013.png",
+      "sha256": "f9248e2f98b5bfac658c88df1818e16a4b60b12b5353305fa6d1e0e6c3f17f48"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_003_14.png",
+      "to": "res/bubu/action/01_哎呀/0014.png",
+      "sha256": "97655e376b7b76b03bc38c4d75b8bae28f45391b54406c078fd3502f3c34ba73"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_003_15.png",
+      "to": "res/bubu/action/01_哎呀/0015.png",
+      "sha256": "994a2fa5e86ed99702b8544f36d65efeabf1d3be543d5d85130966b85740cc2a"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_003_16.png",
+      "to": "res/bubu/action/01_哎呀/0016.png",
+      "sha256": "9688a7ab1044c7597dcd187549912b8db8f708e5ac385825ac5b9bf81721f609"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_003_17.png",
+      "to": "res/bubu/action/01_哎呀/0017.png",
+      "sha256": "efc39c3634f0b1b2102e64e89f51a89f18a8cbb18f5e43d90c2b27c8177e86fd"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_003_18.png",
+      "to": "res/bubu/action/01_哎呀/0018.png",
+      "sha256": "cfa3e3092f171bce0051bb7d85d8b81183cb4b12587805665fb291d297b5c306"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_003_19.png",
+      "to": "res/bubu/action/01_哎呀/0019.png",
+      "sha256": "9de4e12bc4fea477a76548fec6fbbe5dcb2987d100304d7769bb27cfd076765e"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_003_2.png",
+      "to": "res/bubu/action/01_哎呀/0002.png",
+      "sha256": "e4c9595573dc3af790801a1709dee8a73c8b1e57bbb633c16648b5235de3a847"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_003_20.png",
+      "to": "res/bubu/action/01_哎呀/0020.png",
+      "sha256": "fed0ff9e5fefc4acdafea18bbc24c50c2179e65e4e331928c07ab0d46f05a339"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_003_21.png",
+      "to": "res/bubu/action/01_哎呀/0021.png",
+      "sha256": "7a77d1fe08982fba3f189f437d3ef7ad451bfd72cc9ccd1ed44e8278e9103ccd"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_003_22.png",
+      "to": "res/bubu/action/01_哎呀/0022.png",
+      "sha256": "b41cf3ae4be0f6c5d209549f8020d1555a0695bfea7fa2e6f18aa568c4cc221c"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_003_23.png",
+      "to": "res/bubu/action/01_哎呀/0023.png",
+      "sha256": "9fb3a92dd973233e9407560938415787be4489987d5b2a83336a63faec7bea2d"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_003_24.png",
+      "to": "res/bubu/action/01_哎呀/0024.png",
+      "sha256": "87c051b427f2762d824807052347b5b55755c95c643bf9371432503b6b1e400e"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_003_25.png",
+      "to": "res/bubu/action/01_哎呀/0025.png",
+      "sha256": "d87522479ac7376f13699876e43232833850a2c94db49e4bc368eebc2c35a5d6"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_003_26.png",
+      "to": "res/bubu/action/01_哎呀/0026.png",
+      "sha256": "2b1de1fe0bae4abc3598496069ab91c8bd5d29f939f623f5b4f8af5308474681"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_003_27.png",
+      "to": "res/bubu/action/01_哎呀/0027.png",
+      "sha256": "9a47d5c9aa6105ab307ec26c4825e7e6db74504e042a89ffb39c05890c007bd8"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_003_28.png",
+      "to": "res/bubu/action/01_哎呀/0028.png",
+      "sha256": "220a604ebe287a7dede8738249123a7c42e86d768ba7801c50720e6652917632"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_003_3.png",
+      "to": "res/bubu/action/01_哎呀/0003.png",
+      "sha256": "1337dd86f1feb8974a3f0be878786b0206dd4bcb2e7b3008faafac5c5824c21f"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_003_4.png",
+      "to": "res/bubu/action/01_哎呀/0004.png",
+      "sha256": "176c2d2f820edaf196832c86115a665664d042d813930ac720385ef71563f695"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_003_5.png",
+      "to": "res/bubu/action/01_哎呀/0005.png",
+      "sha256": "36c750cf622e65e885d3b7662ffe87e6e89e26cce22417359b595d47f14e5f02"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_003_6.png",
+      "to": "res/bubu/action/01_哎呀/0006.png",
+      "sha256": "d16dc9017a3f38e61a700dee489d1acda67738124a26b0fc2d1ac3352d3863f2"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_003_7.png",
+      "to": "res/bubu/action/01_哎呀/0007.png",
+      "sha256": "f6e4fa27be7586c487b37e0257047de5eb6fc809ccd22daf47b4d74920a14595"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_003_8.png",
+      "to": "res/bubu/action/01_哎呀/0008.png",
+      "sha256": "108fd49a8272465b050f5f669159d3cda0cd922f58d8698c1a000b8ba02c1f45"
+    },
+    {
+      "from": "res/bubu/action/zhihu_557914631_003_9.png",
+      "to": "res/bubu/action/01_哎呀/0009.png",
+      "sha256": "60bec1274dbb34f9070ce94e622f4161c084a5e4a52b1ca92b7bf99dc385b024"
+    },
+    {
+      "from": "res/materials/zhihu_557914631/shared/action/zhihu_557914631_008_0.png",
+      "to": "res/shared/action/00_双人拥抱/0000.png",
+      "sha256": "51eef58a8a821cdf7c6d3332d4df05003c74ec291f8df1a547fb6e9cb3628716"
+    },
+    {
+      "from": "res/materials/zhihu_557914631/shared/action/zhihu_557914631_008_1.png",
+      "to": "res/shared/action/00_双人拥抱/0001.png",
+      "sha256": "3193b5af04f1378355b6a964eac187e385031e4218861a52bbbcfdb8c83d4514"
+    },
+    {
+      "from": "res/materials/zhihu_557914631/shared/action/zhihu_557914631_008_10.png",
+      "to": "res/shared/action/00_双人拥抱/0010.png",
+      "sha256": "7447aa7b8c2db2a5d43ad795a7649e4bb7fa2e7c45d54a667e01d4ca6873b995"
+    },
+    {
+      "from": "res/materials/zhihu_557914631/shared/action/zhihu_557914631_008_11.png",
+      "to": "res/shared/action/00_双人拥抱/0011.png",
+      "sha256": "3983a2d25ef0d035ca728d972d140ec9540f9a7e21e0dd15fa9f19275080ca4f"
+    },
+    {
+      "from": "res/materials/zhihu_557914631/shared/action/zhihu_557914631_008_12.png",
+      "to": "res/shared/action/00_双人拥抱/0012.png",
+      "sha256": "da1d2c3cf009088bf9e37e03b75b31155f06ffd93aea29bf59aaba1b86816b5a"
+    },
+    {
+      "from": "res/materials/zhihu_557914631/shared/action/zhihu_557914631_008_13.png",
+      "to": "res/shared/action/00_双人拥抱/0013.png",
+      "sha256": "6f172f0d80699e9f4ef83ec71ddf46791b2b6028ecb0bf299ce8aadf2429619f"
+    },
+    {
+      "from": "res/materials/zhihu_557914631/shared/action/zhihu_557914631_008_14.png",
+      "to": "res/shared/action/00_双人拥抱/0014.png",
+      "sha256": "252eefdead06f0daf67386c78547c97234f8627c9f0a5dbae815b7d89c842950"
+    },
+    {
+      "from": "res/materials/zhihu_557914631/shared/action/zhihu_557914631_008_15.png",
+      "to": "res/shared/action/00_双人拥抱/0015.png",
+      "sha256": "d5d3b9dea68c461bb53af023bab0e7d294628a98b2ce3016131b561b63f0d29c"
+    },
+    {
+      "from": "res/materials/zhihu_557914631/shared/action/zhihu_557914631_008_16.png",
+      "to": "res/shared/action/00_双人拥抱/0016.png",
+      "sha256": "ea7e7c3d3a50f8725c22ba75b40c80d1c308912be2a6df3bfa4f0dd7d68f907a"
+    },
+    {
+      "from": "res/materials/zhihu_557914631/shared/action/zhihu_557914631_008_17.png",
+      "to": "res/shared/action/00_双人拥抱/0017.png",
+      "sha256": "4227bc7dbb0a255ead13760c7b8b786a7820e3a5a2d2629c85bba43a272c08ff"
+    },
+    {
+      "from": "res/materials/zhihu_557914631/shared/action/zhihu_557914631_008_18.png",
+      "to": "res/shared/action/00_双人拥抱/0018.png",
+      "sha256": "579cef429106ecc5540ffd3d57938264f3c73478c842258b1683116947e6aca5"
+    },
+    {
+      "from": "res/materials/zhihu_557914631/shared/action/zhihu_557914631_008_19.png",
+      "to": "res/shared/action/00_双人拥抱/0019.png",
+      "sha256": "32d3fdb4238c76a65926a54874812279615cebbacab5d1224a31727fbb9f88ae"
+    },
+    {
+      "from": "res/materials/zhihu_557914631/shared/action/zhihu_557914631_008_2.png",
+      "to": "res/shared/action/00_双人拥抱/0002.png",
+      "sha256": "998a9732d701cd68fd91d8c372fb3b6c8bd5acc381a375aa0478c7426228ccf2"
+    },
+    {
+      "from": "res/materials/zhihu_557914631/shared/action/zhihu_557914631_008_20.png",
+      "to": "res/shared/action/00_双人拥抱/0020.png",
+      "sha256": "10b5ea48ac344f87071979535a372a5823cc2dc7fe5fa855973c743f51e4edb4"
+    },
+    {
+      "from": "res/materials/zhihu_557914631/shared/action/zhihu_557914631_008_3.png",
+      "to": "res/shared/action/00_双人拥抱/0003.png",
+      "sha256": "82d49da4e934ea4d870dbf4a85f49db70266a3a405251ea7f39892fce5f58b63"
+    },
+    {
+      "from": "res/materials/zhihu_557914631/shared/action/zhihu_557914631_008_4.png",
+      "to": "res/shared/action/00_双人拥抱/0004.png",
+      "sha256": "fa9a85eebb06a51a5ffc46ceafb8cb20e8fadd84ee675c351d8b2f33225ecf51"
+    },
+    {
+      "from": "res/materials/zhihu_557914631/shared/action/zhihu_557914631_008_5.png",
+      "to": "res/shared/action/00_双人拥抱/0005.png",
+      "sha256": "12a17d9033f0faff4c6c443ca0483a20a146a94eb553177a53ce52f92c0a31b9"
+    },
+    {
+      "from": "res/materials/zhihu_557914631/shared/action/zhihu_557914631_008_6.png",
+      "to": "res/shared/action/00_双人拥抱/0006.png",
+      "sha256": "39c8af24c50d0572df989ef1c45fd0bd525bd9c2ba92571390eaf994e02cb90a"
+    },
+    {
+      "from": "res/materials/zhihu_557914631/shared/action/zhihu_557914631_008_7.png",
+      "to": "res/shared/action/00_双人拥抱/0007.png",
+      "sha256": "ed3ebc97df41a6fbcc2d87438f4fb1239cf395e77e41dd79e307fce3de305367"
+    },
+    {
+      "from": "res/materials/zhihu_557914631/shared/action/zhihu_557914631_008_8.png",
+      "to": "res/shared/action/00_双人拥抱/0008.png",
+      "sha256": "ad3b42985ac876a6c615e751d0d7d22d2affb2bb237823b4ab4dfc7c19580ef4"
+    },
+    {
+      "from": "res/materials/zhihu_557914631/shared/action/zhihu_557914631_008_9.png",
+      "to": "res/shared/action/00_双人拥抱/0009.png",
+      "sha256": "85246d4693eb24d701159a68f72562b5fc5bdfb49cb678fa402671746d762584"
+    }
+  ]
+}

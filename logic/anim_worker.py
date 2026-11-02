@@ -43,7 +43,7 @@ class AnimationWorker(QObject):
     # ---------- 动画选择 ----------
     def _play_random_act(self):
         """按概率选择并播放一个随机动画组"""
-        if not self.pet_conf.random_act or random.random() < 0.85:
+        if not self.pet_conf.random_act or random.random() < self.pet_conf.idle_probability:
             acts = [self.pet_conf.default]
         else:
             r = random.random()

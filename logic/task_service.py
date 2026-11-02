@@ -15,12 +15,12 @@ tests/test_task_service.py 能用 QCoreApplication 无头跑完整套回归。
   2. 信号发出时数据已改完、status 已重算完，订阅者可以安全回查 service.task(tid)
      取最新快照。视图永远是纯读者。
 """
-import time
+import math
 from datetime import date, datetime
 
 from PySide6.QtCore import QCoreApplication, QObject, QTimer, Signal
 
-from core.task_store import load_data, save_data
+from core.task_store import ensure_focus_backup, load_data, save_data
 from logic.task_filters import (
     date_states,
     is_done_today as _is_done_today,
@@ -28,8 +28,9 @@ from logic.task_filters import (
     sort_overdue,
     today_str as _today_str,
     valid_date,
+    today_sections,
 )
-from logic.task_timer import TaskTimer
+from logic.focus_service import FocusService
 
 FLUSH_INTERVAL_MS = 15000   # 纯 tick 的节流窗口；结构/状态变更一律立即写
 DAY_CHECK_MS = 60000        # 跨零点检查周期；睡眠/唤醒/改系统时间都能覆盖
@@ -69,13 +70,20 @@ class TaskService(QObject):
     sig_task_added = Signal(str)      # task_id
     sig_task_removed = Signal(str)    # task_id
     sig_task_updated = Signal(str)    # task_id：done/text/timer_*/status 任一变化
+    sig_tasks_reordered = Signal()    # 内存次序已更新；保存失败仍保留次序并重试
+    sig_memo_changed = Signal(str)    # 同角色的自由备注，与任务状态无关
+    sig_memo_save_state = Signal(str)  # saved / pending / retry
     sig_tick = Signal(str, int)       # task_id, remaining_s（每秒，高频热路径）
-    sig_finished = Signal(str, str)   # task_id, task_text（归零，供 PetWindow 弹提醒）
+    sig_focus_changed = Signal()     # 阶段改变后安全读取 focus_snapshot()
+    sig_focus_tick = Signal(str, int)  # round_id, remaining_s；只改文字
+    sig_round_ended = Signal(str, str)  # round_id, task_id；不代表完成任务
+    sig_break_ended = Signal(str)      # round_id
+    sig_investment_changed = Signal()  # 投入文字更新
     sig_day_changed = Signal(str)     # 新的今天 'YYYY-MM-DD'：跨零点后视图要重排分组
 
     def __init__(self, pet_name='yier', *, tick_interval_ms=1000,
                  flush_interval_ms=FLUSH_INTERVAL_MS, now_fn=None,
-                 day_check_ms=DAY_CHECK_MS):
+                 day_check_ms=DAY_CHECK_MS, monotonic_fn=None):
         if pet_name in _INSTANCES:
             raise RuntimeError(
                 f'TaskService({pet_name}) 已存在，请复用同一实例')
@@ -89,17 +97,27 @@ class TaskService(QObject):
         # 写盘时也整个写回 —— 绝不能重构成 {"tasks": ...} 否则那些键会被写丢
         self._data = load_data(pet_name)
         self._dirty = False
+        self._memo_save_state = 'saved'
         self._shutdown = False
-
-        self._timer = TaskTimer(self, interval_ms=tick_interval_ms)
-        self._timer.ticked.connect(self._on_ticked)
-        self._timer.finished.connect(self._on_finished)
+        self._commanding = False
+        self._focus_pending = False
+        self._announced = set()
+        focus_data = self._data.get('focus')
+        self._needs_backup = not isinstance(focus_data, dict) or focus_data.get('schema') != 1
+        self.focus = FocusService(focus_data, now_fn=self.now, monotonic_fn=monotonic_fn,
+                                  tick_interval_ms=tick_interval_ms, parent=self)
+        self._timer = self.focus._timer  # 测试驱动唯一引擎，业务接口仍走 TaskService
 
         # 单次触发、按需重新武装：空闲期零唤醒，比常驻 repeating timer 省
         self._flush_timer = QTimer(self)
         self._flush_timer.setSingleShot(True)
         self._flush_timer.setInterval(flush_interval_ms)
         self._flush_timer.timeout.connect(self.flush)
+        # 备注编辑只启动一次延迟保存；失败沿用原有写盘重试，不新增轮询。
+        self._memo_flush_timer = QTimer(self)
+        self._memo_flush_timer.setSingleShot(True)
+        self._memo_flush_timer.setInterval(500)
+        self._memo_flush_timer.timeout.connect(self.flush)
 
         # 跨零点：低频轮询而不是零点定时器，睡眠/唤醒/改系统时间都能覆盖
         self._today = self.today_str()
@@ -109,6 +127,17 @@ class TaskService(QObject):
         self._day_timer.start()
 
         self._normalize()
+        if self._needs_backup:
+            for task in self.tasks():
+                self.focus.import_paused(task)
+        else:
+            # 崩溃或手工改文件后，不允许恢复一个已不存在 / 已完成的专注目标。
+            for item in self.focus.dump()['rounds']:
+                task = self.task(item['task_id'])
+                if item['kind'] == 'focus' and (task is None or task['done']):
+                    self.focus.end_task(item['task_id'], 'unavailable')
+        self.focus.changed.connect(self._on_focus_change)
+        self._sync_focus_tasks()
 
         app = QCoreApplication.instance()
         if app is not None:
@@ -133,13 +162,27 @@ class TaskService(QObject):
 
     @property
     def active_task_id(self):
-        return self._timer.active_task_id
+        snap = self.focus_snapshot()
+        return snap['task_id'] if snap['state'] == 'focus_running' else None
 
     def is_running(self):
-        return self._timer.is_running()
+        return self.focus_snapshot()['state'] == 'focus_running'
+
+    def focus_snapshot(self):
+        snap = self.focus.snapshot()
+        task = self.task(snap['task_id'])
+        if task:
+            snap['text'] = task['text']
+        return snap
+
+    def today_sections(self):
+        return today_sections(self.tasks(), self.now())
+
+    def investment(self, task_id=None, day=None):
+        return self.focus.totals(task_id, day)
 
     def tasks_on(self, date_str):
-        """某日期的全部任务（保持插入序）"""
+        """某日期的全部任务（保留手动排序；未排序时为插入序）"""
         return [t for t in self._data['tasks'] if t.get('due_date') == date_str]
 
     def undated(self):
@@ -152,7 +195,8 @@ class TaskService(QObject):
         视图要拿日期做派生判断（逾期、气泡分区）时一律走它，
         不要再各自调 date.today() —— 那样测试里就没法把时间钉住。
         """
-        return self._now_fn()
+        value = self._now_fn()
+        return value if isinstance(value, datetime) else datetime.combine(value, datetime.min.time())
 
     def today_str(self):
         """今天的 'YYYY-MM-DD'；所有视图都用它，不再各自调 date.today()"""
@@ -184,6 +228,35 @@ class TaskService(QObject):
         return counts
 
     # ===================== 任务 CRUD =====================
+
+    def can_move_task(self, task_id, target_id):
+        """同日期、同完成分组内排序；不改变日期或完成状态。"""
+        source, target = self.task(task_id), self.task(target_id)
+        return (not self._shutdown and source is not None and target is not None
+                and task_id != target_id
+                and source['due_date'] == target['due_date']
+                and source['done'] == target['done'])
+
+    def move_task(self, task_id, target_id, *, before=True):
+        """移到目标之前／之后，沿用 tasks 列表保存顺序，无新增字段。"""
+        if not self.can_move_task(task_id, target_id):
+            return False
+        source = self.task(task_id)
+        tasks = self.tasks()
+        slots = [i for i, task in enumerate(tasks)
+                 if task['due_date'] == source['due_date'] and task['done'] == source['done']]
+        group = [tasks[i] for i in slots]
+        original = [task['id'] for task in group]
+        group = [task for task in group if task['id'] != task_id]
+        index = next(i for i, task in enumerate(group) if task['id'] == target_id)
+        group.insert(index if before else index + 1, source)
+        if original == [task['id'] for task in group]:
+            return False
+        for index, task in zip(slots, group):
+            tasks[index] = task
+        self._mark_dirty(immediate=True)
+        self.sig_tasks_reordered.emit()
+        return True
 
     def add_task(self, text, minutes=25, due_date=None, *,
                  fixed=False, rule_id=None):
@@ -219,10 +292,11 @@ class TaskService(QObject):
         task = self.task(task_id)
         if task is None:
             return False
-        if self._timer.active_task_id == task_id:
-            self._timer.stop()
-        self._data['tasks'] = [t for t in self._data['tasks'] if t['id'] != task_id]
-        self._mark_dirty(immediate=True)
+        def remove():
+            self.focus.end_task(task_id, 'deleted')
+            self._data['tasks'] = [t for t in self._data['tasks'] if t['id'] != task_id]
+            return True
+        self._focus_command(remove)
         self.sig_task_removed.emit(task_id)
         return True
 
@@ -232,38 +306,30 @@ class TaskService(QObject):
         if task is None:
             return False
         done = bool(done)
-        if done:
-            if self._timer.active_task_id == task_id and self.is_running():
-                task['timer_remaining_s'] = self._timer.remaining
-                self._timer.stop()
-        elif self._timer.active_task_id == task_id and self.is_running():
-            self.pause_timer(task_id)
-
-        task['done'] = done
-        task['done_at'] = time.time() if done else None
-        # 撤销完成后把表针拨回起点，否则 remaining<=0 会让任务没法直接重跑
-        if not done and task['timer_remaining_s'] <= 0 < task['timer_total_s']:
-            task['timer_remaining_s'] = task['timer_total_s']
-
-        self._recompute_status(task)
-        self._mark_dirty(immediate=True)
-        self.sig_task_updated.emit(task_id)
-        return True
+        if task['done'] == done:
+            return True
+        def complete():
+            if done:
+                self.focus.end_task(task_id, 'completed')
+            task['done'] = done
+            task['done_at'] = self.now().timestamp() if done else None
+            if not done:
+                task['timer_remaining_s'] = task['timer_total_s']
+            return True
+        return self._focus_command(complete, force=(task_id,))
 
     def set_timer(self, task_id, minutes):
-        """重设时长；若该任务正在计时，必须同步重启表（否则下一秒就被旧值覆写回去）"""
+        """修改下一轮时长：结算旧轮，保持停止，不静默抹掉已有投入。"""
         task = self.task(task_id)
         if task is None:
             return False
         seconds = max(0, int(minutes)) * 60
-        task['timer_total_s'] = seconds
-        task['timer_remaining_s'] = seconds
-        if self._timer.active_task_id == task_id and self.is_running():
-            self._timer.start(task_id, seconds)
-        self._recompute_status(task)
-        self._mark_dirty(immediate=True)
-        self.sig_task_updated.emit(task_id)
-        return True
+        def change():
+            self.focus.end_task(task_id, 'reconfigured')
+            task['timer_total_s'] = seconds
+            task['timer_remaining_s'] = seconds
+            return True
+        return self._focus_command(change, force=(task_id,))
 
     def set_due_date(self, task_id, due_date):
         """把任务移到另一天（或 None = 移回未安排）"""
@@ -317,63 +383,169 @@ class TaskService(QObject):
     # ===================== 倒计时控制 =====================
 
     def start_timer(self, task_id):
-        """启动某任务的倒计时；remaining<=0 或任务不存在则返回 False"""
+        """开始或恢复；完成任务、不计时任务不会开表。"""
         task = self.task(task_id)
-        if task is None or task['timer_remaining_s'] <= 0:
+        if task is None or task['done'] or task['timer_total_s'] <= 0:
             return False
-        if self.is_running():
-            self.pause_timer()      # 同一时刻只有一个任务计时，会把旧任务同步+发信号
-        self._timer.start(task_id, task['timer_remaining_s'])
-        self._recompute_status(task)
-        self._mark_dirty(immediate=True)
-        self.sig_task_updated.emit(task_id)
-        return True
+        return self._focus_command(lambda: self.focus.start(task), force=(task_id,))
 
     def pause_timer(self, task_id=None):
         """停表并把表上的读数同步回数据；task_id 非空时只停它"""
         if not self.is_running():
             return False
-        active = self._timer.active_task_id
+        active = self.active_task_id
         if task_id is not None and task_id != active:
             return False
-        remaining = self._timer.remaining
-        self._timer.stop()
-        task = self.task(active)
-        if task is not None:
-            task['timer_remaining_s'] = remaining
-            self._recompute_status(task)
-            self.sig_task_updated.emit(active)
-        self._mark_dirty(immediate=True)
-        return True
+        return self._focus_command(self.focus.pause, force=(active,))
 
     def toggle_timer(self, task_id):
         """点时间标签的语义：正在计时就暂停，否则启动"""
-        if self.is_running() and self._timer.active_task_id == task_id:
+        if self.is_running() and self.active_task_id == task_id:
             return self.pause_timer(task_id)
         return self.start_timer(task_id)
 
-    # ===================== TaskTimer 回调 =====================
+    def focus_action(self, action, token):
+        """阶段卡的统一命令入口；旧卡片不得作用到新阶段。"""
+        if not self.focus.matches(token):
+            return False
+        snap = self.focus_snapshot()
+        state = snap['state']
+        task = self.task(snap['task_id'])
+        valid = task is not None and not task['done']
+        if action == 'complete' and valid and state.startswith('focus_'):
+            return self.set_done(task['id'], True)
+        if action in ('continue5', 'again') and valid and state in ('focus_wait', 'break_wait'):
+            seconds = 300 if action == 'continue5' else task['timer_total_s']
+            if seconds <= 0:
+                return False
+            return self._focus_command(lambda: self.focus.start(
+                task, seconds, fresh=not (state == 'break_wait' and action == 'again')))
+        if action == 'rest' and state in ('focus_wait', 'idle'):
+            return self._focus_command(lambda: self.focus.begin_break(snap['task_id'], snap['text']))
+        if action == 'pause' and state.endswith('_running'):
+            return self._focus_command(self.focus.pause)
+        if action == 'resume' and state == 'focus_paused' and valid:
+            return self.start_timer(task['id'])
+        if action == 'resume' and state == 'break_paused':
+            return self._focus_command(self.focus.resume_break)
+        if action == 'finish' and state in ('focus_paused', 'break_running', 'break_paused'):
+            return self._focus_command(self.focus.finish_current)
+        if action == 'later' and state.endswith('_wait'):
+            return self._focus_command(self.focus.later)
+        return False
 
-    def _on_ticked(self, task_id, remaining_s):
-        task = self.task(task_id)
-        if task is None:
-            self._timer.stop()      # 数据没了就别空转（删除与 tick 撞在同一秒时）
-            return
-        task['timer_remaining_s'] = remaining_s
-        self._mark_dirty()          # 节流：不写盘、不发 updated，视图只改文本
-        self.sig_tick.emit(task_id, remaining_s)
+    def start_break(self, task_id=None):
+        task = self.task(task_id) if task_id else None
+        return self._focus_command(lambda: self.focus.begin_break(
+            task_id if task else None, task['text'] if task else ''))
 
-    def _on_finished(self, task_id):
-        task = self.task(task_id)
-        if task is None:
+    def system_pause(self, reason='system'):
+        """锁屏、挂起只暂停；解锁或唤醒不自动恢复。"""
+        return self._focus_command(lambda: self.focus.pause(reason))
+
+    def system_resume(self):
+        """覆盖漏掉挂起通知的情况，并立即检查日期；始终等待用户恢复。"""
+        paused = self.system_pause('resume')
+        self._check_day_change()
+        return paused
+
+    def _focus_command(self, command, force=()):
+        if self._shutdown or self._commanding:
+            return False
+        self._commanding = True
+        self._focus_pending = False
+        try:
+            result = command()
+        finally:
+            self._commanding = False
+        if result or self._focus_pending:
+            self._publish_focus(True, force)
+        return result
+
+    def _sync_focus_tasks(self):
+        changed = []
+        snap = self.focus_snapshot()
+        for task in self.tasks():
+            before = (task['timer_remaining_s'], task['status'])
+            paused = self.focus.paused_for(task['id'])
+            if not task['done']:
+                if snap['task_id'] == task['id'] and snap['state'].startswith('focus_'):
+                    task['timer_remaining_s'] = snap['remaining_s']
+                elif paused:
+                    task['timer_remaining_s'] = math.ceil(paused['remaining_s'])
+                else:
+                    # 没有可恢复轮次时，旧字段只投影“下一轮配置”，不显示假的零秒暂停。
+                    task['timer_remaining_s'] = task['timer_total_s']
+            self._recompute_status(task)
+            if before != (task['timer_remaining_s'], task['status']):
+                changed.append(task['id'])
+        return changed
+
+    def _on_focus_change(self, immediate):
+        if self._commanding:
+            self._focus_pending = True
             return
-        task['done'] = True
-        task['timer_remaining_s'] = 0
-        task['done_at'] = time.time()
-        self._recompute_status(task)
+        self._publish_focus(immediate)
+
+    def _publish_focus(self, immediate, force=()):
+        snap = self.focus_snapshot()
+        if immediate:
+            changed = self._sync_focus_tasks()
+            self._mark_dirty(immediate=True)
+            for tid in dict.fromkeys([*changed, *force]):
+                self.sig_task_updated.emit(tid)
+            self.sig_focus_changed.emit()
+            if snap['state'].endswith('_wait') and snap['round_id'] not in self._announced:
+                self._announced.add(snap['round_id'])
+                if snap['state'] == 'focus_wait':
+                    self.sig_round_ended.emit(snap['round_id'], snap['task_id'] or '')
+                else:
+                    self.sig_break_ended.emit(snap['round_id'])
+        else:
+            task = self.task(snap['task_id'])
+            if task is not None and snap['state'] == 'focus_running':
+                task['timer_remaining_s'] = snap['remaining_s']
+                self.sig_tick.emit(task['id'], snap['remaining_s'])
+            self._mark_dirty()
+            self.sig_focus_tick.emit(snap['round_id'], snap['remaining_s'])
+        self.sig_investment_changed.emit()
+
+    def focus_reminder_dismissed(self):
+        """本轮结束提醒是否已关闭；不影响菜单中的等待操作。"""
+        return self.focus.reminder_dismissed()
+
+    def dismiss_focus_reminder(self, round_id, state):
+        if self._shutdown or not self.focus.dismiss_reminder(round_id, state):
+            return False
         self._mark_dirty(immediate=True)
-        self.sig_task_updated.emit(task_id)
-        self.sig_finished.emit(task_id, task['text'])
+        return True
+
+    # ===================== 自由备注 =====================
+
+    def memo_text(self):
+        memo = self._data.get('memo')
+        return memo.get('text', '') if isinstance(memo, dict) and isinstance(memo.get('text'), str) else ''
+
+    def memo_save_state(self):
+        return self._memo_save_state
+
+    def _set_memo_save_state(self, state):
+        if state != self._memo_save_state:
+            self._memo_save_state = state
+            self.sig_memo_save_state.emit(state)
+
+    def set_memo_text(self, text):
+        """记录纯文本备注；沿用 tasks.json 的备份、原子写与失败重试。"""
+        if self._shutdown or not isinstance(text, str) or text == self.memo_text():
+            return False
+        if not isinstance(self._data.get('memo'), dict):
+            self._data['memo'] = {'schema': 1}
+        self._data['memo']['text'] = text
+        self._mark_dirty()
+        self._set_memo_save_state('pending')
+        self._memo_flush_timer.start()
+        self.sig_memo_changed.emit(text)
+        return True
 
     # ===================== 落盘 =====================
 
@@ -385,7 +557,7 @@ class TaskService(QObject):
             self._flush_timer.start()
 
     def flush(self):
-        """有脏数据才写盘；幂等，不碰任何计时器
+        """有脏数据才写盘；幂等，不结算或改变专注轮次
 
         写失败（文件被杀软占用等）时保留脏标记直接返回，留给下一次 flush 重试。
         flush 位于退出流程上，一次写盘失败绝不能把退出打断，改动也不能丢 ——
@@ -394,21 +566,31 @@ class TaskService(QObject):
         if not self._dirty:
             return
         try:
+            if self._needs_backup:
+                ensure_focus_backup(self.pet_name)
+                self._needs_backup = False
+            self._data['focus'] = self.focus.dump()
             save_data(self.pet_name, self._data)
         except OSError as e:
             print(f'[task_service] {self.pet_name} 写盘失败，稍后重试: {e}')
+            if self._memo_save_state != 'saved':
+                self._set_memo_save_state('retry')
+            if not self._shutdown:
+                self._flush_timer.start()
             return
         self._dirty = False
+        self._memo_flush_timer.stop()
+        self._set_memo_save_state('saved')
 
     def shutdown(self):
         """退出：停 tick + 停节流 + 落盘 + 注销单实例；幂等"""
         if self._shutdown:
             return
+        self.system_pause('shutdown')
         self._shutdown = True
-        if self.is_running():
-            self.pause_timer()      # 把读数同步回数据再落盘
         self._timer.stop()
         self._flush_timer.stop()
+        self._memo_flush_timer.stop()
         self._day_timer.stop()
         self._dirty = True          # shutdown 必须落盘，即使只有 tick 增量
         self.flush()
@@ -428,8 +610,13 @@ class TaskService(QObject):
         """O(1) 派生状态标签，只算被改的那一条（不再全表遍历）"""
         if task['done']:
             task['status'] = 'done'
-        elif self.is_running() and self._timer.active_task_id == task['id']:
+        elif self.is_running() and self.active_task_id == task['id']:
             task['status'] = 'in_progress'
+        elif (self.focus_snapshot()['state'] == 'focus_wait'
+              and self.focus_snapshot()['task_id'] == task['id']):
+            task['status'] = 'waiting'
+        elif self.focus.paused_for(task['id']):
+            task['status'] = 'paused'
         elif 0 <= task['timer_remaining_s'] < task['timer_total_s']:
             task['status'] = 'paused'
         else:
@@ -471,7 +658,7 @@ class TaskService(QObject):
             else:
                 need_new_id.append(t)
         for t in need_new_id:
-            t['id'] = self._alloc_id(used)
+            t['id'] = self._alloc_id(used, self.now())
 
         self._data['tasks'] = tasks
         for t in tasks:
@@ -479,9 +666,9 @@ class TaskService(QObject):
         self._mark_dirty()      # 只标脏，交给节流窗口或退出时落盘
 
     @staticmethod
-    def _alloc_id(used):
+    def _alloc_id(used, now=None):
         """在 used 之外分配一个今天前缀的新 id，并把它加进 used"""
-        today = datetime.now().strftime('%Y%m%d')
+        today = (now or datetime.now()).strftime('%Y%m%d')
         seq = 0
         for tid in used:
             if tid.startswith(today + '_'):
@@ -497,4 +684,6 @@ class TaskService(QObject):
 
     def _new_id(self):
         """取今天已有编号的最大值 +1，而不是"条数 +1"——删掉中间一条后后者会撞号"""
-        return self._alloc_id({t['id'] for t in self._data['tasks']})
+        used = {t['id'] for t in self._data['tasks']}
+        used.update(r['task_id'] for r in self.focus.dump()['rounds'] if r['task_id'])
+        return self._alloc_id(used, self.now())

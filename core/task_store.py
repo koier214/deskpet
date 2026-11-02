@@ -2,6 +2,7 @@
 import json
 import os
 import time
+import shutil
 
 from core import settings
 
@@ -41,6 +42,18 @@ def load_data(pet_name):
         return _default_data()
     data.setdefault('tasks', [])
     return data
+
+
+def ensure_focus_backup(pet_name):
+    """首次写新结构前保存原始字节；失败向上抛出，不越过备份覆盖旧数据。"""
+    source = _data_path(pet_name)
+    target = os.path.join(os.path.dirname(source), 'backups', 'tasks.pre-focus-v1.json')
+    if not os.path.isfile(source) or os.path.exists(target):
+        return
+    os.makedirs(os.path.dirname(target), exist_ok=True)
+    tmp = target + '.tmp'
+    shutil.copyfile(source, tmp)
+    os.replace(tmp, target)
 
 
 def save_data(pet_name, data):

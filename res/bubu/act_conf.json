@@ -1,0 +1,14 @@
+{
+  "zhihu_557914631_010": {
+    "directory": "00_默认_张开怀抱",
+    "act_name": "张开怀抱",
+    "act_num": 1,
+    "frame_refresh": 0.0832258064516129
+  },
+  "zhihu_557914631_003": {
+    "directory": "01_哎呀",
+    "act_name": "哎呀",
+    "act_num": 1,
+    "frame_refresh": 0.08310344827586207
+  }
+}

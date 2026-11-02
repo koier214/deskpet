@@ -1,0 +1,46 @@
+{
+  "width": 480,
+  "height": 480,
+  "scale": 0.204,
+  "interact_speed": 0.02,
+  "follow_main_x": false,
+  "follow_main_y": false,
+  "anchor_to_main": [
+    0,
+    0
+  ],
+  "main_interact": {},
+  "idle_probability": 0.85,
+  "scenes": {
+    "idle": "zhihu_557914631_010",
+    "click": "zhihu_557914631_003",
+    "drag": "zhihu_557914631_010",
+    "message_received": "zhihu_557914631_010",
+    "timer_finished": "zhihu_557914631_003",
+    "task_completed": "zhihu_557914631_010",
+    "random": [
+      {
+        "name": "快到我怀里",
+        "act_list": [
+          "zhihu_557914631_010"
+        ],
+        "act_prob": 0.85,
+        "act_type": [
+          0,
+          10000
+        ]
+      },
+      {
+        "name": "哎呀~哎呀~",
+        "act_list": [
+          "zhihu_557914631_003"
+        ],
+        "act_prob": 0.15,
+        "act_type": [
+          0,
+          5000
+        ]
+      }
+    ]
+  }
+}

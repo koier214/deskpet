@@ -1,7 +1,7 @@
 """一二菜单的视觉主题 —— 纯 QSS，只换皮不动逻辑
 
-设计基调：暖奶油底 + 棕（#B08968，与日历"未到期"圆点 CAL_DOT_OPEN、柱状图
-BAR_COLOR、聊天气泡同色系）+ 白色圆角卡片。数据流 / 信号契约 / service 一行不碰。
+设计基调：2026-10-31 采用暖奶油底、焦糖棕主色与奶白卡片。
+周安排、日历、专注、聊天和统计共用配色；业务数据与 service 信号契约保持原样。
 
 用法：MenuPanel 构造末尾调 `theme.apply(self)`；子控件的 objectName 在各自
 创建处设置（entryBtn / entryBtnAlert / batchBtn / addBtn / taskInput /
@@ -13,14 +13,33 @@ from string import Template
 
 from PySide6.QtCore import Qt
 
-BG = '#FAF7F2'           # 面板底：暖奶油
-CARD = '#FFFFFF'         # 卡片 / 输入框底
-CARD_BORDER = '#EBE1D4'  # 卡片描边
-ACCENT = '#B08968'       # 主色：棕（与 CAL_DOT_OPEN / BAR_COLOR 同一色）
-ACCENT_DARK = '#96704F'
-ACCENT_SOFT = '#F4EBE1'  # 主色浅底：hover / 选中 / 进行中计时 chip
-TEXT = '#3E342B'
-TEXT_DIM = '#9A8B7B'
+BG = '#FAF3E7'           # 2026-10-31：采用「陪伴手帐」的暖奶油配色
+CARD = '#FFFDF8'         # 奶白卡片 / 输入框
+CARD_BORDER = '#E9DDCA'
+ACCENT = '#986344'       # 焦糖棕
+ACCENT_DARK = '#7B4E34'
+ACCENT_SOFT = '#F1E3CE'
+TEXT = '#4E3A2E'
+TEXT_DIM = '#82705D'
+
+# 连续七日界面：颜色按动作分工，日期本身保持中性。
+PANEL_BORDER = '#C9AD92'
+PLAN_BLUE, PLAN_BLUE_BG = '#25639B', '#EAF2FB'
+FOCUS_ORANGE, FOCUS_ORANGE_BG = '#A85617', '#FFF0DD'
+REST_PURPLE, REST_PURPLE_BG = '#76509C', '#F2EBF8'
+COMPLETE_GREEN, COMPLETE_GREEN_BG = '#2C7754', '#E8F4EC'
+ACTION_COLORS = {'plan': PLAN_BLUE, 'focus': FOCUS_ORANGE, 'rest': REST_PURPLE,
+                 'complete': COMPLETE_GREEN, 'neutral': TEXT_DIM}
+ACTION_BACKGROUNDS = {'plan': PLAN_BLUE_BG, 'focus': FOCUS_ORANGE_BG,
+                      'rest': REST_PURPLE_BG, 'complete': COMPLETE_GREEN_BG,
+                      'neutral': CARD}
+ACTION_QSS = '\n'.join(
+    f'''QPushButton[actionRole="{role}"], QWidget#taskTab QPushButton[actionRole="{role}"] {{ color: {color}; background: {ACTION_BACKGROUNDS[role]};
+        border: 1px solid {color}; border-radius: 8px; }}
+    QPushButton[actionRole="{role}"]:hover {{ border-color: {color}; }}
+    QPushButton[actionRole="{role}"][actionFilled="true"], QWidget#taskTab QPushButton[actionRole="{role}"][actionFilled="true"] {{ background: {color}; color: {CARD}; }}'''
+    for role, color in ACTION_COLORS.items()
+)
 
 # 账号标签的分区配色（2026-09-22 起）。规则只有一条：**一个颜色只许有一个意思**。
 #   浅暖灰   = 结构（区块标题条），不承载含义
@@ -28,13 +47,13 @@ TEXT_DIM = '#9A8B7B'
 #   暖棕浅底 = **只**给「需要你动手」的那一块标题条，全页唯一的强调色
 # 改之前先读设计稿第 6 节：连接码框曾经用过 ACCENT_SOFT，和「待你确认的申请」
 # 标题条撞成同一个色号 —— 两件不相干的事看起来像同一类，评审时被指出来了。
-SECTION_HEAD_BG = '#F8F2E9'   # 区块标题条
+SECTION_HEAD_BG = '#F3EBDD'   # 区块标题条
 INNER_BG = BG                 # 区块里"一行东西"的底
 ALERT_HEAD_BG = ACCENT_SOFT   # 唯一强调色：需要你动手的那块标题条
 
 # 悬浮气泡（待办气泡 / 聊天气泡 / 输入气泡）：半透明暖白，桌面任何壁纸上都融得进去
-BUBBLE_BG = 'rgba(255, 252, 247, 0.94)'
-BUBBLE_BORDER = '#E3D5C3'
+BUBBLE_BG = 'rgba(255, 253, 248, 0.96)'
+BUBBLE_BORDER = CARD_BORDER
 
 # 二维码框选遮罩与结果窗口；配色仍统一从主题取值。
 QR_MASK = '#80000000'
@@ -69,12 +88,27 @@ RUN_RED = '#C62828'
 RUN_RED_BG = '#FFEBEE'
 PAUSE_ORANGE = '#E65100'
 PAUSE_ORANGE_BG = '#FFF3E0'
-NEUTRAL_BG = '#F3EEE6'
-NEUTRAL_TEXT = '#6B6156'
+NEUTRAL_BG = '#F6EDDF'
+NEUTRAL_TEXT = '#766251'
 
 # 顺延标识（2026-09-18 待办改版，2026-09-22 起统一叫「顺延」）：
 # 行首红条、行内「顺延 N 天」、日历顺延点。
 # 和「进行中」共用同一支红——不新增色号，靠位置与文字区分语义。
+WAIT_BG = ACCENT_SOFT
+WAIT_TEXT = ACCENT_DARK
+FOCUS_QSS = f'''
+    QWidget#focusCard {{ background: {CARD}; border: 3px solid {PANEL_BORDER}; border-radius: 12px; }}
+    QLabel {{ color: {TEXT}; border: none; font-size: 14px; font-weight: 500; }}
+    QLabel#focusTitle {{ color: {FOCUS_ORANGE}; font-size: 18px; font-weight: bold; }}
+    QLabel#focusTime {{ color: {FOCUS_ORANGE}; font-size: 34px; font-weight: bold; }}
+    QWidget#focusCard[resting="true"] QLabel#focusTitle,
+    QWidget#focusCard[resting="true"] QLabel#focusTime {{ color: {REST_PURPLE}; }}
+    QLabel#focusHint {{ color: {TEXT_DIM}; font-size: 14px; }}
+    QPushButton {{ background: {CARD}; color: {TEXT}; border: 1px solid {CARD_BORDER};
+                   border-radius: 8px; padding: 7px 9px; font-size: 14px; font-weight: 600; }}
+    QPushButton:hover {{ background: {ACCENT_SOFT}; border-color: {ACCENT}; }}
+''' + ACTION_QSS
+
 OVERDUE = RUN_RED
 OVERDUE_BG = RUN_RED_BG
 OVERDUE_BORDER = '#F0D2D2'   # 顺延按钮/入口的浅红描边
@@ -308,6 +342,120 @@ MENU_QSS = _TPL.substitute(
     PAUSE_ORANGE_BG=PAUSE_ORANGE_BG,
     SECTION_HEAD_BG=SECTION_HEAD_BG, INNER_BG=INNER_BG, ALERT_HEAD_BG=ALERT_HEAD_BG,
 )
+
+# 一周安排与选中任务区；只描述显示，不参与日期或专注业务。
+WEEK_QSS = f'''
+QLabel#planningTitle {{ color: {TEXT}; font-size: 22px; font-weight: bold; }}
+QLabel#planningRange {{ color: {TEXT_DIM}; font-size: 12px; }}
+QWidget#planningAddBar {{ background: {CARD}; border: 1px solid {CARD_BORDER}; border-radius: 9px; }}
+QWidget#weekBoard, QWidget#weekColumns, QWidget#weekDayContent {{ background: transparent; }}
+QFrame#weekDay, QFrame#weekDayToday {{
+    background: {BG}; border: 1px solid {CARD_BORDER}; border-radius: 11px;
+}}
+QFrame#weekDayToday {{ background: {ACCENT_SOFT}; border-color: {ACCENT}; }}
+QPushButton#weekDayHeading {{
+    background: transparent; border: none; color: {TEXT}; font-size: 12px;
+    font-weight: bold; padding: 2px 0 7px;
+}}
+QPushButton#weekDayHeading:hover {{ color: {ACCENT_DARK}; }}
+QPushButton#weekDayPicker {{ padding: 5px 3px; font-size: 12px; }}
+QPushButton#weekDayPicker:checked {{ background: {ACCENT_SOFT}; color: {ACCENT_DARK}; border-color: {ACCENT}; }}
+QPushButton#weekNav {{ padding: 4px 10px; min-height: 23px; font-size: 13px; }}
+QScrollArea#weekDayScroll, QScrollArea#weekDayScroll > QWidget {{ background: transparent; border: none; }}
+QFrame#weekTask {{
+    background: {CARD}; border: 1px solid {CARD_BORDER}; border-radius: 9px;
+}}
+QFrame#weekTask:hover {{ border-color: {ACCENT}; }}
+QFrame#weekTask[selected="true"] {{ border: 2px solid {ACCENT}; }}
+QFrame#weekTask[overdue="true"] {{ border-left: 3px solid {OVERDUE}; }}
+QFrame#weekTask QLabel#weekTaskTitle {{ color: {TEXT}; font-size: 13px; }}
+QFrame#weekTask[done="true"] QLabel#weekTaskTitle {{ color: {TEXT_DIM}; }}
+QLabel#weekTaskMeta, QLabel#weekEmpty {{ color: {TEXT_DIM}; font-size: 11px; }}
+QLabel#weekEmpty {{ padding: 9px 0; }}
+QFrame#weekTask QLabel#weekTaskTime {{ color: {ACCENT_DARK}; font-size: 11px; font-weight: bold; }}
+QPushButton#weekTaskAction {{
+    color: {ACCENT_DARK}; background: {BG}; border: 1px solid {CARD_BORDER};
+    border-radius: 6px; padding: 3px 6px; font-size: 11px;
+}}
+QPushButton#weekTaskAction:hover {{ border-color: {ACCENT}; background: {ACCENT_SOFT}; }}
+QToolButton#weekDoneToggle {{ border: none; background: transparent; color: {TEXT_DIM}; font-size: 11px; padding: 7px 0; }}
+QWidget#weekOtherBar {{ border-top: 1px solid {CARD_BORDER}; }}
+QPushButton#weekOtherButton {{ padding: 5px 9px; font-size: 12px; }}
+QFrame#taskInspector {{ background: {CARD}; border: 1px solid {CARD_BORDER}; border-radius: 10px; }}
+QLabel#inspectorTitle {{ color: {TEXT}; font-size: 15px; font-weight: bold; }}
+QLabel#inspectorMeta {{ color: {TEXT_DIM}; font-size: 12px; }}
+QPushButton#inspectorPrimary {{ background: {ACCENT}; color: {CARD}; border-color: {ACCENT}; }}
+QPushButton#inspectorPrimary:hover {{ background: {ACCENT_DARK}; }}
+QPushButton#todayResults {{ padding: 4px 10px; border: none; background: transparent; color: {ACCENT_DARK}; font-size: 12px; }}
+QPushButton#todayResults:hover {{ background: {ACCENT_SOFT}; }}
+QSplitter::handle {{ background: transparent; width: 8px; }}
+'''
+MENU_QSS += WEEK_QSS
+
+# 2026-11-02：七列任务墙。主文字 16px、辅助 14px，减少字号和重复文案。
+SEVEN_DAY_QSS = f'''
+QWidget#taskTab {{ font-family: "Microsoft YaHei UI", "Microsoft YaHei"; font-size: 16px; }}
+QWidget#taskTab QPushButton {{ font-size: 14px; font-weight: 600; padding: 6px 9px; }}
+QWidget#taskTab QLineEdit#taskInput {{ font-size: 16px; padding: 7px 9px; }}
+QWidget#taskTab QComboBox#taskSelect {{ font-size: 14px; padding: 6px 7px; }}
+QTabBar#menuTabBar::tab {{ font-size: 16px; }}
+QLabel#planningTitle {{ font-size: 24px; }}
+QLabel#planningRange {{ font-size: 14px; font-weight: 600; }}
+QWidget#planningAddBar {{ border: 2px solid {PANEL_BORDER}; border-radius: 12px; }}
+QWidget#taskTab QPushButton#addBtn {{ background: {PLAN_BLUE}; border-color: {PLAN_BLUE}; color: {CARD}; }}
+QWidget#taskTab QPushButton#entryBtn, QWidget#taskTab QPushButton#entryBtnAlert {{ font-size: 14px; }}
+QScrollArea#weekTimeline, QWidget#weekTimelineViewport, QWidget#weekColumns {{ background: transparent; border: none; }}
+QFrame#weekDay, QFrame#weekDayToday {{ background: {CARD}; border: 1px solid {PANEL_BORDER}; border-radius: 12px; }}
+QFrame#weekDayToday {{ background: {ACCENT_SOFT}; border: 2px solid {ACCENT}; }}
+QWidget#taskTab QPushButton#weekDayHeading {{ padding: 3px 0; font-size: 16px; font-weight: bold; }}
+QLabel#weekDayCaption, QLabel#weekPanHint {{ color: {TEXT_DIM}; font-size: 14px; font-weight: 500; }}
+QWidget#weekDayContent {{ background: transparent; }}
+QFrame#weekTask {{ background: {CARD}; border: 1px solid {CARD_BORDER}; border-radius: 8px; }}
+QFrame#weekTask[selected="true"] {{ border: 2px solid {PLAN_BLUE}; }}
+QFrame#weekTask QLabel#weekTaskTitle {{ font-size: 16px; font-weight: 600; }}
+QLabel#weekTaskMeta, QFrame#weekTask QLabel#weekTaskTime {{ font-size: 14px; color: {TEXT_DIM}; }}
+QWidget#taskTab QPushButton#weekTaskAction {{ padding: 3px; min-height: 22px; border-radius: 7px; }}
+QWidget#taskTab QPushButton#weekEmptyAdd {{ padding: 2px; border: 1px dashed {PANEL_BORDER}; color: {PLAN_BLUE}; background: transparent; }}
+QToolButton#weekDoneToggle {{ font-size: 14px; padding: 4px 0; }}
+QWidget#taskTab QCheckBox::indicator {{ border-radius: 4px; }}
+QWidget#taskTab QCheckBox::indicator:checked {{ background: {COMPLETE_GREEN}; border-color: {COMPLETE_GREEN}; }}
+QFrame#taskInspector {{ background: {CARD}; border: 3px solid {PANEL_BORDER}; border-radius: 12px; }}
+QLabel#inspectorTitle {{ font-size: 18px; font-weight: bold; }}
+QLabel#inspectorMeta {{ font-size: 14px; }}
+QWidget#taskTab QPushButton#todayResults {{ font-size: 14px; color: {COMPLETE_GREEN}; }}
+QWidget#taskTab QLabel#daySub {{ font-size: 14px; }}
+QScrollBar:vertical {{ width: 8px; }}
+QScrollBar::handle:vertical {{ background: {PANEL_BORDER}; min-height: 24px; }}
+''' + ACTION_QSS
+MENU_QSS += SEVEN_DAY_QSS
+
+TASK_ROW_QSS = f'''
+QWidget#taskTab QPushButton#rowAction {{ font-size: 14px; padding: 4px 6px; }}
+QWidget#taskTab QPushButton#rowDel {{ font-size: 14px; padding: 0; }}
+QWidget#taskTab QLabel#rowTimer {{ font-size: 14px; }}
+QWidget#taskTab QLabel#rowStatus {{ font-size: 14px; }}
+QWidget#taskTab QLabel#rowDue {{ font-size: 14px; }}
+QWidget#taskTab QLabel#rowText {{ font-size: 16px; font-weight: 500; }}
+QLabel#taskDragHandle {{ color: {TEXT_DIM}; font-size: 14px; padding: 0; }}
+QToolTip {{ background: {CARD}; color: {TEXT}; border: 1px solid {PANEL_BORDER};
+           padding: 5px 7px; font-size: 14px; }}
+'''
+MENU_QSS += TASK_ROW_QSS
+
+# 新增栏的两个下拉框用暖棕边框；在这里调整边框粗细、颜色和圆角。
+# 备忘录沿用正文与辅助文字两级字号。
+MEMO_QSS = f'''
+QWidget#planningAddBar QComboBox#taskSelect {{ border: 2px solid {PANEL_BORDER}; border-radius: 7px; }}
+QWidget#planningAddBar QPushButton#addBtn {{ border: 2px solid {PLAN_BLUE}; }}
+QPushButton#weekOtherButton {{ text-align: left; }}
+QWidget#memoTab {{ background: {BG}; font-family: "Microsoft YaHei UI", "Microsoft YaHei"; }}
+QLabel#memoTitle {{ color: {TEXT}; font-size: 24px; font-weight: bold; }}
+QLabel#memoStatus {{ color: {TEXT_DIM}; font-size: 14px; }}
+QPlainTextEdit#memoEditor {{ background: {CARD}; color: {TEXT}; border: 2px solid {PANEL_BORDER};
+    border-radius: 12px; padding: 14px; font-size: 16px;
+    selection-background-color: {PLAN_BLUE}; selection-color: {CARD}; }}
+'''
+MENU_QSS += MEMO_QSS
 
 
 def rgba(color, alpha=1.0):

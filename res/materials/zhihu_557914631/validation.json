@@ -1,0 +1,36 @@
+{
+  "validated_on": "2026-11-02",
+  "layout_version": 2,
+  "background_mode": "transparent",
+  "algorithm": "corner-connected-white-v1",
+  "catalog_action_count": 12,
+  "catalog_frames": 331,
+  "groups": {
+    "yier": {
+      "action_count": 9,
+      "frame_count": 250
+    },
+    "bubu": {
+      "action_count": 2,
+      "frame_count": 60
+    },
+    "shared": {
+      "action_count": 1,
+      "frame_count": 21
+    }
+  },
+  "source_asset_count": 10,
+  "source_frames": 281,
+  "all_png_hashes_match_transparency_record": true,
+  "all_original_gifs_complete_and_unchanged": true,
+  "all_png_rgba_480x480_with_transparency": true,
+  "visible_rgb_preserved": true,
+  "dark_text_and_outlines_preserved": true,
+  "source_frame_durations_preserved": true,
+  "source_single_loop_duration_preserved": true,
+  "numbered_frames_contiguous": true,
+  "reimport_matches_all_281_transparent_png": true,
+  "backup": "res/materials/zhihu_557914631/backups/pre-transparent-v1.zip",
+  "visual_review": "12 套动作首中末帧；biu、失敬、双人拥抱另复核完整序列。",
+  "regression_report": "regression.json"
+}

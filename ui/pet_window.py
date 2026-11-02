@@ -12,8 +12,9 @@ from core.pet_config import PetConfig
 from logic.anim_worker import AnimationWorker
 from logic.global_hotkey import GlobalHotkey
 from logic.interact_worker import InteractionWorker
-from logic.fixed_task_service import FixedTaskService
+from logic.pet_action_service import PetActionService
 from logic.task_service import TaskService
+from logic.session_events import SessionEvents
 from logic.usage_service import UsageService
 from logic.ws_client import WsClient
 from ui.chat_bubble import ChatBubble
@@ -22,6 +23,8 @@ from ui.chat_window import ChatWindow
 from ui.history_window import HistoryWindow
 from ui.menu_panel import MenuPanel
 from ui.task_bubble import TaskBubble
+from ui.focus_card import FocusCard
+from logic.focus_service import STATE_TEXT
 
 
 class PetWindow(QWidget):
@@ -49,14 +52,13 @@ class PetWindow(QWidget):
         # ---- 任务服务：数据与倒计时的唯一持有者 ----
         # 必须在任何待办视图之前建好，面板和气泡都只是它的视图
         self._task_service = TaskService(pet_name=self.pet_conf.petname)
-        self._task_service.sig_finished.connect(self._on_task_finished)
-
-        # ---- 固定任务：规则与「每天自动追加」的唯一持有者 ----
-        # 追加时机只在这里接：启动补一次 + 跨零点补一次（睡醒后一次补齐）
-        self._fixed_service = FixedTaskService(self._task_service,
-                                               pet_name=self.pet_conf.petname)
-        self._task_service.sig_day_changed.connect(self._on_day_changed)
-        self._fixed_service.ensure_for()
+        self._action_service = PetActionService(self.pet_conf, self._task_service, self)
+        self._action_service.sig_scene_requested.connect(self._play_pet_scene)
+        self._action_service.sig_action_requested.connect(self._play_pet_action)
+        self._focus_card = None
+        self._focus_requested = False
+        self._dismissed_focus = None
+        self._task_service.sig_focus_changed.connect(self._on_focus_changed)
 
         # ---- 使用时长服务：陪伴时长数据的唯一持有者 ----
         self._usage_service = UsageService(pet_name=self.pet_conf.petname)
@@ -100,6 +102,10 @@ class PetWindow(QWidget):
 
         # ---- 聊天输入气泡 + 二维码扫描全局热键 ----
         self._init_chat_input()
+        self._session_events = SessionEvents(int(self.winId()), self)
+        self._session_events.suspended.connect(self._task_service.system_pause)
+        self._session_events.resumed.connect(self._on_system_resume)
+        self._on_focus_changed()
 
     # ===================== 窗口设置 =====================
     def _init_window(self):
@@ -153,16 +159,14 @@ class PetWindow(QWidget):
 
     # ===================== 线程管理 =====================
     def _init_workers(self):
-        """创建 Animation 和 Interaction 两个 QThread + Worker"""
+        """待机沿用动画线程，交互与事件动作由主线程 QTimer 驱动。"""
         # Animation
         self._anim_worker = AnimationWorker(self.pet_conf)
         self._anim_thread = QThread(self)
         self._anim_worker.moveToThread(self._anim_thread)
 
         # Interaction
-        self._inter_worker = InteractionWorker(self.pet_conf)
-        self._inter_thread = QThread(self)
-        self._inter_worker.moveToThread(self._inter_thread)
+        self._inter_worker = InteractionWorker(self.pet_conf, self)
 
     def _start_animation(self):
         """连接信号 → 启动线程"""
@@ -176,7 +180,16 @@ class PetWindow(QWidget):
         self._inter_worker.sig_act_finished.connect(self._resume_animation)
 
         self._anim_thread.start()
-        self._inter_thread.start()
+
+    def _play_pet_scene(self, scene):
+        """只负责播放接线；事件判定和动作选择归逻辑服务及角色配置。"""
+        self._pause_animation()
+        self._inter_worker.start_scene(scene)
+
+    def _play_pet_action(self, action_id):
+        """菜单手选动作与点击共用播放器，结束后沿用恢复待机接线。"""
+        self._pause_animation()
+        self._inter_worker.start_action(action_id)
 
     def _pause_animation(self):
         self._anim_worker.pause()
@@ -196,8 +209,7 @@ class PetWindow(QWidget):
             self._is_dragging = True
             self._drag_offset = event.globalPos() - self.pos()
             self._has_moved = False
-            self._pause_animation()
-            self._inter_worker.start_interact('mousedrag')
+            self._action_service.trigger('drag')
             event.accept()
 
     def mouseMoveEvent(self, event):
@@ -213,7 +225,8 @@ class PetWindow(QWidget):
             self._is_dragging = False
             if not self._has_moved:
                 # 点击（没拖动）→ 播放交互动画
-                self._inter_worker.start_interact('patpat')
+                if not self._action_service.trigger('click'):
+                    self._inter_worker.stop_interact()
             else:
                 # 拖动结束 → 停止交互，恢复待机
                 self._inter_worker.stop_interact()
@@ -222,6 +235,13 @@ class PetWindow(QWidget):
     def _show_context_menu(self):
         menu = QMenu(self)
         task_action = menu.addAction('一二菜单')
+        actions_menu = menu.addMenu('动作')
+        manual_actions = {}
+        for action_id, name in self._action_service.available_actions():
+            action = actions_menu.addAction(name)
+            manual_actions[action] = action_id
+        state = self._task_service.focus_snapshot()['state']
+        focus_action = menu.addAction('专注：' + STATE_TEXT[state])
         bubble_text = '关闭待办气泡' if self._task_bubble else '显示待办气泡'
         bubble_action = menu.addAction(bubble_text)
         chat_action = menu.addAction('聊天')
@@ -232,8 +252,13 @@ class PetWindow(QWidget):
         menu.addSeparator()
         exit_action = menu.addAction('退出 (Exit)')
         chosen = menu.exec_(QCursor.pos())
+        menu.deleteLater()
         if chosen == task_action:
             self._open_menu_panel()
+        elif chosen in manual_actions:
+            self._action_service.play_action(manual_actions[chosen])
+        elif chosen == focus_action:
+            self._show_focus_card()
         elif chosen == bubble_action:
             self._toggle_task_bubble()
         elif chosen == chat_action:
@@ -254,8 +279,7 @@ class PetWindow(QWidget):
         用户拖过的窗口位置、日历选中日、输入框草稿全没了。
         """
         if self._menu_panel is None:
-            self._menu_panel = MenuPanel(self._task_service, self._usage_service,
-                                         self._fixed_service)
+            self._menu_panel = MenuPanel(self._task_service, self._usage_service)
             # 账号页是懒加载的，造出来时会吱一声；接线（信号 ↔ 网络）就在那一刻做
             self._menu_panel.sig_account_tab_created.connect(self._wire_account_tab)
         if task_tab:
@@ -264,21 +288,63 @@ class PetWindow(QWidget):
         self._menu_panel.raise_()
         self._menu_panel.activateWindow()
 
-    def _on_task_finished(self, task_id, task_text):
-        """倒计时归零：头顶弹气泡提醒 + 把面板抢到前台
+    def _show_focus_card(self):
+        self._focus_requested = True
+        self._dismissed_focus = None
+        self._sync_focus_visibility()
 
-        service 不认识任何气泡控件，提醒这件 UX 只存在于 PetWindow。
-        """
-        self._show_chat_message(f'⏰ "{task_text}" 时间到！', 5000)
-        self._open_menu_panel(task_tab=True)
+    def _on_focus_changed(self):
+        if getattr(self, '_quitting', False):
+            return
+        snap = self._task_service.focus_snapshot()
+        key = (snap['round_id'], snap['state'])
+        needs_attention = (snap['state'].endswith('_wait') or
+                           (snap['state'].endswith('_paused') and snap.get('pause_reason') in
+                            ('clock_gap', 'restart', 'shutdown', 'lock', 'sleep', 'resume')))
+        if snap['state'] == 'idle':
+            self._focus_requested = False
+        elif (needs_attention and self._dismissed_focus != key
+              and not self._task_service.focus_reminder_dismissed()):
+            self._focus_requested = True
+        self._sync_focus_visibility()
 
-    def _on_day_changed(self, new_today):
-        """跨零点：先把当天该有的固定任务补上，再轮到视图重排
+    def _dismiss_focus_card(self):
+        if getattr(self, '_quitting', False):
+            return
+        snap = self._task_service.focus_snapshot()
+        self._dismissed_focus = (snap['round_id'], snap['state'])
+        self._focus_requested = False
+        self._task_service.dismiss_focus_reminder(snap['round_id'], snap['state'])
 
-        本槽在创建 MenuPanel 之前就接上了，所以永远排在 TaskTab 的
-        _on_day_changed 前面 —— 视图重排时看到的是补齐之后的数据。
-        """
-        self._fixed_service.ensure_for(new_today)
+    def _sync_focus_visibility(self):
+        if getattr(self, '_quitting', False):
+            return
+        busy = any(getattr(self, name, None) is not None and getattr(self, name).isVisible()
+                   for name in ('_chat_bubble', '_chat_input', '_chat_window'))
+        if busy or not self._focus_requested:
+            if self._focus_card:
+                self._focus_card.hide()
+            return
+        if self._focus_card is None:
+            self._focus_card = FocusCard(self._task_service, floating=True)
+            self._focus_card.sig_dismissed.connect(self._dismiss_focus_card)
+        self._focus_card.show()
+        self._sync_focus_position()
+
+    def _sync_focus_position(self):
+        card = getattr(self, '_focus_card', None)
+        if card is None:
+            return
+        area = self.screen().availableGeometry()
+        x = self.x() + self.width() + 8
+        if x + card.width() > area.right():
+            x = self.x() - card.width() - 8
+        x = max(area.left(), min(x, area.right() - card.width() + 1))
+        y = max(area.top(), min(self.y(), area.bottom() - card.height() + 1))
+        card.move(x, y)
+
+    def _on_system_resume(self):
+        self._task_service.system_resume()
 
     # ===================== 待办气泡 =====================
     def _toggle_task_bubble(self):
@@ -287,6 +353,7 @@ class PetWindow(QWidget):
             self._task_bubble = None
         else:
             self._task_bubble = TaskBubble(self._task_service)
+            self._task_bubble.sig_focus_requested.connect(self._show_focus_card)
             self._task_bubble.show()
             self._sync_bubble_position()
 
@@ -305,6 +372,7 @@ class PetWindow(QWidget):
     def _init_ws(self):
         """创建 WS 客户端并接线（信号都在主线程，可直接操作 UI）"""
         self._ws = WsClient()
+        self._action_service.bind_ws_client(self._ws)
         self._ws.sig_message.connect(self._on_ws_message)
         self._ws.sig_history.connect(self._on_ws_history)
         self._ws.sig_login_ok.connect(self._on_ws_login_ok)
@@ -517,9 +585,12 @@ class PetWindow(QWidget):
         if self._task_bubble is not None and self._task_bubble.isVisible():
             self._task_bubble.hide()
             self._task_bubble_suspended = True
+        if self._focus_card:
+            self._focus_card.hide()
 
     def _restore_task_bubble_if_clear(self):
         """聊天气泡、输入气泡、聊天窗都不显示时，恢复被暂停的待办气泡"""
+        self._sync_focus_visibility()
         if not self._task_bubble_suspended or self._task_bubble is None:
             return
         if self._chat_bubble is not None and self._chat_bubble.isVisible():
@@ -675,6 +746,7 @@ class PetWindow(QWidget):
         super().moveEvent(event)
         self._sync_bubble_position()
         # 输入气泡要先于聊天气泡：聊天气泡叠在输入气泡上方，读的是它的 y
+        self._sync_focus_position()
         if self._chat_input is not None and self._chat_input.isVisible():
             self._sync_chat_input_position()
         if self._chat_bubble is not None and self._chat_bubble.isVisible():
@@ -684,13 +756,18 @@ class PetWindow(QWidget):
 
     # ===================== 退出清理 =====================
     def _quit(self):
+        self._quitting = True
+        self._action_service.shutdown()
+        self._session_events.close()
+        if self._focus_card:
+            self._focus_card.close()
+            self._focus_card = None
         self._hotkey.unregister()
         if self._qr_scanner is not None:
             self._qr_scanner.shutdown()
 
-        # 尽早落盘：后面两个线程的 wait(3000) 万一卡住也不丢数据
+        # 尽早落盘：后面动画线程的 wait(3000) 万一卡住也不丢数据
         self._task_service.shutdown()
-        self._fixed_service.shutdown()
         self._usage_service.shutdown()
 
         if self._chat_window is not None:
@@ -724,8 +801,6 @@ class PetWindow(QWidget):
         self._anim_thread.wait(3000)
 
         self._inter_worker.kill()
-        self._inter_thread.quit()
-        self._inter_thread.wait(3000)
 
         self.close()
         QApplication.quit()

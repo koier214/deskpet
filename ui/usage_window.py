@@ -11,10 +11,11 @@ from PySide6.QtGui import QColor, QPainter
 from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
 
 from logic.usage_service import date_key, fmt_duration
+from ui import theme
 
 WIN_W, WIN_H = 340, 420
-BAR_COLOR = '#B08968'      # 与聊天气泡同色系
-EMPTY_COLOR = '#E8DFD6'
+BAR_COLOR = theme.ACCENT
+EMPTY_COLOR = theme.CARD_BORDER
 WEEKDAY_NAMES = ('周一', '周二', '周三', '周四', '周五', '周六', '周日')
 
 
@@ -90,7 +91,7 @@ class UsageWidget(QWidget):
         layout.setContentsMargins(10, 10, 10, 10)
 
         hint = QLabel('统计只在本地；桌宠开着的时间都算陪伴')
-        hint.setStyleSheet('font-size: 11px; color: #999;')
+        hint.setStyleSheet(f'font-size: 11px; color: {theme.TEXT_DIM};')
         layout.addWidget(hint)
 
         self._today_label = QLabel()
@@ -98,18 +99,18 @@ class UsageWidget(QWidget):
         layout.addWidget(self._today_label)
 
         self._session_label = QLabel()
-        self._session_label.setStyleSheet('font-size: 12px; color: #666;')
+        self._session_label.setStyleSheet(f'font-size: 12px; color: {theme.TEXT_DIM};')
         layout.addWidget(self._session_label)
 
         week_title = QLabel('最近 7 天')
-        week_title.setStyleSheet('font-size: 12px; color: #666; margin-top: 6px;')
+        week_title.setStyleSheet(f'font-size: 12px; color: {theme.TEXT_DIM}; margin-top: 6px;')
         layout.addWidget(week_title)
 
         self._bars = WeekBars()
         layout.addWidget(self._bars)
 
         self._total_label = QLabel()
-        self._total_label.setStyleSheet('font-size: 12px; color: #666;')
+        self._total_label.setStyleSheet(f'font-size: 12px; color: {theme.TEXT_DIM};')
         layout.addWidget(self._total_label)
 
         layout.addStretch(1)

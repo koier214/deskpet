@@ -1,13 +1,17 @@
 """加载 pet_conf.json 和 act_conf.json，构建 PetConfig + Act 对象"""
 import json
 import os
-import glob
+import math
+from pathlib import Path
 import re
 
 from PySide6.QtGui import QPixmap
 from PySide6.QtCore import Qt
 
 from core import settings
+
+
+SCENES = ('idle', 'click', 'drag', 'message_received', 'timer_finished', 'task_completed')
 
 
 class Act:
@@ -26,20 +30,37 @@ class Act:
     @classmethod
     def init_act(cls, conf_param, pic_dict, scale, pet_name):
         """从 act_conf.json 的一个条目创建 Act 对象"""
-        images_key = conf_param['images']
-        img_dir = os.path.join(settings.BASEDIR, 'res', pet_name, 'action')
-
-        # 按数字索引排序找到所有匹配帧
-        list_images = glob.glob(os.path.join(img_dir, f'{images_key}_*.png'))
-        pattern = re.compile(rf"^{re.escape(images_key)}_(\d+)\.png$")
-        matching_idx = sorted(
-            [pattern.match(os.path.basename(f)).group(1) for f in list_images
-             if pattern.match(os.path.basename(f))],
-            key=lambda x: int(x)
-        )
-
-        # 从 pic_dict 取出对应的 QPixmap
-        imgs = [pic_dict[f"{images_key}_{i}"] for i in matching_idx]
+        img_dir = Path(settings.BASEDIR) / 'res' / pet_name / 'action'
+        if 'directory' in conf_param:
+            # 新格式：每套动作一个目录，内部使用 0000.png、0001.png 等数字帧名。
+            directory = conf_param['directory']
+            if not isinstance(directory, str) or not directory:
+                raise ValueError('动作 directory 必须是非空的相对目录')
+            folder = (img_dir / directory).resolve()
+            if not folder.is_relative_to(img_dir.resolve()) or folder == img_dir.resolve():
+                raise ValueError(f'动作目录必须位于角色 action 目录内：{directory}')
+            if not folder.is_dir():
+                raise ValueError(f'动作目录不存在：{folder}')
+            paths = sorted((p for p in folder.iterdir()
+                            if p.is_file() and re.fullmatch(r'\d+\.png', p.name)),
+                           key=lambda p: int(p.stem))
+            keys = [p.relative_to(img_dir).with_suffix('').as_posix() for p in paths]
+        else:
+            # 兼容旧角色包：action/default_0.png 这类前缀式平铺文件仍可加载。
+            images_key = conf_param['images']
+            pattern = re.compile(rf"^{re.escape(images_key)}_(\d+)\.png$")
+            names = [(int(match.group(1)), p.stem) for p in img_dir.glob('*.png')
+                     if (match := pattern.fullmatch(p.name))]
+            keys = [name for _, name in sorted(names)]
+        if not keys:
+            raise ValueError(f'动作没有可播放的 PNG 帧：{conf_param}')
+        frame_refresh = conf_param.get('frame_refresh', 0.5)
+        act_num = conf_param.get('act_num', 1)
+        if not isinstance(frame_refresh, (int, float)) or not math.isfinite(frame_refresh) or frame_refresh <= 0:
+            raise ValueError('动作 frame_refresh 必须是大于 0 的有限秒数')
+        if not isinstance(act_num, int) or act_num < 1:
+            raise ValueError('动作 act_num 必须是至少为 1 的整数')
+        imgs = [pic_dict[key] for key in keys]
 
         # 缩放
         if scale != 1.0:
@@ -50,11 +71,11 @@ class Act:
         return cls(
             images=imgs,
             act_name=conf_param.get('act_name'),
-            act_num=conf_param.get('act_num', 1),
+            act_num=act_num,
             need_move=conf_param.get('need_move', False),
             direction=conf_param.get('direction'),
             frame_move=conf_param.get('frame_move', 10) * scale,
-            frame_refresh=conf_param.get('frame_refresh', 0.5),
+            frame_refresh=frame_refresh,
             anchor=conf_param.get('anchor', [0, 0]),
         )
 
@@ -66,13 +87,20 @@ class PetConfig:
         self.width = 128
         self.height = 128
         self.scale = 1.0
-        self.interact_speed = 20       # 交互线程定时器间隔 (ms)
+        self.interact_speed = 20       # 交互动画定时器间隔 (ms)
         self.default = None            # 默认待机 Act
         self.drag = None               # 拖拽时 Act
         self.patpat = None             # 点击反馈 Act
         self.random_act = []           # list[list[Act]] 随机动作组
         self.act_prob = []             # 各随机动作的归一化概率
         self.act_name = []             # 随机动作名列表
+        self.actions = {}             # 稳定动作 ID -> Act；目录序号只用于整理
+        self.scene_actions = {}       # 场景 -> Act / None（None 表示禁用）
+        self.idle_probability = 0.85   # 每轮优先播放待机动作的概率
+
+    def action_for_scene(self, scene):
+        """只读查询场景绑定；未绑定的自动场景不会播放。"""
+        return self.scene_actions.get(scene)
 
     @classmethod
     def init_config(cls, pet_name):
@@ -99,26 +127,55 @@ class PetConfig:
             act_conf = json.load(f)
         act_dict = {k: Act.init_act(v, pic_dict, o.scale, pet_name)
                     for k, v in act_conf.items()}
+        o.actions = act_dict
+        for key, act in act_dict.items():
+            act.action_id = key
 
-        # 基础动作映射
-        o.default = act_dict[conf['default']]
-        o.drag = act_dict[conf['drag']]
-
-        # 点击动作 -> 直接映射到 Act（不区分 HP 层级）
-        pat_name = conf.get('patpat', 'default')
-        o.patpat = act_dict[pat_name]
+        # 新角色集中使用 scenes；旧 default / drag / patpat / random_act 继续兼容。
+        scenes = conf.get('scenes', {})
+        if not isinstance(scenes, dict) or set(scenes) - set(SCENES) - {'random'}:
+            raise ValueError(f'{pet_name} 的 scenes 含未知场景或不是对象')
+        defaults = {'idle': conf.get('default', 'default'),
+                    'drag': conf.get('drag', conf.get('default', 'default')),
+                    'click': conf.get('patpat', conf.get('default', 'default'))}
+        for scene in SCENES:
+            key = scenes.get(scene, defaults.get(scene))
+            if key is not None and (not isinstance(key, str) or key not in act_dict):
+                raise ValueError(f'{pet_name} 的场景 {scene} 引用了不存在的动作：{key}')
+            o.scene_actions[scene] = act_dict[key] if key is not None else None
+        if o.scene_actions['idle'] is None:
+            raise ValueError(f'{pet_name} 的 idle 场景必须绑定默认动作')
+        o.default = o.scene_actions['idle']
+        o.drag = o.scene_actions['drag'] or o.default
+        o.patpat = o.scene_actions['click'] or o.default
+        probability = conf.get('idle_probability', 0.85)
+        if not isinstance(probability, (int, float)) or not math.isfinite(probability) or not 0 <= probability <= 1:
+            raise ValueError(f'{pet_name} 的 idle_probability 必须在 0 到 1 之间')
+        o.idle_probability = probability
 
         # 随机动作池
         random_acts = []
         act_probs = []
         act_names = []
-        for ra in conf.get('random_act', []):
+        entries = scenes.get('random', conf.get('random_act', [])) or []
+        if not isinstance(entries, list):
+            raise ValueError(f'{pet_name} 的 random 必须是动作组列表')
+        for ra in entries:
+            if not isinstance(ra, dict) or not isinstance(ra.get('act_list'), list) or not ra['act_list']:
+                raise ValueError(f'{pet_name} 的随机动作组至少需要一个动作 ID')
+            if any(not isinstance(key, str) or key not in act_dict for key in ra['act_list']):
+                raise ValueError(f'{pet_name} 的随机动作组引用了不存在的动作')
+            weight = ra.get('act_prob', 0.2)
+            if not isinstance(weight, (int, float)) or not math.isfinite(weight) or weight < 0:
+                raise ValueError(f'{pet_name} 的随机动作权重必须是非负有限数字')
             random_acts.append([act_dict[a] for a in ra['act_list']])
-            act_probs.append(ra.get('act_prob', 0.2))
+            act_probs.append(weight)
             act_names.append(ra.get('name', None))
 
         o.random_act = random_acts
         total = sum(act_probs)
+        if random_acts and total <= 0:
+            raise ValueError(f'{pet_name} 的随机动作组至少需要一个正权重')
         o.act_prob = [p / total if total > 0 else 0 for p in act_probs]
         o.act_name = act_names
 
@@ -126,14 +183,13 @@ class PetConfig:
 
 
 def _load_all_pic(pet_name):
-    """加载 res/{pet_name}/action/ 下所有 PNG 为 QPixmap 字典"""
-    img_dir = os.path.join(settings.BASEDIR, 'res', pet_name, 'action')
-    images = os.listdir(img_dir)
+    """递归加载 PNG，键为相对 action 的无扩展名路径，避免不同动作的 0000 重名。"""
+    img_dir = Path(settings.BASEDIR) / 'res' / pet_name / 'action'
     pic_dict = {}
-    for fname in images:
-        if fname.endswith('.png'):
-            key = fname.replace('.png', '')
-            pix = QPixmap()
-            pix.load(os.path.join(img_dir, fname))
-            pic_dict[key] = pix
+    for path in sorted(img_dir.rglob('*.png')):
+        key = path.relative_to(img_dir).with_suffix('').as_posix()
+        pix = QPixmap(str(path))
+        if pix.isNull():
+            raise ValueError(f'角色 PNG 无法解码：{path}')
+        pic_dict[key] = pix
     return pic_dict

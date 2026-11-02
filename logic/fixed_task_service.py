@@ -12,6 +12,7 @@
 睡眠唤醒后一起补）。ensure_for() 幂等，重复调用不会生成第二条。
 """
 from datetime import date
+from uuid import uuid4
 
 from PySide6.QtCore import QObject, Signal
 
@@ -113,6 +114,8 @@ class FixedTaskService(QObject):
         rule['enabled'] = bool(enabled)
         self._mark_dirty(immediate=True)
         self.sig_rules_changed.emit()
+        if rule['enabled']:
+            self.ensure_for()
         return True
 
     def remove_rule(self, rule_id):
@@ -225,14 +228,9 @@ class FixedTaskService(QObject):
 
     @staticmethod
     def _alloc_id(used):
-        """分配一个没被占用的规则 id（r1 / r2 …）"""
-        seq = 0
-        for rid in used:
-            if rid.startswith('r') and rid[1:].isdigit():
-                seq = max(seq, int(rid[1:]))
+        """新标识不复用；既有 rN 标识和 generated 记账保持原样。"""
         while True:
-            seq += 1
-            candidate = f'r{seq}'
+            candidate = 'r_' + uuid4().hex
             if candidate not in used:
                 return candidate
 

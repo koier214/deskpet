@@ -5,6 +5,7 @@ __pycache__/
 res/*/tasks.json
 res/*/usage.json
 res/*/fixed_tasks.json
+res/*/backups/
 *.tmp
 build/
 dist/

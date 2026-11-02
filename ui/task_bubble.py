@@ -19,17 +19,20 @@ timer_label 的文本，只有结构真的变了（增/删/换区）才动布局
 两个滚动区横向滚动条永久关闭：文字过长自动省略号（elide），不撑宽行；
 完整文字放在 tooltip 里，鼠标悬停可看全。
 """
-from PySide6.QtCore import QEvent, Qt
+from PySide6.QtCore import QEvent, Qt, Signal
 from PySide6.QtGui import QCursor
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QScrollArea, QFrame, QMenu,
-    QSizePolicy,
+    QSizePolicy, QPushButton,
 )
 
 from logic.task_filters import overdue_days, section_of
 
 # 视觉常量集中在 ui/theme.py（暖色系），这里只引用不改含义
 from ui import theme
+from ui.focus_card import format_seconds
+from ui.task_details import show_investment
+from logic.focus_service import STATE_TEXT
 
 BUBBLE_W = 230   # 固定宽度
 # 固定高度：2026-09-18 从 300 提到 380 —— 常见组合「3 条顺延 + 4 条待办 + 2 条已完成」
@@ -59,12 +62,13 @@ STATUS_STYLE = {
                         'font-size: 11px; font-weight: bold; border: none; border-radius: 6px;'),
     'todo': ('待做', f'background-color: {theme.NEUTRAL_BG}; color: {theme.NEUTRAL_TEXT}; '
                     'font-size: 11px; border: none; border-radius: 6px;'),
+    'waiting': ('待选择', f'background-color: {theme.WAIT_BG}; color: {theme.WAIT_TEXT}; font-size: 11px;'),
 }
 
 # 倒计时底色：跟状态标签同一套色系，扫一眼就知道这条在跑还是暂停
 _TIMER_BASE = 'border: none; font-size: 11px; border-radius: 6px;'
 TIMER_STYLE = {
-    'zero': _TIMER_BASE + ' background: #FFCDD2; color: #B71C1C; font-weight: bold;',
+    'zero': _TIMER_BASE + f' background: {theme.WAIT_BG}; color: {theme.WAIT_TEXT}; font-weight: bold;',
     'in_progress': _TIMER_BASE + f' background: {theme.RUN_RED_BG}; color: {theme.RUN_RED};',
     'paused': _TIMER_BASE + f' background: {theme.PAUSE_ORANGE_BG}; color: {theme.PAUSE_ORANGE};',
     'todo': _TIMER_BASE + f' background: {theme.NEUTRAL_BG}; color: {theme.NEUTRAL_TEXT};',
@@ -73,6 +77,8 @@ TIMER_STYLE = {
 
 class TaskBubble(QWidget):
     """头顶气泡：待办（今天+其他任务的未完成）+ 已完成（今天完成的），TaskService 信号驱动"""
+
+    sig_focus_requested = Signal()
 
     def __init__(self, service, parent=None):
         super().__init__(parent)
@@ -123,6 +129,14 @@ class TaskBubble(QWidget):
         title_row.addWidget(self._alert)
         layout.addLayout(title_row)
         self._title = title
+        self._focus_button = QPushButton()
+        self._focus_button.setStyleSheet(theme.FOCUS_QSS)
+        self._focus_button.setToolTip('打开专注卡：继续、休息、完成或稍后处理')
+        self._focus_button.clicked.connect(self.sig_focus_requested.emit)
+        layout.addWidget(self._focus_button)
+        service.sig_focus_changed.connect(self._refresh_focus)
+        service.sig_focus_tick.connect(self._focus_tick)
+        self._refresh_focus()
 
         # ---- 顺延区（有顺延才显示；最多 OVERDUE_CAP 条，其余只报数不建行）----
         self._overdue_head = QLabel('')
@@ -194,6 +208,7 @@ class TaskBubble(QWidget):
         service.sig_task_updated.connect(self._on_updated)
         service.sig_tick.connect(self._on_tick)
         service.sig_day_changed.connect(self._on_day_changed)   # 跨零点重排分区
+        service.sig_tasks_reordered.connect(self._on_tasks_reordered)
 
     @staticmethod
     def _make_divider():
@@ -202,6 +217,13 @@ class TaskBubble(QWidget):
         line.setFixedHeight(1)
         line.setStyleSheet(f'background: {theme.CARD_BORDER}; border: none;')
         return line
+
+    def _refresh_focus(self):
+        snap = self._service.focus_snapshot()
+        self._focus_button.setText(f"{STATE_TEXT[snap['state']]} {format_seconds(snap['remaining_s'])}" if snap['state'] != 'idle' else '打开专注卡')
+
+    def _focus_tick(self, round_id, remaining):
+        self._refresh_focus()  # 仅修改按钮文字，不重算布局或样式
 
     @staticmethod
     def _make_scroll():
@@ -277,7 +299,6 @@ class TaskBubble(QWidget):
         if task is None:
             return
         refs['timer'].setText(self._format_timer(task['timer_total_s'], remaining_s))
-        refs['timer'].setStyleSheet(_timer_style(task, remaining_s))
 
     # ==================== 全量刷新 ====================
 
@@ -361,6 +382,19 @@ class TaskBubble(QWidget):
         for task in want:
             self._insert_row(task, 'overdue')
 
+    def _on_tasks_reordered(self):
+        self._refill_overdue()
+        groups = {'overdue': self._service.overdue()[:OVERDUE_CAP],
+                  'todo': [t for t in self._service.tasks() if section_of(t, self._service.now()) == 'todo'],
+                  'done': self._service.done_today()}
+        for section, tasks in groups.items():
+            container = self._container_of(section)
+            for index, task in enumerate(tasks):
+                refs = self._rows.get(task['id'])
+                if refs:
+                    container.insertWidget(index, refs['row'])
+        self._update_sections_visible()
+
     def _can_show(self, section):
         """顺延区有条数上限：满了就不再建新行（提示行负责报数）"""
         return section != 'overdue' or self._count_section('overdue') < OVERDUE_CAP
@@ -388,6 +422,9 @@ class TaskBubble(QWidget):
         marker = QLabel()
         marker.setFixedWidth(14)
         marker.setAlignment(Qt.AlignCenter)
+        marker.setCursor(Qt.PointingHandCursor)
+        marker.setToolTip('标记完成 / 恢复待办')
+        marker.mousePressEvent = lambda e, tid=task['id']: self._toggle_done(tid)
         layout.addWidget(marker)
 
         text = QLabel()
@@ -395,6 +432,8 @@ class TaskBubble(QWidget):
         # 宽度交给布局压缩：哪怕省略算漏了也不会把行撑出横向滚动条
         text.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
         layout.addWidget(text, 1)
+        row.setProperty('task_id', task['id'])
+        row.installEventFilter(self)
 
         due = None
         if section == 'todo':
@@ -405,6 +444,9 @@ class TaskBubble(QWidget):
             timer.setFixedWidth(42)
             timer.setFixedHeight(18)
             timer.setAlignment(Qt.AlignCenter)
+            timer.setCursor(Qt.PointingHandCursor)
+            timer.setToolTip('点击开始 / 暂停；右键可完成或查看投入')
+            timer.mousePressEvent = lambda e, tid=task['id']: self._service.toggle_timer(tid)
             layout.addWidget(timer)
 
             status = QLabel()
@@ -498,12 +540,41 @@ class TaskBubble(QWidget):
             task_id = obj.property('task_id')
             if task_id:
                 refs = self._rows.get(task_id)
-                if refs is not None and refs['section'] == 'overdue':
-                    self._show_overdue_menu(task_id)
-                else:
-                    self._show_done_menu(task_id)
+                self._show_task_actions(task_id)
                 return True
         return super().eventFilter(obj, event)
+
+    def _toggle_done(self, task_id):
+        task = self._service.task(task_id)
+        if task:
+            self._service.set_done(task_id, not task['done'])
+
+    def _show_task_actions(self, task_id):
+        task = self._service.task(task_id)
+        if not task:
+            return
+        menu = QMenu(self)
+        running = self._service.active_task_id == task_id
+        timer = menu.addAction('暂停' if running else ('继续' if task['status'] == 'paused' else '开始'))
+        timer.setEnabled(not task['done'] and task['timer_total_s'] > 0)
+        complete = menu.addAction('恢复待办' if task['done'] else '完成任务')
+        focus = menu.addAction('打开专注卡')
+        detail = menu.addAction('查看投入…')
+        move = menu.addAction('移到今天')
+        delete = menu.addAction('删除任务')
+        chosen = menu.exec(QCursor.pos())
+        if chosen == timer:
+            self._service.toggle_timer(task_id)
+        elif chosen == complete:
+            self._toggle_done(task_id)
+        elif chosen == focus:
+            self.sig_focus_requested.emit()
+        elif chosen == detail:
+            show_investment(self._service, task_id, self)
+        elif chosen == move:
+            self._service.move_to_today(task_id)
+        elif chosen == delete:
+            self._service.remove_task(task_id)
 
     def _show_overdue_menu(self, task_id):
         """顺延行右键：先处置顺延（移到今天 / 删除），不在气泡里做别的"""

@@ -1,0 +1,149 @@
+{
+  "validated_on": "2026-11-02",
+  "context": "331 帧透明 PNG 处理及重新导入后回归（包含当前任务排序、备注与提醒测试）",
+  "script_count": 20,
+  "passed_scripts": 20,
+  "passed_assertions": 967,
+  "results": [
+    {
+      "script": "tests/test_app_config.py",
+      "returncode": 0,
+      "summary": "===== 76/76 通过 =====",
+      "passed": 76,
+      "total": 76
+    },
+    {
+      "script": "tests/test_task_filters.py",
+      "returncode": 0,
+      "summary": "===== 50/50 通过 =====",
+      "passed": 50,
+      "total": 50
+    },
+    {
+      "script": "tests/test_task_service.py",
+      "returncode": 0,
+      "summary": "===== 110/110 通过 =====",
+      "passed": 110,
+      "total": 110
+    },
+    {
+      "script": "tests/test_usage_service.py",
+      "returncode": 0,
+      "summary": "===== 38/38 通过 =====",
+      "passed": 38,
+      "total": 38
+    },
+    {
+      "script": "tests/test_task_bubble.py",
+      "returncode": 0,
+      "summary": "===== 31/31 通过 =====",
+      "passed": 31,
+      "total": 31
+    },
+    {
+      "script": "tests/test_menu_panel.py",
+      "returncode": 0,
+      "summary": "===== 84/84 通过 =====",
+      "passed": 84,
+      "total": 84
+    },
+    {
+      "script": "tests/test_chat_window.py",
+      "returncode": 0,
+      "summary": "===== 57/57 通过 =====",
+      "passed": 57,
+      "total": 57
+    },
+    {
+      "script": "tests/test_history_window.py",
+      "returncode": 0,
+      "summary": "===== 15/15 通过 =====",
+      "passed": 15,
+      "total": 15
+    },
+    {
+      "script": "tests/test_chat_bubble.py",
+      "returncode": 0,
+      "summary": "===== 24/24 通过 =====",
+      "passed": 24,
+      "total": 24
+    },
+    {
+      "script": "tests/test_fixed_task_service.py",
+      "returncode": 0,
+      "summary": "===== 64/64 通过 =====",
+      "passed": 64,
+      "total": 64
+    },
+    {
+      "script": "tests/test_qr_scanner.py",
+      "returncode": 0,
+      "summary": "===== 76/76 通过 =====",
+      "passed": 76,
+      "total": 76
+    },
+    {
+      "script": "tests/test_focus_service.py",
+      "returncode": 0,
+      "summary": "===== 49/49 通过 =====",
+      "passed": 49,
+      "total": 49
+    },
+    {
+      "script": "tests/test_focus_card.py",
+      "returncode": 0,
+      "summary": "===== 21/21 通过 =====",
+      "passed": 21,
+      "total": 21
+    },
+    {
+      "script": "tests/test_session_events.py",
+      "returncode": 0,
+      "summary": "===== 7/7 通过 =====",
+      "passed": 7,
+      "total": 7
+    },
+    {
+      "script": "tests/test_focus_integration.py",
+      "returncode": 0,
+      "summary": "===== 17/17 通过 =====",
+      "passed": 17,
+      "total": 17
+    },
+    {
+      "script": "tests/test_week_board.py",
+      "returncode": 0,
+      "summary": "===== 66/66 通过 =====",
+      "passed": 66,
+      "total": 66
+    },
+    {
+      "script": "tests/test_pet_actions.py",
+      "returncode": 0,
+      "summary": "===== 82/82 通过 =====",
+      "passed": 82,
+      "total": 82
+    },
+    {
+      "script": "tests/test_task_order.py",
+      "returncode": 0,
+      "summary": "===== 46/46 通过 =====",
+      "passed": 46,
+      "total": 46
+    },
+    {
+      "script": "tests/test_memo.py",
+      "returncode": 0,
+      "summary": "===== 32/32 通过 =====",
+      "passed": 32,
+      "total": 32
+    },
+    {
+      "script": "tests/test_focus_reminders.py",
+      "returncode": 0,
+      "summary": "===== 22/22 通过 =====",
+      "passed": 22,
+      "total": 22
+    }
+  ]
+}

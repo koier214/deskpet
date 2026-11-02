@@ -136,6 +136,17 @@ def date_states(tasks, now=None):
     return states
 
 
+def today_sections(tasks, now=None):
+    """今天清单的唯一口径：顺延未完成、今天未完成、按完成日期归属的成果。"""
+    unique = {t['id']: t for t in tasks}
+    values = list(unique.values())
+    return {
+        'overdue': sort_overdue([t for t in values if is_overdue(t, now)], now),
+        'todo': [t for t in values if not t.get('done') and t.get('due_date') == today_str(now)],
+        'done': [t for t in values if t.get('done') and is_done_today(t, now)],
+    }
+
+
 def section_of(task, now=None):
     """气泡分区：'overdue' 逾期 / 'todo' 今天+未安排 / 'done' 今天完成 / None 不上气泡
 

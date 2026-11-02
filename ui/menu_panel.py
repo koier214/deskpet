@@ -1,50 +1,39 @@
-"""一二菜单面板 —— 标签页式功能中心：待办（日历）/ 固定任务 / 使用统计
+"""一二菜单：连续七日安排 + 今天 / 顺延 / 其他任务清单 + 备忘录 / 统计 / 账号。
 
-待办页 2026-09-18 改版、2026-09-22 二次评审（草图 todo-enhancement-mockup）：
-
-  - 三个快捷入口：今天 / 顺延 / 其他任务，各带条数；有顺延时「顺延」入口整体转红
-  - 日历三态圆点 + 图例：未到期（棕）/ 已顺延（红）/ 已完成（灰）
-    （「未完成」和「顺延」不是一回事：前者含还没到日子的今天与将来）
-  - 列表标题行：标题 + 副标题 +「全部移到今天」（有顺延时才出现）
-  - 任务行右侧三列固定列宽、顺延行行首红条；行逻辑在 ui/task_panel.py，本文件不写第二份
-  - 输入行：回车或点右侧「添加」都能新增，旁边两个下拉选归属日期与倒计时时长
-  - 行右键菜单：顺延任务多一条「移到今天」
-
-TaskTab 继承 TaskPanel 复用行构建 / 信号接线，不写第二份行逻辑；覆盖的部分：
-  - _init_ui：不建窗口壳，建「入口 + 日历 + 图例 + 标题行 + 列表 + 输入行」
-  - _visible_tasks / _task_visible：按当前模式挑任务
-  - _on_add_task：读归属下拉，不弹窗
-
-FixedTaskTab 是第三页（🔁 固定任务）：规则增删 / 启用暂停、以及「今天已追加几条」
-全部转发给 FixedTaskService，本文件不自己记规则、不自己算「今天该跑哪几条」；
-规则命中当天时由 service 往 TaskService 追加一条普通任务（列表里带「固定」徽章）。
-视图依旧是纯视图：数据操作一律转发给 TaskService；「今天」一律走
-service.now() / today_str()（唯一口径在 logic/task_filters.py）；本文件里只有纯函数
-_rel_word / _day_title 在没传 today 时才回落到系统今天（老调用方兼容）。
+2026-11-02 起默认连续七列，常驻新增栏；底部为选中任务与专注阶段，月历按需弹出。
+TaskTab 继承 TaskPanel，横向行与周任务卡片都定义在 ui/task_panel.py。
+WeekBoard 只安排可见控件，不计算新的任务状态；TaskInspector 只持有当前选择。
+视图统一经 TaskService 改任务，今天 / 顺延口径仍取 task_filters 与 service 时钟。
+备忘录与账号页首次进入才创建，备注与任务一起原子保存。
 """
 from datetime import date, timedelta
 
-from PySide6.QtCore import Qt, QDate, QPointF, Signal
+from PySide6.QtCore import Qt, QDate, QPoint, QPointF, Signal
 from PySide6.QtGui import QColor, QPainter
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QLineEdit, QLabel,
     QCalendarWidget, QTabWidget, QMenu, QInputDialog, QDialog, QScrollArea,
-    QFrame, QApplication, QComboBox,
+    QFrame, QApplication, QComboBox, QStackedWidget,
 )
 
 from logic.task_filters import is_overdue, overdue_days
-from logic.fixed_task_service import FREQ_LABELS, FREQ_TEXT
-from ui.task_panel import TaskPanel, DUE_W, TIMER_W, STATUS_W, DEL_W
+from ui.task_panel import TaskPanel
 from ui.usage_window import UsageWidget
 from ui.account_tab import AccountTab
+from ui.focus_card import FocusCard
+from ui.memo_tab import MemoTab
+from ui.task_details import show_investment
+from ui.week_board import WeekBoard
+from ui.task_inspector import TaskInspector
+from ui.icons import set_action
 from ui import theme
 
-WIN_W, WIN_H = 500, 620   # 620：入口栏 + 图例 + 批量按钮之后给列表留出空间
+WIN_W, WIN_H = 1180, 840   # 七列任务墙 + 底部选中任务 / 专注区
 
 # 三个快捷入口（顺序即按钮顺序）；'overdue' 是内部键，UI 上一律叫「顺延」
 ENTRY_DEFS = (('today', '今天'), ('overdue', '顺延'), ('undated', '其他任务'))
 
-# 输入行的倒计时时长档位（待办页与固定任务页共用同一套）
+# 输入行的单轮专注时长档位
 TIMER_CHOICES = (('⏱ 不计时', 0), ('⏱ 25 分钟', 25), ('⏱ 30 分钟', 30),
                  ('⏱ 35 分钟', 35), ('⏱ 40 分钟', 40), ('⏱ 45 分钟', 45))
 DEFAULT_TIMER_INDEX = 1   # 默认 25 分钟
@@ -146,12 +135,12 @@ class _MarkCalendar(QCalendarWidget):
 
 
 class TaskTab(TaskPanel):
-    """菜单面板的待办页：入口 + 日历 + 按天分组列表 + 右键菜单"""
+    """菜单待办页：连续七日安排、共享清单与任务 / 专注操作区。"""
 
     def __init__(self, service, parent=None):
         # 必须在 super().__init__ 之前：_init_ui 与 _build_all_task_rows 都会用到
         self._today = service.today_str()
-        self._mode = 'today'              # today / overdue / undated / day
+        self._mode = 'week'               # week / today / overdue / undated / day
         self._selected_date = self._today
         self._marked_dates = set()        # 日历上有标记的日子（三态任一）
         super().__init__(service, parent)
@@ -161,65 +150,151 @@ class TaskTab(TaskPanel):
         service.sig_task_updated.connect(self._on_data_changed)
         service.sig_day_changed.connect(self._on_day_changed)
         self._refresh_view()
+        service.sig_investment_changed.connect(self._refresh_investment)
+        self._refresh_investment()
+        current = service.focus_snapshot()['task_id']
+        if current:
+            self._week_board.select_task(current)
 
     # ==================== UI（覆盖：不建窗口壳） ====================
 
     def _init_ui(self):
+        self.setObjectName('taskTab')
         layout = QVBoxLayout(self)
-        layout.setSpacing(6)
-        layout.setContentsMargins(10, 10, 10, 10)
+        layout.setSpacing(10)
+        layout.setContentsMargins(15, 12, 15, 12)
 
-        # ---- 三个快捷入口：今天 / 顺延 / 其他任务 ----
+        # 顶部只放周范围与主要入口，任务获得主要空间。
+        heading = QHBoxLayout()
+        labels = QHBoxLayout()
+        labels.setSpacing(14)
+        self._planning_title = QLabel('美好每一天')
+        self._planning_title.setObjectName('planningTitle')
+        labels.addWidget(self._planning_title)
+        self._week_range = QLabel()
+        self._week_range.setObjectName('planningRange')
+        labels.addWidget(self._week_range)
+        heading.addLayout(labels, 1)
+        self._prev_week = QPushButton('‹')
+        self._next_week = QPushButton('›')
+        for button in (self._prev_week, self._next_week):
+            button.setObjectName('weekNav')
+            button.setFixedWidth(35)
+        self._prev_week.setToolTip('前一天')
+        self._next_week.setToolTip('后一天')
+        self._prev_week.setAccessibleName('前一天')
+        self._next_week.setAccessibleName('后一天')
+        self._prev_week.clicked.connect(lambda: self._navigate_days(-1))
+        self._next_week.clicked.connect(lambda: self._navigate_days(1))
+        heading.addWidget(self._prev_week)
+        heading.addWidget(self._next_week)
+        self._return_today = QPushButton('今天')
+        self._return_today.setObjectName('weekNav')
+        self._return_today.clicked.connect(self._show_today_week)
+        self._return_today.setToolTip('回到今天起的连续七天')
+        set_action(self._return_today, 'calendar', 'plan')
+        heading.addWidget(self._return_today)
+        layout.addLayout(heading)
+
         entry_row = QHBoxLayout()
         entry_row.setSpacing(6)
+        self._week_btn = QPushButton('七日')
+        self._week_btn.setObjectName('entryBtn')
+        self._week_btn.setCheckable(True)
+        self._week_btn.setToolTip('查看连续七天的任务安排')
+        self._week_btn.clicked.connect(self._show_week)
+        entry_row.addWidget(self._week_btn)
         self._entry_btns = {}
-        for key, _label in ENTRY_DEFS:
-            btn = QPushButton()
-            btn.setCheckable(True)
-            btn.setObjectName('entryBtn')
-            btn.setCursor(Qt.PointingHandCursor)
-            btn.clicked.connect(lambda checked=False, k=key: self._on_entry_clicked(k))
-            entry_row.addWidget(btn)
-            self._entry_btns[key] = btn
-        entry_row.addStretch(1)
+        for key, label in ENTRY_DEFS:
+            button = QPushButton(label)
+            button.setCheckable(True)
+            button.setObjectName('entryBtn')
+            button.clicked.connect(lambda checked=False, k=key: self._on_entry_clicked(k))
+            entry_row.addWidget(button)
+            self._entry_btns[key] = button
+        entry_row.addStretch()
+        self._calendar_btn = QPushButton('日期')
+        self._calendar_btn.setToolTip('打开月历，选择任意日期查看任务')
+        set_action(self._calendar_btn, 'calendar', 'plan')
+        self._calendar_btn.clicked.connect(self._show_calendar)
+        entry_row.addWidget(self._calendar_btn)
+
+        self._add_bar = QFrame()
+        self._add_bar.setObjectName('planningAddBar')
+        input_row = QHBoxLayout(self._add_bar)
+        input_row.setContentsMargins(8, 7, 8, 7)
+        self._task_input = QLineEdit()
+        self._task_input.setPlaceholderText('添加待办…')
+        self._task_input.setObjectName('taskInput')
+        self._task_input.returnPressed.connect(self._on_add_task)
+        input_row.addWidget(self._task_input, 1)
+        self._belong_combo = QComboBox()
+        self._belong_combo.setObjectName('taskSelect')
+        self._belong_combo.setToolTip('新任务归到哪一天')
+        input_row.addWidget(self._belong_combo)
+        self._timer_combo = QComboBox()
+        self._timer_combo.setObjectName('taskSelect')
+        self._timer_combo.setToolTip('新任务的单轮专注时长；不计时任务可直接完成')
+        for label, minutes in TIMER_CHOICES:
+            self._timer_combo.addItem(label, minutes)
+        self._timer_combo.setCurrentIndex(DEFAULT_TIMER_INDEX)
+        input_row.addWidget(self._timer_combo)
+        self._add_btn = QPushButton('添加')
+        self._add_btn.setObjectName('addBtn')
+        self._add_btn.clicked.connect(self._on_add_task)
+        self._add_btn.setToolTip('添加待办，按回车也可添加；添加后不会自动开始')
+        set_action(self._add_btn, 'plus', 'plan', filled=True)
+        input_row.addWidget(self._add_btn)
+        layout.addWidget(self._add_bar)
         layout.addLayout(entry_row)
 
-        # ---- 日历（三态圆点，无网格线）+ 图例 ----
+        # 月历按需弹出，不再长期占据任务区。
+        self._calendar_popup = QFrame(self, Qt.Popup)
+        self._calendar_popup.setObjectName('planningCalendarPopup')
+        calendar_layout = QVBoxLayout(self._calendar_popup)
         self._calendar = _MarkCalendar()
         self._calendar.setGridVisible(False)
         self._calendar.setFirstDayOfWeek(Qt.Monday)
         self._calendar.setVerticalHeaderFormat(QCalendarWidget.NoVerticalHeader)
+        self._calendar.setSelectedDate(QDate.fromString(self._today, 'yyyy-MM-dd'))
         self._calendar.selectionChanged.connect(self._on_date_selected)
-        layout.addWidget(self._calendar)
-
+        self._calendar.clicked.connect(self._on_calendar_clicked)
+        calendar_layout.addWidget(self._calendar)
         legend = QHBoxLayout()
-        legend.setSpacing(12)
-        legend.setContentsMargins(2, 0, 2, 0)
-        legend.addWidget(_legend_item(theme.CAL_DOT_OPEN, '未到期'))
-        legend.addWidget(_legend_item(theme.CAL_DOT_OVERDUE, '已顺延'))
-        legend.addWidget(_legend_item(theme.CAL_DOT_DONE, '已完成'))
-        legend.addStretch(1)
-        layout.addLayout(legend)
+        for color, label in ((theme.CAL_DOT_OPEN, '未到期'),
+                             (theme.CAL_DOT_OVERDUE, '已顺延'),
+                             (theme.CAL_DOT_DONE, '已完成')):
+            legend.addWidget(_legend_item(color, label))
+        calendar_layout.addLayout(legend)
 
-        # ---- 当前视图：标题 + 副标题 + 批量处置 ----
-        nav_row = QHBoxLayout()
-        nav_row.setSpacing(8)
+        self._stack = QStackedWidget()
+        self._week_board = WeekBoard(self._service)
+        self._stack.addWidget(self._week_board)
+        self._week_board.sig_day_selected.connect(self._on_week_day_selected)
+        self._week_board.sig_add_requested.connect(self._focus_add_day)
+        self._week_board.sig_task_selected.connect(self._on_week_task_selected)
+        self._week_board.sig_context_requested.connect(self._show_task_menu)
+        self._week_board.sig_week_changed.connect(self._refresh_week_heading)
+        self._week_board.sig_undated_requested.connect(lambda: self._on_entry_clicked('undated'))
+
+        # 今天 / 顺延 / 其他任务继续复用原有任务行，避免出现第二套操作口径。
+        self._list_page = QWidget()
+        list_layout = QVBoxLayout(self._list_page)
+        list_layout.setContentsMargins(0, 0, 0, 0)
+        nav = QHBoxLayout()
         self._day_header = QLabel()
         self._day_header.setObjectName('dayHeader')
-        nav_row.addWidget(self._day_header)
+        nav.addWidget(self._day_header)
         self._day_sub = QLabel()
         self._day_sub.setObjectName('daySub')
-        nav_row.addWidget(self._day_sub)
-        nav_row.addStretch(1)
+        nav.addWidget(self._day_sub)
+        nav.addStretch()
         self._batch_btn = QPushButton('全部移到今天')
+        self._batch_btn.setToolTip('将所有未完成的顺延任务安排到今天')
         self._batch_btn.setObjectName('batchBtn')
-        self._batch_btn.setCursor(Qt.PointingHandCursor)
-        self._batch_btn.setToolTip('把所有顺延任务改到今天（不自动搬，只有点了才搬）')
         self._batch_btn.clicked.connect(self._on_batch_move)
-        nav_row.addWidget(self._batch_btn)
-        layout.addLayout(nav_row)
-
-        # ---- 任务列表（同 TaskPanel 结构，行逻辑复用） ----
+        nav.addWidget(self._batch_btn)
+        list_layout.addLayout(nav)
         self._scroll = QScrollArea()
         self._scroll.setWidgetResizable(True)
         self._scroll.setFrameShape(QFrame.NoFrame)
@@ -228,44 +303,99 @@ class TaskTab(TaskPanel):
         self._scroll_content = QWidget()
         self._scroll_content.setObjectName('taskScrollContent')
         self._task_list_layout = QVBoxLayout(self._scroll_content)
-        self._task_list_layout.setSpacing(4)
+        self._task_list_layout.setSpacing(5)
         self._task_list_layout.setContentsMargins(0, 0, 0, 4)
         self._task_list_layout.addStretch()
+        self._section_heads = {}
+        for key, label in (('overdue', '顺延未完成'), ('todo', '今天未完成'), ('done', '今日成果')):
+            head = QLabel(label)
+            head.setObjectName('dayHeader')
+            self._section_heads[key] = head
         self._scroll.setWidget(self._scroll_content)
-        layout.addWidget(self._scroll, 1)
+        list_layout.addWidget(self._scroll)
+        self._stack.addWidget(self._list_page)
+        layout.addWidget(self._stack, 1)
 
-        # ---- 输入行：回车或「添加」按钮都能新增；两个下拉（归属日期 / 时长） ----
-        input_row = QHBoxLayout()
-        input_row.setSpacing(6)
-        self._task_input = QLineEdit()
-        self._task_input.setPlaceholderText('输入新任务')
-        self._task_input.setObjectName('taskInput')
-        self._task_input.returnPressed.connect(self._on_add_task)
-        input_row.addWidget(self._task_input, 1)
-
-        self._belong_combo = QComboBox()
-        self._belong_combo.setObjectName('taskSelect')
-        self._belong_combo.setToolTip('新任务归到哪一天')
-        input_row.addWidget(self._belong_combo)
-
-        self._timer_combo = QComboBox()
-        self._timer_combo.setObjectName('taskSelect')
-        self._timer_combo.setToolTip('新任务的倒计时时长')
-        for label, minutes in TIMER_CHOICES:
-            self._timer_combo.addItem(label, minutes)
-        self._timer_combo.setCurrentIndex(DEFAULT_TIMER_INDEX)
-        input_row.addWidget(self._timer_combo)
-
-        self._add_btn = QPushButton('添加')
-        self._add_btn.setObjectName('addBtn')
-        self._add_btn.setCursor(Qt.PointingHandCursor)
-        self._add_btn.setToolTip('把输入框里的内容加成新任务（回车同效）')
-        self._add_btn.clicked.connect(self._on_add_task)
-        input_row.addWidget(self._add_btn)
-
-        layout.addLayout(input_row)
+        bottom = QHBoxLayout()
+        bottom.setContentsMargins(0, 0, 0, 0)
+        bottom.setSpacing(20)
+        self._inspector = TaskInspector(self._service, _pick_date)
+        self._inspector.setMinimumWidth(270)
+        self._focus_card = FocusCard(self._service)
+        self._focus_card.setMinimumWidth(315)
+        bottom.addWidget(self._inspector, 1)
+        bottom.addWidget(self._focus_card, 1)
+        layout.addLayout(bottom)
+        footer = QHBoxLayout()
+        self._investment_label = QLabel()
+        self._investment_label.setObjectName('daySub')
+        footer.addWidget(self._investment_label, 1)
+        self._results_btn = QPushButton()
+        self._results_btn.setObjectName('todayResults')
+        self._results_btn.setToolTip('查看今天主动完成的任务，按完成日期统计')
+        set_action(self._results_btn, 'check', 'complete')
+        self._results_btn.clicked.connect(self._show_today_results)
+        footer.addWidget(self._results_btn)
+        layout.addLayout(footer)
+        self._refresh_week_heading()
 
     # ==================== 模式与筛选 ====================
+
+    def _show_week(self):
+        self._mode = 'week'
+        self._refresh_view(reset_belong=True)
+
+    def _show_today_week(self):
+        self._week_board.set_start(self._service.today_str())
+        self._week_board.select_day(self._service.today_str())
+        self._selected_date = self._week_board.selected_day
+        self._show_week()
+
+    def _navigate_days(self, offset):
+        self._week_board.move_days(offset)
+        self._selected_date = self._week_board.selected_day
+        self._show_week()
+
+    def _refresh_week_heading(self):
+        dates = self._week_board.dates
+        first, last = date.fromisoformat(dates[0]), date.fromisoformat(dates[-1])
+        end_year = f'{last.year}年 ' if last.year != first.year else ''
+        self._week_range.setText(
+            f'{first.year}年 {first.month}月{first.day}日 — {end_year}{last.month}月{last.day}日')
+        self._inspector.set_week_dates(dates)
+        self._selected_date = self._week_board.selected_day
+        self._refresh_belong_combo(reset=True)
+
+    def _on_week_day_selected(self, day):
+        self._selected_date = day
+        self._refresh_belong_combo(reset=True)
+
+    def _on_week_task_selected(self, task_id):
+        self._inspector.set_task(task_id)
+
+    def _focus_add_day(self, day):
+        self._week_board.select_day(day)
+        self._task_input.setFocus()
+
+    def _show_calendar(self):
+        self._calendar_popup.adjustSize()
+        anchor = self._calendar_btn.mapToGlobal(QPoint(0, self._calendar_btn.height() + 4))
+        available = self.screen().availableGeometry()
+        x = max(available.left(), min(anchor.x(), available.right() - self._calendar_popup.width() + 1))
+        y = anchor.y()
+        if y + self._calendar_popup.height() > available.bottom():
+            y = self._calendar_btn.mapToGlobal(QPoint(0, 0)).y() - self._calendar_popup.height() - 4
+        self._calendar_popup.move(x, max(available.top(), y))
+        self._calendar_popup.show()
+
+    def _on_calendar_clicked(self, day):
+        if self._calendar_popup.isVisible():
+            self._on_date_selected()
+
+    def _show_today_results(self):
+        self._on_entry_clicked('today')
+        if self._service.done_today():
+            self._scroll.ensureWidgetVisible(self._section_heads['done'])
 
     def _on_entry_clicked(self, key):
         """点入口 = 切模式（day 模式点入口也切走，不会两个都亮）"""
@@ -275,6 +405,7 @@ class TaskTab(TaskPanel):
     def _on_date_selected(self):
         """点日历 = 看那一天（顺延/今天/其他任务之外的任意日期）"""
         self._selected_date = self._calendar.selectedDate().toString('yyyy-MM-dd')
+        self._calendar_popup.hide()
         self._mode = 'day'
         self._refresh_view(reset_belong=True)
 
@@ -287,8 +418,8 @@ class TaskTab(TaskPanel):
         if self._mode == 'day':
             return self._open_first(self._service.tasks_on(self._selected_date))
         # today：先看欠账，再看今天（未完成在前），最后是今天做完的
-        return list(self._service.overdue()) + self._open_first(
-            self._service.tasks_on(self._today))
+        sections = self._service.today_sections()
+        return sections['overdue'] + sections['todo'] + sections['done']
 
     @staticmethod
     def _open_first(tasks):
@@ -309,6 +440,8 @@ class TaskTab(TaskPanel):
         self._refresh_header()
         self._refresh_calendar_states()
         self._refresh_belong_combo(reset=reset_belong)
+        self._stack.setCurrentWidget(self._week_board if self._mode == 'week' else self._list_page)
+        self._week_btn.setChecked(self._mode == 'week')
 
     def _refresh_entries(self):
         """三个入口的文案与条数；有顺延时「顺延」入口转红"""
@@ -317,6 +450,7 @@ class TaskTab(TaskPanel):
         n_today_open = len([t for t in self._service.tasks_on(self._today)
                             if not t['done']])
         n_today = n_overdue + n_today_open
+        self._week_btn.setChecked(self._mode == 'week')
         texts = {
             'today': f'今天 {n_today}',
             'overdue': f'顺延 {n_overdue}',
@@ -338,6 +472,14 @@ class TaskTab(TaskPanel):
                 btn.setObjectName(name)
                 btn.style().unpolish(btn)
                 btn.style().polish(btn)
+
+    def _refresh_investment(self):
+        seconds = int(self._service.investment(day=self._service.today_str())['active_s'])
+        count = len(self._service.done_today())
+        self._investment_label.setText(
+            f'今日任务投入 {seconds // 60} 分 {seconds % 60} 秒 · 今日成果 {count} 项')
+        self._investment_label.setToolTip('从启用新流程后开始记录；暂停、休息和等待不计投入。陪伴时长在使用统计页。')
+        self._results_btn.setText(f'查看今日成果 {count} 项')
 
     def _refresh_header(self):
         """标题 + 副标题 +「全部移到今天」显隐"""
@@ -387,13 +529,13 @@ class TaskTab(TaskPanel):
 
         items = []
         # day 模式看的是"其他日期"时，把那天也做成一个候选（否则只能选今天/明天）
-        if self._mode == 'day' and self._selected_date not in (self._today, tomorrow):
+        if self._mode in ('day', 'week') and self._selected_date not in (self._today, tomorrow):
             items.append((f'归属：{_short_day(self._selected_date)}', self._selected_date))
-        items.append(('归属：今天', self._today))
-        items.append(('归属：明天', tomorrow))
-        items.append(('归属：其他任务', None))
+        items.append(('今天', self._today))
+        items.append(('明天', tomorrow))
+        items.append(('其他任务', None))
 
-        default = (self._selected_date if self._mode == 'day'
+        default = (self._selected_date if self._mode in ('day', 'week')
                    else None if self._mode == 'undated' else self._today)
         values = [v for _, v in items]
         target = prev if (had_items and not reset and prev in values) else default
@@ -408,7 +550,9 @@ class TaskTab(TaskPanel):
         self._belong_combo.blockSignals(False)
 
     def _on_data_changed(self, *args):
-        """增删改都不重建行（行自己处理），只刷新入口条数/标题/日历标记"""
+        """增删改只移动 / 更新现有行，同时刷新入口条数、标题、日历标记。"""
+        self._refresh_investment()
+        self._order_sections()
         self._refresh_entries()
         self._refresh_header()
         self._refresh_calendar_states()
@@ -416,6 +560,9 @@ class TaskTab(TaskPanel):
     def _on_day_changed(self, new_today):
         """跨零点：昨天没做完的自动变成顺延，分组、标题、日历全部重算"""
         self._today = new_today
+        if self._mode == 'week':
+            self._selected_date = self._week_board.selected_day
+            self._refresh_week_heading()
         self._refresh_view(reset_belong=True)
 
     # ==================== 行增删（覆盖：按当前模式过滤） ====================
@@ -423,12 +570,46 @@ class TaskTab(TaskPanel):
     def _build_all_task_rows(self):
         for row_data in self._task_rows.values():
             self._task_list_layout.removeWidget(row_data['row'])
+            row_data['row'].hide()
             row_data['row'].deleteLater()
         self._task_rows.clear()
         for task in self._visible_tasks():
             row = self._build_task_row(task)
             self._task_list_layout.insertWidget(
                 self._task_list_layout.count() - 1, row)
+        self._order_sections()
+
+    def _order_sections(self):
+        """只移动现有控件；结构事件才调整分组，tick 不走这里。"""
+        for head in self._section_heads.values():
+            self._task_list_layout.removeWidget(head)
+            head.hide()
+        index = 0
+        if self._mode == 'today':
+            sections = self._service.today_sections()
+            for key in ('overdue', 'todo', 'done'):
+                tasks = sections[key]
+                if not tasks:
+                    continue
+                head = self._section_heads[key]
+                head.setText({'overdue': '顺延未完成', 'todo': '今天未完成', 'done': '今日成果'}[key] + f'（{len(tasks)}）')
+                self._task_list_layout.insertWidget(index, head)
+                head.show()
+                index += 1
+                for task in tasks:
+                    refs = self._task_rows.get(task['id'])
+                    if refs:
+                        self._task_list_layout.insertWidget(index, refs['row'])
+                        index += 1
+        else:
+            for task in self._visible_tasks():
+                refs = self._task_rows.get(task['id'])
+                if refs:
+                    self._task_list_layout.insertWidget(index, refs['row'])
+                    index += 1
+
+    def _on_tasks_reordered(self):
+        self._order_sections()
 
     def _on_svc_added(self, task_id):
         if task_id in self._task_rows:
@@ -454,6 +635,7 @@ class TaskTab(TaskPanel):
         elif not visible and has_row:
             row_data = self._task_rows.pop(task_id)
             self._task_list_layout.removeWidget(row_data['row'])
+            row_data['row'].hide()
             row_data['row'].deleteLater()
         else:
             self._refresh_row(task_id)
@@ -464,6 +646,8 @@ class TaskTab(TaskPanel):
         row.setContextMenuPolicy(Qt.CustomContextMenu)
         row.customContextMenuRequested.connect(
             lambda pos, tid=task['id'], r=row: self._show_task_menu(tid, r.mapToGlobal(pos)))
+        refs = self._task_rows[task['id']]
+        row.sig_selected.connect(self._inspector.set_task)
         return row
 
     # ==================== 添加（覆盖：读归属下拉，不弹窗） ====================
@@ -510,6 +694,10 @@ class TaskTab(TaskPanel):
         running = (self._service.is_running()
                    and self._service.active_task_id == task_id)
         act_timer = menu.addAction('暂停计时' if running else '开始计时')
+        act_timer.setEnabled(not task['done'] and task['timer_total_s'] > 0)
+        act_done = menu.addAction('恢复待办' if task['done'] else '完成任务')
+        act_detail = menu.addAction('查看投入…')
+        act_rest = menu.addAction('休息 5 分钟')
         act_set = menu.addAction('修改时长…')
         act_edit = menu.addAction('编辑文字…')
 
@@ -528,7 +716,13 @@ class TaskTab(TaskPanel):
         if chosen == act_move_today:
             self._service.move_to_today(task_id)
         elif chosen == act_timer:
-            self._service.toggle_timer(task_id)
+            self._on_task_timer_click(task_id)
+        elif chosen == act_done:
+            self._service.set_done(task_id, not task['done'])
+        elif chosen == act_detail:
+            show_investment(self._service, task_id, self)
+        elif chosen == act_rest:
+            self._service.start_break(task_id)
         elif chosen == act_set:
             self._on_set_timer(task_id)
         elif chosen == act_edit:
@@ -564,221 +758,31 @@ class TaskTab(TaskPanel):
         self._today = self._service.today_str()
         self._refresh_view(reset_belong=True)
 
+    def hideEvent(self, event):
+        self._calendar_popup.hide()
+        super().hideEvent(event)
 
-def _duration_text(minutes):
-    """规则行的时长列文案：0 分钟写「不计时」，其余写成 mm:00
-
-    和待办行 TaskPanel._format_seconds 是同一种 mm:ss 写法，两页的时长列
-    看起来才是一回事。
-    """
-    minutes = max(0, int(minutes or 0))
-    return '不计时' if minutes == 0 else f'{minutes:02d}:00'
-
-
-class FixedTaskTab(QWidget):
-    """固定任务页：说明条 + 规则列表 + 输入行（纯视图，规则归 FixedTaskService）
-
-    右侧四列直接用 ui/task_panel.py 的同一组列宽（DUE_W / TIMER_W /
-    STATUS_W / DEL_W），所以规则行和待办行的右边落在同一条竖线上。
-    本页不自己记规则、不自己判断「今天该跑哪几条」——那些都在 service 里。
-    """
-
-    def __init__(self, service, parent=None):
-        super().__init__(parent)
-        self._service = service
-        self._rule_widgets = []      # 当前列表里的规则行 / 空态提示
-
-        service.sig_rules_changed.connect(self._refresh)
-        service.sig_generated.connect(self._on_generated)
-
-        self._init_ui()
-        self._refresh()
-
-    # ==================== UI ====================
-
-    def _init_ui(self):
-        layout = QVBoxLayout(self)
-        layout.setSpacing(6)
-        layout.setContentsMargins(10, 10, 10, 10)
-
-        # ---- 说明条：开启了记几条、今天追加了几条、删掉不补的约定 ----
-        self._note = QLabel()
-        self._note.setObjectName('ruleNote')
-        self._note.setWordWrap(True)
-        layout.addWidget(self._note)
-
-        # ---- 规则列表（复用待办页的滚动区 objectName，滚动条样式一致） ----
-        self._scroll = QScrollArea()
-        self._scroll.setWidgetResizable(True)
-        self._scroll.setFrameShape(QFrame.NoFrame)
-        self._scroll.setObjectName('taskScroll')
-        self._scroll.viewport().setObjectName('taskScrollViewport')
-        self._scroll_content = QWidget()
-        self._scroll_content.setObjectName('taskScrollContent')
-        self._rule_list_layout = QVBoxLayout(self._scroll_content)
-        self._rule_list_layout.setSpacing(6)
-        self._rule_list_layout.setContentsMargins(0, 0, 0, 4)
-        self._rule_list_layout.addStretch()
-        self._scroll.setWidget(self._scroll_content)
-        layout.addWidget(self._scroll, 1)
-
-        # ---- 输入行：回车或「添加」都能新增 ----
-        input_row = QHBoxLayout()
-        input_row.setSpacing(6)
-        self._rule_input = QLineEdit()
-        self._rule_input.setPlaceholderText('新固定任务')
-        self._rule_input.setObjectName('taskInput')
-        self._rule_input.returnPressed.connect(self._on_add_rule)
-        input_row.addWidget(self._rule_input, 1)
-
-        self._freq_combo = QComboBox()
-        self._freq_combo.setObjectName('taskSelect')
-        self._freq_combo.setToolTip('这条规则多久往待办里追加一次')
-        for freq, label in FREQ_LABELS:
-            self._freq_combo.addItem(label, freq)
-        input_row.addWidget(self._freq_combo)
-
-        self._timer_combo = QComboBox()
-        self._timer_combo.setObjectName('taskSelect')
-        self._timer_combo.setToolTip('追加出来的任务默认倒计时时长')
-        for label, minutes in TIMER_CHOICES:
-            self._timer_combo.addItem(label, minutes)
-        self._timer_combo.setCurrentIndex(DEFAULT_TIMER_INDEX)
-        input_row.addWidget(self._timer_combo)
-
-        self._add_btn = QPushButton('添加')
-        self._add_btn.setObjectName('addBtn')
-        self._add_btn.setCursor(Qt.PointingHandCursor)
-        self._add_btn.setToolTip('把输入框里的内容加成一个固定任务（回车同效）')
-        self._add_btn.clicked.connect(self._on_add_rule)
-        input_row.addWidget(self._add_btn)
-
-        layout.addLayout(input_row)
-
-    # ==================== 刷新 ====================
-
-    def _refresh(self):
-        """规则列表整体重建（规则通常只有几条，不做增量）；说明条一起更新"""
-        for widget in self._rule_widgets:
-            self._rule_list_layout.removeWidget(widget)
-            widget.deleteLater()
-        self._rule_widgets = []
-
-        rules = self._service.rules()
-        if rules:
-            for rule in rules:
-                widget = self._build_rule_row(rule)
-                self._rule_widgets.append(widget)
-                self._rule_list_layout.insertWidget(
-                    self._rule_list_layout.count() - 1, widget)
-        else:
-            empty = QLabel('还没有固定任务')
-            empty.setObjectName('ruleEmpty')
-            empty.setAlignment(Qt.AlignCenter)
-            self._rule_widgets.append(empty)
-            self._rule_list_layout.insertWidget(
-                self._rule_list_layout.count() - 1, empty)
-
-        today = self._service.today_str()
-        self._note.setText(
-            f'已开启 {self._service.enabled_count()} 条 · '
-            f'今天已追加 {len(self._service.generated_on(today))} 条\n'
-            '每天第一次打开菜单时追加；当天删掉不会补，没做完的会自动顺延进列表')
-
-    def _on_generated(self, day, count):
-        """自动追加跑完：说明条里的「今天已追加 N 条」要跟着动"""
-        self._refresh()
-
-    def _build_rule_row(self, rule):
-        """一条规则一行；列宽与待办行同源（见类 docstring）"""
-        enabled = rule['enabled']
-        row = QWidget()
-        row.setObjectName('ruleRow' if enabled else 'ruleRowOff')
-        layout = QHBoxLayout(row)
-        layout.setContentsMargins(6, 3, 6, 3)
-        layout.setSpacing(6)
-
-        mark = QLabel('↻')
-        mark.setObjectName('ruleMark')
-        mark.setFixedWidth(16)
-        mark.setAlignment(Qt.AlignCenter)
-        layout.addWidget(mark)
-
-        text = QLabel(rule['text'])
-        text.setObjectName('ruleText')
-        layout.addWidget(text, 1)
-
-        freq = QLabel(FREQ_TEXT.get(rule['freq'], ''))
-        freq.setObjectName('ruleFreq')
-        freq.setFixedWidth(DUE_W)
-        freq.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
-        layout.addWidget(freq)
-
-        chip = QLabel(_duration_text(rule['minutes']))
-        chip.setFixedWidth(TIMER_W)
-        chip.setAlignment(Qt.AlignCenter)
-        chip.setStyleSheet(
-            f'background-color: {theme.NEUTRAL_BG}; color: {theme.NEUTRAL_TEXT}; '
-            f'border-radius: 6px;')
-        layout.addWidget(chip)
-
-        rid = rule['id']
-        toggle = QPushButton('启用' if enabled else '暂停')
-        toggle.setObjectName('ruleBtnOn' if enabled else 'ruleBtn')
-        toggle.setFixedWidth(STATUS_W)
-        toggle.setCursor(Qt.PointingHandCursor)
-        toggle.setToolTip('点一下暂停：不再往后追加，已经追加出来的任务不受影响'
-                          if enabled
-                          else '点一下恢复：从下一个该跑的日子开始重新追加')
-        toggle.clicked.connect(lambda checked=False, r=rid: self._on_toggle(r))
-        layout.addWidget(toggle)
-
-        del_btn = QPushButton('✕')
-        del_btn.setFixedSize(DEL_W, DEL_W)
-        del_btn.setObjectName('rowDel')
-        del_btn.setToolTip('删除这条规则（已经追加出来的任务留着）')
-        del_btn.clicked.connect(lambda checked=False, r=rid: self._on_remove(r))
-        layout.addWidget(del_btn)
-
-        return row
-
-    # ==================== 用户操作：一律转发给 service ====================
-
-    def _on_add_rule(self):
-        """回车 / 点「添加」：按频率与时长下拉建一条规则"""
-        text = self._rule_input.text().strip()
-        if not text:
-            return
-        self._service.add_rule(text, self._freq_combo.currentData(),
-                               int(self._timer_combo.currentData() or 0))
-        self._rule_input.clear()
-        self._rule_input.setFocus()
-
-    def _on_toggle(self, rule_id):
-        rule = self._service.rule(rule_id)
-        if rule is not None:
-            self._service.set_enabled(rule_id, not rule['enabled'])
-
-    def _on_remove(self, rule_id):
-        self._service.remove_rule(rule_id)
 
 
 class MenuPanel(QWidget):
     # 账号页是懒加载的，造出来的时候吱一声 —— PetWindow 靠它接线（信号 ↔ 网络）
     sig_account_tab_created = Signal(object)
 
-    """一二菜单 —— 标签页功能中心：待办 / 固定任务 / 使用统计"""
+    """一二菜单 —— 标签页功能中心：待办 / 备忘录 / 使用统计"""
 
     def __init__(self, task_service, usage_service, fixed_service=None,
                  parent=None):
         super().__init__(parent)
         self._task_service = task_service
         self._usage_service = usage_service
-        self._fixed_service = fixed_service
+        # 保留旧调用签名；旧固定规则不再装配，也不会生成新任务。
 
-        self.setWindowTitle('一二菜单')
+        self.setWindowTitle('一二 · 任务安排')
         self.setWindowFlags(Qt.Window)
-        self.resize(WIN_W, WIN_H)
+        available = QApplication.primaryScreen().availableGeometry()
+        # 七列和 16px 正文字号需要合理的最小宽度，避免窄窗挤成逐字换行。
+        self.setMinimumSize(min(980, available.width() - 40), min(660, available.height() - 50))
+        self.resize(min(WIN_W, available.width() - 40), min(WIN_H, available.height() - 50))
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(8, 8, 8, 8)
@@ -789,11 +793,10 @@ class MenuPanel(QWidget):
         self._task_tab = TaskTab(task_service)
         self._tabs.addTab(self._task_tab, '📅 待办')
 
-        # 固定任务页：老调用方没传 fixed_service 时就不加这一页（不炸）
-        self._fixed_tab = None
-        if fixed_service is not None:
-            self._fixed_tab = FixedTaskTab(fixed_service)
-            self._tabs.addTab(self._fixed_tab, '🔁 固定任务')
+        self._memo_tab = None
+        self._memo_holder = QWidget()
+        self._tabs.addTab(self._memo_holder, '📝 备忘录')
+        self._tabs.currentChanged.connect(self._ensure_memo_tab)
 
         self._usage_tab = UsageWidget(usage_service)
         self._tabs.addTab(self._usage_tab, '📊 使用统计')
@@ -814,7 +817,7 @@ class MenuPanel(QWidget):
     # ---------- 对外接口 ----------
 
     def show_task_tab(self):
-        """归零提醒抢焦点时用：确保停在待办页"""
+        """用户主动打开任务入口时定位待办页；到点不自动拉起窗口。"""
         self._tabs.setCurrentWidget(self._task_tab)
 
     def account_tab(self):
@@ -823,6 +826,14 @@ class MenuPanel(QWidget):
         return self._account_tab
 
     # ---------- 内部 ----------
+
+    def _ensure_memo_tab(self, index):
+        if self._memo_tab is not None or self._tabs.widget(index) is not self._memo_holder:
+            return
+        self._memo_tab = MemoTab(self._task_service)
+        holder_layout = QVBoxLayout(self._memo_holder)
+        holder_layout.setContentsMargins(0, 0, 0, 0)
+        holder_layout.addWidget(self._memo_tab)
 
     def _ensure_account_tab(self, index):
         """第一次切到账号页时才真的构造它（懒加载）"""
@@ -846,6 +857,4 @@ class MenuPanel(QWidget):
         """关闭只是隐藏：服务由 PetWindow 持有，这里只补一次落盘
         （把节流窗口里还没写出去的 tick 增量存下来，同 TaskPanel 约定）"""
         self._task_service.flush()
-        if self._fixed_service is not None:
-            self._fixed_service.flush()
         event.accept()

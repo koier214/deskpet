@@ -1,12 +1,56 @@
 {
   "default": {
-    "images": "default",
     "act_num": 1,
-    "frame_refresh": 0.08
+    "frame_refresh": 0.08,
+    "directory": "00_默认",
+    "act_name": "默认"
   },
   "interact2": {
-    "images": "interact2",
     "act_num": 1,
-    "frame_refresh": 0.077
+    "frame_refresh": 0.077,
+    "directory": "01_趴桌_透明版",
+    "act_name": "趴桌（透明版）"
+  },
+  "zhihu_557914631_001": {
+    "directory": "02_冲鸭",
+    "act_name": "冲鸭",
+    "act_num": 1,
+    "frame_refresh": 0.08321428571428571
+  },
+  "zhihu_557914631_002": {
+    "directory": "03_biu",
+    "act_name": "biu",
+    "act_num": 1,
+    "frame_refresh": 0.08310344827586207
+  },
+  "zhihu_557914631_004": {
+    "directory": "04_不想上班",
+    "act_name": "不想上班",
+    "act_num": 1,
+    "frame_refresh": 0.0835897435897436
+  },
+  "zhihu_557914631_005": {
+    "directory": "05_哈",
+    "act_name": "哈",
+    "act_num": 1,
+    "frame_refresh": 0.08323529411764706
+  },
+  "zhihu_557914631_006": {
+    "directory": "06_失敬",
+    "act_name": "失敬",
+    "act_num": 1,
+    "frame_refresh": 0.08388888888888889
+  },
+  "zhihu_557914631_007": {
+    "directory": "07_切",
+    "act_name": "切",
+    "act_num": 1,
+    "frame_refresh": 0.08370370370370371
+  },
+  "zhihu_557914631_009": {
+    "directory": "08_呕",
+    "act_name": "呕",
+    "act_num": 1,
+    "frame_refresh": 0.0832
   }
 }

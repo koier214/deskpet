@@ -1,0 +1,239 @@
+{
+  "article_url": "https://zhuanlan.zhihu.com/p/557914631",
+  "article_title": "全网最全【一二布布】动态表情包！！！持续更新中···",
+  "article_author": "十一一",
+  "character_author_as_credited": "黄小B",
+  "collected_on": "2026-11-02",
+  "selection": "正文按出现顺序取前十个动图，包含开头未命名动图；跳过第六个图片位置的宣传静态图。",
+  "source_discovery": "已登录页面的正文图片和 pageAssets 资源清单，使用资源清单提供的原始 GIF 地址。",
+  "processing": "保留人物、内部白色、文字、道具、画布尺寸和帧序；程序移除外部白底及浅色独立噪点，输出透明 RGBA PNG。",
+  "items": [
+    {
+      "number": 1,
+      "article_figure": 1,
+      "name": "未命名动图（正文首张）",
+      "caption": "",
+      "action_id": "zhihu_557914631_001",
+      "page_asset_id": "a400851799d292e6",
+      "source_url": "https://pic4.zhimg.com/v2-62d8be668c09b1395f5d767b244a8add_1440w.gif",
+      "cover_url": "https://pic4.zhimg.com/v2-62d8be668c09b1395f5d767b244a8add_b.jpg",
+      "resource_group": "yier",
+      "characters": [
+        "yier"
+      ],
+      "action_directory": "02_冲鸭",
+      "action_number": 2,
+      "display_name": "冲鸭",
+      "background_mode": "transparent",
+      "background_removal": {
+        "algorithm": "corner-connected-white-v1",
+        "close_open_body": false
+      }
+    },
+    {
+      "number": 2,
+      "article_figure": 2,
+      "name": "biu~biu~biu~",
+      "caption": "biu~biu~biu~",
+      "action_id": "zhihu_557914631_002",
+      "page_asset_id": "fafcfe75b5c437c3",
+      "source_url": "https://pic2.zhimg.com/v2-552dd2cec95281be85e009f51d0c7e31_1440w.gif",
+      "cover_url": "https://pic2.zhimg.com/v2-552dd2cec95281be85e009f51d0c7e31_b.jpg",
+      "resource_group": "yier",
+      "characters": [
+        "yier"
+      ],
+      "action_directory": "03_biu",
+      "action_number": 3,
+      "display_name": "biu",
+      "background_mode": "transparent",
+      "background_removal": {
+        "algorithm": "corner-connected-white-v1",
+        "close_open_body": true
+      }
+    },
+    {
+      "number": 3,
+      "article_figure": 3,
+      "name": "哎呀~哎呀~",
+      "caption": "哎呀~哎呀~",
+      "action_id": "zhihu_557914631_003",
+      "page_asset_id": "b3c477b591e3744e",
+      "source_url": "https://picx.zhimg.com/v2-31b252afeaf046d1d05b55949d3a0637_1440w.gif",
+      "cover_url": "https://picx.zhimg.com/v2-31b252afeaf046d1d05b55949d3a0637_b.jpg",
+      "resource_group": "bubu",
+      "characters": [
+        "bubu"
+      ],
+      "action_directory": "01_哎呀",
+      "action_number": 1,
+      "display_name": "哎呀",
+      "background_mode": "transparent",
+      "background_removal": {
+        "algorithm": "corner-connected-white-v1",
+        "close_open_body": false
+      }
+    },
+    {
+      "number": 4,
+      "article_figure": 4,
+      "name": "不想上班···",
+      "caption": "不想上班···",
+      "action_id": "zhihu_557914631_004",
+      "page_asset_id": "0759ea6ff8bc8eb0",
+      "source_url": "https://pica.zhimg.com/v2-e4c3245e31e3b2985dc725a98f340c66_1440w.gif",
+      "cover_url": "https://pica.zhimg.com/v2-e4c3245e31e3b2985dc725a98f340c66_b.jpg",
+      "resource_group": "yier",
+      "characters": [
+        "yier"
+      ],
+      "action_directory": "04_不想上班",
+      "action_number": 4,
+      "display_name": "不想上班",
+      "background_mode": "transparent",
+      "background_removal": {
+        "algorithm": "corner-connected-white-v1",
+        "close_open_body": false
+      }
+    },
+    {
+      "number": 5,
+      "article_figure": 5,
+      "name": "哈？？？",
+      "caption": "哈？？？",
+      "action_id": "zhihu_557914631_005",
+      "page_asset_id": "2ed765a1bbf29111",
+      "source_url": "https://picx.zhimg.com/v2-f50f54bd3c9b552a2bfdb1caa2405d11_1440w.gif",
+      "cover_url": "https://picx.zhimg.com/v2-f50f54bd3c9b552a2bfdb1caa2405d11_b.jpg",
+      "resource_group": "yier",
+      "characters": [
+        "yier"
+      ],
+      "action_directory": "05_哈",
+      "action_number": 5,
+      "display_name": "哈",
+      "background_mode": "transparent",
+      "background_removal": {
+        "algorithm": "corner-connected-white-v1",
+        "close_open_body": false
+      }
+    },
+    {
+      "number": 6,
+      "article_figure": 7,
+      "name": "失敬~失敬~",
+      "caption": "失敬~失敬~",
+      "action_id": "zhihu_557914631_006",
+      "page_asset_id": "695775022b5d853f",
+      "source_url": "https://pic2.zhimg.com/v2-a8de5c782e17521e52ac39344c2365e9_1440w.gif",
+      "cover_url": "https://pic2.zhimg.com/v2-a8de5c782e17521e52ac39344c2365e9_b.jpg",
+      "resource_group": "yier",
+      "characters": [
+        "yier"
+      ],
+      "action_directory": "06_失敬",
+      "action_number": 6,
+      "display_name": "失敬",
+      "background_mode": "transparent",
+      "background_removal": {
+        "algorithm": "corner-connected-white-v1",
+        "close_open_body": true
+      }
+    },
+    {
+      "number": 7,
+      "article_figure": 8,
+      "name": "切~",
+      "caption": "切~",
+      "action_id": "zhihu_557914631_007",
+      "page_asset_id": "db130340774a4f2e",
+      "source_url": "https://picx.zhimg.com/v2-b665f057d2d5a8af72675f539a4a95fb_1440w.gif",
+      "cover_url": "https://picx.zhimg.com/v2-b665f057d2d5a8af72675f539a4a95fb_b.jpg",
+      "resource_group": "yier",
+      "characters": [
+        "yier"
+      ],
+      "action_directory": "07_切",
+      "action_number": 7,
+      "display_name": "切",
+      "background_mode": "transparent",
+      "background_removal": {
+        "algorithm": "corner-connected-white-v1",
+        "close_open_body": false
+      }
+    },
+    {
+      "number": 8,
+      "article_figure": 9,
+      "name": "啊啊啊~我来啦~",
+      "caption": "啊啊啊~我来啦~",
+      "action_id": "zhihu_557914631_008",
+      "page_asset_id": "b667178c59e9a475",
+      "source_url": "https://pic1.zhimg.com/v2-72e8dbbf9ecd29e1ef9ef19a3266bf40_1440w.gif",
+      "cover_url": "https://pic1.zhimg.com/v2-72e8dbbf9ecd29e1ef9ef19a3266bf40_b.jpg",
+      "resource_group": "shared",
+      "characters": [
+        "yier",
+        "bubu"
+      ],
+      "action_directory": "00_双人拥抱",
+      "action_number": 0,
+      "display_name": "双人拥抱",
+      "background_mode": "transparent",
+      "background_removal": {
+        "algorithm": "corner-connected-white-v1",
+        "close_open_body": true
+      }
+    },
+    {
+      "number": 9,
+      "article_figure": 10,
+      "name": "呕~",
+      "caption": "呕~",
+      "action_id": "zhihu_557914631_009",
+      "page_asset_id": "6fe132c0eefa8599",
+      "source_url": "https://pic2.zhimg.com/v2-6c3aed53c4ac9770481b5c63c3e0d66f_1440w.gif",
+      "cover_url": "https://pic2.zhimg.com/v2-6c3aed53c4ac9770481b5c63c3e0d66f_b.jpg",
+      "resource_group": "yier",
+      "characters": [
+        "yier"
+      ],
+      "action_directory": "08_呕",
+      "action_number": 8,
+      "display_name": "呕",
+      "background_mode": "transparent",
+      "background_removal": {
+        "algorithm": "corner-connected-white-v1",
+        "close_open_body": false
+      }
+    },
+    {
+      "number": 10,
+      "article_figure": 11,
+      "name": "快到我怀里",
+      "caption": "快到我怀里",
+      "action_id": "zhihu_557914631_010",
+      "page_asset_id": "c015a69191316f2b",
+      "source_url": "https://pic3.zhimg.com/v2-335bbc720fe2a68c9271e18341ee9b46_1440w.gif",
+      "cover_url": "https://pic3.zhimg.com/v2-335bbc720fe2a68c9271e18341ee9b46_b.jpg",
+      "resource_group": "bubu",
+      "characters": [
+        "bubu"
+      ],
+      "action_directory": "00_默认_张开怀抱",
+      "action_number": 0,
+      "display_name": "张开怀抱",
+      "background_mode": "transparent",
+      "background_removal": {
+        "algorithm": "corner-connected-white-v1",
+        "close_open_body": false
+      }
+    }
+  ],
+  "character_rule": {
+    "yier": "白色的熊，一二；单人动作存入 res/yier/action",
+    "bubu": "棕色的熊，布布；单人动作存入 res/bubu/action",
+    "shared": "同时出现一二与布布的双人动作，保存在 res/shared/action，不混入单人动作池"
+  },
+  "background_mode": "transparent"
+}
