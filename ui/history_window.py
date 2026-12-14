@@ -12,21 +12,21 @@ from PySide6.QtWidgets import QWidget, QVBoxLayout, QTextEdit, QLabel
 
 from ui.chat_window import chronological
 from ui import theme
+from ui.window_frame import FramedWindow
 
 WIN_W, WIN_H = 340, 460
 
 
-class HistoryWindow(QWidget):
+class HistoryWindow(FramedWindow):
     """右键"聊天记录"打开的历史记录窗"""
 
     def __init__(self, identity='yier', parent=None):
-        super().__init__(parent)
+        super().__init__('一二布布 聊天记录', parent)
         self._identity = identity
 
-        self.setWindowTitle('一二布布 聊天记录')
         self.resize(WIN_W, WIN_H)
 
-        layout = QVBoxLayout(self)
+        layout = QVBoxLayout(self.body)
         layout.setContentsMargins(10, 10, 10, 10)
 
         self._hint = QLabel('旧的在上、新的在下；打开时自动加载最近 20 条并定位到最新')
@@ -38,7 +38,6 @@ class HistoryWindow(QWidget):
         self._text.setStyleSheet(
             f'font-size: 13px; color: {theme.TEXT}; background: {theme.CARD}; '
             f'border: 1px solid {theme.CARD_BORDER}; border-radius: 8px; padding: 6px;')
-        self.setStyleSheet(f'{type(self).__name__} {{ background: {theme.BG}; }}')
         layout.addWidget(self._text)
 
     # ---------- 对外接口 ----------

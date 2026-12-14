@@ -15,7 +15,7 @@ tests/test_usage_service.py 能用 QCoreApplication 无头跑完整套回归。
 import time
 from datetime import datetime, timedelta
 
-from PySide6.QtCore import QCoreApplication, QObject, QTimer
+from PySide6.QtCore import QCoreApplication, QObject, QTimer, Signal
 
 from core.usage_store import load_data, save_data
 
@@ -125,6 +125,8 @@ def fmt_duration(total_s):
 class UsageService(QObject):
     """陪伴时长计时员（进程内每个角色一个实例）"""
 
+    sig_usage_changed = Signal()
+
     def __init__(self, pet_name='yier', *, tick_interval_ms=TICK_MS, now_fn=None):
         if pet_name in _INSTANCES:
             raise RuntimeError(
@@ -173,6 +175,19 @@ class UsageService(QObject):
             total += max(0.0, min(gap, float(TICK_S)))   # 与 tick 同样的睡眠保护
         return total
 
+    def summary(self, period):
+        from logic.task_filters import period_days
+        today = datetime.fromtimestamp(self._now_fn()).date()
+        days = period_days(today, period)
+        daily = self._data['daily']
+        def runtime(day):
+            return float(daily.get(day, {}).get('runtime_s', 0))
+        chart = days if period != 'day' else [
+            (today - timedelta(days=i)).isoformat() for i in range(6, -1, -1)]
+        return dict(total=sum(runtime(day) for day in daily),
+                    seconds=sum(runtime(day) for day in days),
+                    bars=[(day, runtime(day)) for day in chart])
+
     def daily(self):
         """全部日聚合副本（窗口画柱状图用）"""
         return {k: dict(v) for k, v in self._data['daily'].items()}
@@ -192,6 +207,7 @@ class UsageService(QObject):
         now = self._now_fn()
         self._last_ts = advance(self._data, self._last_ts, now)
         self.flush()
+        self.sig_usage_changed.emit()
 
     def flush(self):
         """幂等落盘；写失败（文件被杀软占用等）打警告不抛——数据在内存里，

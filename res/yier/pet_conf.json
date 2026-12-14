@@ -1,7 +1,7 @@
 {
   "width": 480,
   "height": 480,
-  "scale": 0.204,
+  "scale": 0.245,
   "interact_speed": 0.02,
   "follow_main_x": false,
   "follow_main_y": false,
@@ -10,48 +10,27 @@
     0
   ],
   "main_interact": {},
-  "idle_probability": 0.85,
+  "idle_probability": 1.0,
+  "entrance": "drop",
+  "entrances": {
+    "peek_pop": {
+      "name": "探头蹦出",
+      "action": "entrance_peek_pop",
+      "idle": "idle_wipe"
+    },
+    "drop": {
+      "name": "从天而降",
+      "action": "entrance_drop",
+      "idle": "idle_wipe"
+    }
+  },
   "scenes": {
-    "idle": "default",
+    "idle": "idle_wipe",
     "click": "interact2",
-    "drag": "default",
+    "drag": "idle_wipe",
     "message_received": "zhihu_557914631_006",
     "timer_finished": "zhihu_557914631_001",
     "task_completed": "zhihu_557914631_002",
-    "random": [
-      {
-        "name": "default",
-        "act_list": [
-          "default"
-        ],
-        "act_prob": 0.85,
-        "act_type": [
-          0,
-          10000
-        ]
-      },
-      {
-        "name": "interact2",
-        "act_list": [
-          "interact2"
-        ],
-        "act_prob": 0.15,
-        "act_type": [
-          0,
-          5000
-        ]
-      },
-      {
-        "name": "onfloor",
-        "act_list": [
-          "default"
-        ],
-        "act_prob": 0,
-        "act_type": [
-          0,
-          10000
-        ]
-      }
-    ]
+    "random": []
   }
 }

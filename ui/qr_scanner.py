@@ -4,12 +4,13 @@ import math
 from PySide6.QtCore import QObject, QPoint, QRect, QSignalBlocker, Qt, QTimer, QUrl, Signal
 from PySide6.QtGui import QColor, QCursor, QDesktopServices, QImage, QPainter, QPen
 from PySide6.QtWidgets import (
-    QApplication, QComboBox, QDialog, QHBoxLayout, QLabel, QPlainTextEdit,
+    QApplication, QComboBox, QHBoxLayout, QLabel, QPlainTextEdit,
     QPushButton, QVBoxLayout, QWidget,
 )
 
 from logic.qr_service import QrScanService
 from ui import theme
+from ui.window_frame import FramedDialog
 
 
 def crop_screen_image(image, display_size, selection):
@@ -97,19 +98,18 @@ class ScreenRegionSelector(QWidget):
         super().closeEvent(event)
 
 
-class QrResultDialog(QDialog):
+class QrResultDialog(FramedDialog):
     sig_retry = Signal()
 
     def __init__(self, service, parent=None):
-        super().__init__(parent, Qt.Tool | Qt.WindowStaysOnTopHint)
+        super().__init__('二维码扫描', parent, flags=Qt.Tool | Qt.WindowStaysOnTopHint)
         self._service = service
         self._listed_results = None
-        self.setWindowTitle('二维码扫描')
         self.setObjectName('qrResult')
-        self.setStyleSheet(theme.QR_DIALOG_QSS)
+        self.body.setStyleSheet(theme.QR_DIALOG_QSS)
         self.resize(520, 300)
 
-        layout = QVBoxLayout(self)
+        layout = QVBoxLayout(self.body)
         layout.setContentsMargins(20, 18, 20, 18)
         layout.setSpacing(12)
         self._title = QLabel('二维码扫描结果')
@@ -182,7 +182,7 @@ class QrResultDialog(QDialog):
         screen = QApplication.screenAt(QCursor.pos()) or QApplication.primaryScreen()
         if screen is not None:
             area = screen.availableGeometry()
-            self.resize(min(520, area.width()), min(320, area.height()))
+            self.resize(min(550, area.width()), min(380, area.height()))
             self.move(area.center() - self.rect().center())
         self.show()
         self.raise_()

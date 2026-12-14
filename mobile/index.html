@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#faf6f0">
+<link rel="manifest" href="manifest.webmanifest">
+<title>一二 · 随身清单</title>
+<style>
+*{box-sizing:border-box}
+body{background:#faf6f0;color:#3b2e26;font:16px/1.55 system-ui;margin:auto;max-width:510px;padding:28px 18px}
+[hidden]{display:none!important}header,nav,form,li,label{display:flex;align-items:center;gap:10px}
+header,nav{justify-content:space-between}
+section,form,ul{background:white;border:1px solid #e6d9c6;border-radius:20px;margin:16px 0;padding:18px}
+section{text-align:center;background:#f3e8da;border:none}
+h1{font-size:24px;margin:0}h2{font-size:17px;margin:0}
+small,#stage,#count{font-size:14px;color:#7d6d60}
+output{display:block;font:bold 52px/1.35 system-ui;font-variant-numeric:tabular-nums;color:#72472e;margin:5px}
+button,textarea{font:inherit;border:none;border-radius:12px;background:white;padding:10px;color:inherit}
+button{cursor:pointer;min-height:44px}
+.primary{background:#8c5a3c;color:white;padding-inline:22px}
+form{padding:10px}textarea,label,span{flex:1;min-width:0;overflow-wrap:anywhere}
+textarea{resize:vertical}ul{padding:0 14px}
+li{padding:8px 0}li+li{border-top:1px solid #f3e8da}
+input{accent-color:#8c5a3c;width:20px;height:20px}
+:checked+span{text-decoration:line-through;color:#7d6d60}
+li button{color:#7d6d60;font-size:20px}
+#empty{text-align:center;padding:22px 0;color:#7d6d60}
+#status{color:#72472e}
+</style>
+<header><h1>随身清单</h1><small id="date"></small></header>
+<section>
+<div id="stage">专注 · 第 1 轮</div>
+<output id="clock" aria-live="off">25:00</output>
+<button id="toggle" class="primary">开始专注</button>
+<button id="reset">重置</button>
+</section>
+<nav><h2>我的待办</h2><small id="count"></small></nav>
+<form><textarea rows="2" aria-label="新增待办" placeholder="写下待办，或粘贴桌面清单&#10;每行一项"></textarea><button class="primary">添加</button></form>
+<ul></ul>
+<small>仅保存在此浏览器，与桌面独立。计时期间请保持页面打开。</small>
+<p id="status" role="status"></p>
+<script>
+const $ = selector => document.querySelector(selector)
+const key = 'deskpet-list-1'
+let state = {tasks:[], step:0, left:1500, end:0}
+try {
+  const saved = JSON.parse(localStorage.getItem(key))
+  if (saved && Array.isArray(saved.tasks)) state = saved
+} catch { $('#status').textContent = '无法读取本地记录' }
+function save(){
+  try { localStorage.setItem(key, JSON.stringify(state)) }
+  catch { $('#status').textContent = '浏览器无法保存，关闭后改动会丢失' }
+}
+function render(){
+  const list = $('ul')
+  list.replaceChildren()
+  $('#count').textContent = '已完成 ' + state.tasks.filter(t=>t.done).length + ' / ' + state.tasks.length
+  if(!state.tasks.length){
+    const empty = document.createElement('li')
+    empty.id = 'empty'
+    empty.textContent = '清单空空，今天从一件小事开始吧'
+    list.append(empty)
+  }
+  for(const task of state.tasks){
+    const row = document.createElement('li')
+    const label = document.createElement('label')
+    const check = document.createElement('input')
+    check.type = 'checkbox'
+    check.checked = task.done
+    check.onchange = () => { task.done = check.checked; save(); render() }
+    const title = document.createElement('span')
+    title.textContent = task.text
+    const remove = document.createElement('button')
+    remove.textContent = '×'
+    remove.setAttribute('aria-label','删除 ' + task.text)
+    remove.onclick = () => {
+      if(!confirm('删除这项待办？')) return
+      state.tasks = state.tasks.filter(t=>t!==task)
+      save()
+      render()
+    }
+    label.append(check,title)
+    row.append(label,remove)
+    list.append(row)
+  }
+}
+$('form').onsubmit = e => {
+  e.preventDefault()
+  const input = $('textarea')
+  for(const line of input.value.split('\n')){
+    const text = line.trim()
+    if(text && !state.tasks.some(t=>!t.done && t.text===text)) state.tasks.push({text,done:false})
+  }
+  input.value = ''
+  save()
+  render()
+}
+let timer
+function tick(){
+  clearTimeout(timer)
+  $('#date').textContent = new Date().toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'short'})
+  if(state.end){
+    state.left = Math.max(0,Math.ceil((state.end-Date.now())/1000))
+    if(!state.left){
+      state.step = (state.step+1)%8
+      state.left = state.step%2 ? 300 : 1500
+      state.end = 0
+      $('#status').textContent = !state.step ? '四轮结束，辛苦了！' : '本阶段结束，准备好后再开始。'
+      save()
+    } else timer = setTimeout(tick,Math.min(1000,state.end-Date.now()))
+  }
+  const phase = state.step%2 ? '休息' : '专注'
+  $('#stage').textContent = phase+' · 第 '+(1+Math.floor(state.step/2))+' 轮'
+  $('#clock').textContent = [Math.floor(state.left/60),state.left%60].map(n=>String(n).padStart(2,'0')).join(':')
+  $('#toggle').textContent = state.end ? '暂停' : '开始'+phase
+}
+$('#toggle').onclick = () => {
+  $('#status').textContent=''
+  const running = state.end
+  tick()
+  state.end = running ? 0 : Date.now()+state.left*1000
+  save()
+  tick()
+}
+$('#reset').onclick = () => {
+  $('#status').textContent=''
+  Object.assign(state,{step:0,left:1500,end:0})
+  save()
+  tick()
+}
+document.addEventListener('visibilitychange',tick)
+render()
+tick()
+if(location.protocol==='https:' && 'serviceWorker' in navigator)
+  navigator.serviceWorker.register('./sw.js').catch(()=>$('#status').textContent='离线缓存不可用')
+</script>
+<section id="chat">
+<h2>好友聊天</h2>
+<small id="connection">同一账号仅支持一端在线，登录前请先退出电脑端。</small>
+<form id="login" autocomplete="off">
+<input type="tel" id="phone" required placeholder="手机号" aria-label="手机号">
+<input type="password" id="password" required placeholder="密码" aria-label="密码">
+<button class="primary">登录</button>
+</form>
+<div id="session" hidden>
+<select id="peer" aria-label="联系人"></select>
+<button id="logout">退出</button>
+<div id="thread" aria-live="polite"></div>
+<form id="compose"><textarea rows="1" placeholder="输入消息" aria-label="输入消息" maxlength="500"></textarea><button class="primary">发送</button></form>
+</div>
+</section>
+<style>
+#chat{margin-top:24px}
+#login{flex-direction:column}
+#login input,#peer{width:100%;height:44px;font:inherit;border:1px solid #e6d9c6;border-radius:12px;padding:0 10px;color:inherit;background:white}
+#peer{width:65%;margin:12px 0}
+#thread{max-height:42vh;overflow:auto;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}
+#thread p{background:white;padding:10px 14px;border-radius:12px;width:85%;margin:8px 0}
+#thread .mine{margin-left:auto;background:#8c5a3c;color:white}
+</style>
+<script>
+let socket, uid, pass
+const note = text => $('#connection').textContent = text
+function disconnect(){
+  const old = socket
+  socket = uid = pass = null
+  if(old) old.close()
+  $('#session').hidden = true
+  $('#login').hidden = false
+  $('#login button').disabled = false
+  $('#login').reset()
+  $('#compose').reset()
+  $('#thread').replaceChildren()
+  $('#peer').replaceChildren()
+}
+function send(type,fields={}){
+  if(socket?.readyState!==1) return false
+  socket.send(JSON.stringify({type,...fields}))
+  return true
+}
+function historyForPeer(){
+  if($('#peer').value) send('query_history',{pair_id:$('#peer').value,limit:50})
+}
+function bubble(message){
+  const p = document.createElement('p')
+  p.textContent = message.content
+  if((message.sender||message.from)===uid) p.className='mine'
+  $('#thread').append(p)
+  $('#thread').scrollTop = $('#thread').scrollHeight
+}
+function receive(m){
+  if(!m) return
+  if(m.type==='error'){
+    if(!uid) disconnect()
+    note(m.message||'操作失败')
+  } else if(m.type==='login_ok'){
+    uid=m.uid
+    pass=m.pass_token
+    $('#login').reset()
+    $('#login').hidden=true
+    $('#session').hidden=false
+    send('pair_list')
+  } else if(m.type==='pair_list'){
+    const peer=$('#peer')
+    peer.replaceChildren(new Option('选择联系人',''))
+    for(const p of m.peers||[]){
+      if(p.status==='accepted') peer.add(new Option(p.peer_nickname||p.peer_phone||'好友',p.pair_id))
+    }
+    peer.onchange()
+    note(peer.length>1?'已登录，请选择联系人':'暂无好友，请先在桌面端配对')
+  } else if(['pair_added','pair_removed'].includes(m.type)){
+    send('pair_list')
+  } else if(m.pair_id && m.pair_id===$('#peer').value){
+    if(m.type==='history' && Array.isArray(m.messages)){
+      $('#thread').replaceChildren()
+      m.messages.slice().reverse().forEach(bubble)
+    } else if(m.type==='chat') bubble(m)
+  } else if(m.type==='chat') note('其他会话有新消息')
+}
+$('#peer').onchange=()=>{
+  $('#thread').replaceChildren()
+  $('#compose').reset()
+  $('#compose button').disabled=!$('#peer').value
+  historyForPeer()
+}
+$('#login').onsubmit=e=>{
+  e.preventDefault()
+  if(location.protocol!=='https:') return
+  const ws = new WebSocket('wss://'+location.host+'/ws')
+  socket=ws
+  $('#login button').disabled=true
+  note('正在连接…')
+  ws.onopen=()=>{
+    if(socket!==ws) return
+    send('login',{phone:$('#phone').value.trim(),password:$('#password').value})
+    $('#password').value=''
+  }
+  ws.onmessage=e=>{
+    if(socket!==ws) return
+    let m
+    try { m=JSON.parse(e.data) } catch { return }
+    receive(m)
+  }
+  ws.onclose=()=>{
+    if(socket===ws){
+      disconnect()
+      note('连接断开，请重新登录')
+    }
+  }
+}
+$('#logout').onclick=()=>{
+  send('logout',{pass_token:pass})
+  disconnect()
+  note('已退出')
+}
+$('#compose').onsubmit=e=>{
+  e.preventDefault()
+  const content=$('#compose textarea').value.trim()
+  const pair_id=$('#peer').value
+  if(content && pair_id && send('chat',{pair_id,content})){
+    $('#compose').reset()
+    historyForPeer()
+  }
+}
+if(location.protocol!=='https:'){
+  $('#login').hidden=true
+  note('离线版仅支持清单与计时。聊天需通过配套 HTTPS 站点打开。')
+}
+</script>
+</html>

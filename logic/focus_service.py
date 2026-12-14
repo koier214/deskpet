@@ -117,10 +117,14 @@ class FocusService(QObject):
             return {'state': 'idle', 'round_id': None, 'version': self._version,
                     'task_id': None, 'text': '', 'remaining_s': 0, 'planned_s': 0}
         suffix = 'wait' if item['status'] == 'ended' else item['status']
-        return {'state': item['kind'] + '_' + suffix, 'round_id': item['id'],
+        snap = {'state': item['kind'] + '_' + suffix, 'round_id': item['id'],
                 'version': self._version, 'task_id': item['task_id'], 'text': item['text'],
                 'remaining_s': math.ceil(item['remaining_s']), 'planned_s': item['planned_s'],
                 'pause_reason': item.get('pause_reason', '')}
+
+        if type(item.get('tomato')) is int and 1 <= item['tomato'] <= 4:
+            snap['tomato'] = item['tomato']
+        return snap
 
     def matches(self, token):
         snap = self.snapshot()
@@ -150,7 +154,7 @@ class FocusService(QObject):
         item['pause_reason'] = 'legacy'
         self._current_id = None
 
-    def start(self, task, seconds=None, *, fresh=False):
+    def start(self, task, seconds=None, *, fresh=False, tomato=0):
         current = self.round(self._current_id)
         if not fresh and current and current['kind'] == 'focus' and current['task_id'] == task['id'] and current['status'] == 'running':
             return True
@@ -161,10 +165,13 @@ class FocusService(QObject):
             if duration <= 0:
                 return False
             item = self._new('focus', task['id'], task['text'], duration)
+            item['planned_day'] = task.get('due_date')
         else:
             self._current_id = item['id']
             item['status'] = 'running'
             item['pause_reason'] = ''
+        if tomato:
+            item['tomato'] = tomato
         self._timer.start(item['id'], item['remaining_s'])
         self._changed()
         return True
@@ -189,11 +196,13 @@ class FocusService(QObject):
             self._changed()
         return True
 
-    def begin_break(self, task_id=None, text='', seconds=300):
+    def begin_break(self, task_id=None, text='', seconds=300, *, tomato=0):
         if self.snapshot()['state'] in ('break_running', 'break_paused'):
             return False
         self._leave_current()
         item = self._new('break', task_id, text, seconds)
+        if tomato:
+            item['tomato'] = tomato
         self._timer.start(item['id'], seconds)
         self._changed()
         return True
@@ -229,6 +238,11 @@ class FocusService(QObject):
         return True
 
     def end_task(self, task_id, reason):
+        # 番茄休息也绑定任务，删除或完成后不能自动启动下一轮。
+        active = self.round(self._current_id)
+        if active and active.get('tomato') and active['task_id'] == task_id and active['kind'] == 'break':
+            self.finish_current()
+            self._current_id = None
         current = self.round(self._current_id)
         if current and current['kind'] == 'focus' and current['task_id'] == task_id and current['status'] == 'running':
             self.pause()
@@ -275,6 +289,34 @@ class FocusService(QObject):
             item['status'] = 'paused'
             item['pause_reason'] = 'clock_gap'
             self._changed()
+
+    def period_parts(self, dates, tasks):
+        # 计划日期与实际投入日期都必须在选中范围内。已删任务沿用开表时的日期。
+        totals = {}
+        for item in self._rounds:
+            if item['kind'] != 'focus':
+                continue
+            tid = item['task_id']
+            task = tasks.get(tid)
+            planned = task['due_date'] if task else item.get('planned_day')
+            if not isinstance(planned, str) or planned not in dates:
+                continue
+            spent = sum(value for day, value in item['daily'].items() if day in dates)
+            if spent:
+                name = task['text'] if task else item['text']
+                totals[tid] = (name, totals.get(tid, ('', 0))[1] + spent)
+        return sorted(totals.values(), key=lambda part: part[1], reverse=True)
+
+    def daily_by_task(self, day):
+        """按实际投入日期汇总专注秒数，保留已删除任务的最后一次轮次标题。"""
+        seconds, names = {}, {}
+        for item in self._rounds:
+            spent = item['daily'].get(day, 0)
+            if item['kind'] == 'focus' and spent > 0:
+                tid = item['task_id']
+                seconds[tid] = seconds.get(tid, 0) + spent
+                names[tid] = item['text']
+        return [(tid, names[tid], value) for tid, value in seconds.items()]
 
     def totals(self, task_id=None, day=None):
         rounds = [r for r in self._rounds if r['kind'] == 'focus'

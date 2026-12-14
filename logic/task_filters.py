@@ -160,3 +160,10 @@ def section_of(task, now=None):
     if due is None or due == today_str(now):
         return 'todo'
     return None
+
+
+def period_days(today, period):
+    """自然周从星期一开始，所有区间截止到今天。"""
+    from datetime import timedelta
+    offset = {'day': 0, 'week': today.weekday(), 'month': today.day - 1}[period]
+    return [(today - timedelta(days=i)).isoformat() for i in range(offset, -1, -1)]

@@ -1,0 +1,1127 @@
+{
+  "schema": 2,
+  "source_sha256": "b89009c017b4e204a14f4e11dc7b110176fbed81c3e1a8b93ba1ab88d3e41ee9",
+  "reference_sha256": "e634811f6b80fb8a289ea7c8eafe9de7f40d8995dea5c718c7f03f009678416b",
+  "rig": {
+    "schema": 2,
+    "source": "b_parts.png",
+    "reference": "user_b_reference.png",
+    "side_convention": "左右按画面方向；右侧招手手臂从脸颊前方经过",
+    "canvas": 480,
+    "floor": 430,
+    "parts": {
+      "head": [
+        73,
+        86,
+        636,
+        539
+      ],
+      "torso": [
+        816,
+        321,
+        456,
+        303
+      ],
+      "left_arm": [
+        1383,
+        382,
+        180,
+        201
+      ],
+      "right_arm": [
+        1760,
+        292,
+        354,
+        284
+      ]
+    },
+    "layout": {
+      "head": [
+        92,
+        80,
+        282,
+        239
+      ],
+      "head_pivot": [
+        233,
+        318
+      ],
+      "torso": [
+        153,
+        293,
+        192,
+        137
+      ],
+      "left_arm": [
+        -35,
+        -4,
+        40,
+        50
+      ],
+      "right_arm": [
+        -8,
+        -90,
+        101,
+        94
+      ],
+      "mouth_source": [
+        575,
+        395,
+        385,
+        290
+      ],
+      "mouth": [
+        224,
+        223,
+        50,
+        42
+      ],
+      "foot_cut": 242,
+      "foot_height": 13,
+      "right_hand_tip": [
+        82,
+        -76
+      ]
+    },
+    "startup": {
+      "fps": 60,
+      "frames": 96,
+      "directory": "10_探头蹦出"
+    },
+    "idle": {
+      "fps": 30,
+      "frames": 90,
+      "directory": "00_默认_轻呼吸"
+    },
+    "pose_fields": [
+      "time",
+      "offset",
+      "head_y",
+      "head_angle",
+      "body_y_scale",
+      "body_angle",
+      "left_x",
+      "left_y",
+      "left_angle",
+      "right_x",
+      "right_y",
+      "right_angle",
+      "right_scale",
+      "mouth",
+      "right_fist"
+    ],
+    "poses": [
+      [
+        0.0,
+        360,
+        0,
+        0,
+        1,
+        0,
+        168,
+        324,
+        0,
+        286,
+        337,
+        70,
+        0.6,
+        0,
+        1
+      ],
+      [
+        0.12,
+        360,
+        0,
+        0,
+        1,
+        0,
+        168,
+        324,
+        0,
+        286,
+        337,
+        70,
+        0.6,
+        0,
+        1
+      ],
+      [
+        0.28,
+        174,
+        0,
+        -1,
+        1,
+        0,
+        168,
+        324,
+        0,
+        286,
+        337,
+        70,
+        0.6,
+        0,
+        1
+      ],
+      [
+        0.39,
+        178,
+        3,
+        0,
+        0.96,
+        0,
+        168,
+        324,
+        0,
+        286,
+        337,
+        70,
+        0.6,
+        0,
+        1
+      ],
+      [
+        0.48,
+        92,
+        0,
+        -3,
+        1.03,
+        3,
+        173,
+        340,
+        45,
+        308,
+        342,
+        0,
+        1,
+        0.7,
+        0
+      ],
+      [
+        0.67,
+        -42,
+        0,
+        -4,
+        1.02,
+        6,
+        173,
+        340,
+        67,
+        308,
+        342,
+        -5,
+        1,
+        1,
+        0
+      ],
+      [
+        0.73,
+        -40,
+        0,
+        -4,
+        1.02,
+        6,
+        173,
+        340,
+        67,
+        308,
+        342,
+        -5,
+        1,
+        1,
+        0
+      ],
+      [
+        0.89,
+        -8,
+        2,
+        2,
+        0.98,
+        1,
+        194,
+        329,
+        30,
+        299,
+        339,
+        40,
+        0.8,
+        0.1,
+        0.6
+      ],
+      [
+        0.96,
+        0,
+        21,
+        7,
+        0.84,
+        0,
+        213,
+        344,
+        15,
+        266,
+        329,
+        70,
+        0.6,
+        0,
+        1
+      ],
+      [
+        1.05,
+        0,
+        12,
+        5,
+        0.93,
+        0,
+        207,
+        338,
+        12,
+        272,
+        327,
+        60,
+        0.67,
+        0,
+        1
+      ],
+      [
+        1.25,
+        0,
+        0,
+        0,
+        1,
+        0,
+        168,
+        324,
+        0,
+        292,
+        340,
+        0,
+        1,
+        0,
+        0
+      ],
+      [
+        1.34,
+        0,
+        -1,
+        -0.8,
+        1,
+        0,
+        168,
+        324,
+        0,
+        292,
+        340,
+        -7,
+        1,
+        0,
+        0
+      ],
+      [
+        1.43,
+        0,
+        0,
+        0.5,
+        1,
+        0,
+        168,
+        324,
+        0,
+        292,
+        340,
+        5,
+        1,
+        0,
+        0
+      ],
+      [
+        1.52,
+        0,
+        0,
+        -0.2,
+        1,
+        0,
+        168,
+        324,
+        0,
+        292,
+        340,
+        -3,
+        1,
+        0,
+        0
+      ],
+      [
+        1.5833333333333333,
+        0,
+        0,
+        0,
+        1,
+        0,
+        168,
+        324,
+        0,
+        292,
+        340,
+        0,
+        1,
+        0,
+        0
+      ]
+    ]
+  },
+  "actions": {
+    "startup": {
+      "fps": 60,
+      "frames": [
+        {
+          "file": "10_探头蹦出/0000.png",
+          "sha256": "01246c6939be10071b7af041105d05023b36888e79ed67bea8095255189bd732"
+        },
+        {
+          "file": "10_探头蹦出/0001.png",
+          "sha256": "574aabb59ea90c6be8f5f16a86f1c354021afec2c8e9c64c95f66d1b1b1fb4a7"
+        },
+        {
+          "file": "10_探头蹦出/0002.png",
+          "sha256": "4badef02b28aa07a5a9da2d0e0d5a1c77acd215fc32915a303f5696953fa89a2"
+        },
+        {
+          "file": "10_探头蹦出/0003.png",
+          "sha256": "bd805c0d1249286ade7ca71323ec7da312bff9f8d79d126541332452f0aea8cd"
+        },
+        {
+          "file": "10_探头蹦出/0004.png",
+          "sha256": "9543d9ec193e1541b2307d4fadae16e0640576f9a957f1e9ea2897e80ab63386"
+        },
+        {
+          "file": "10_探头蹦出/0005.png",
+          "sha256": "3e7b4bd4f86a2a8c898ff0821133f80e887fb2ef155b83397fce5423117ef6e8"
+        },
+        {
+          "file": "10_探头蹦出/0006.png",
+          "sha256": "655a98fbab81a05ca2de7f5dd76bcf5fcf2c222c9c83ec8b3d7100a7b705e38c"
+        },
+        {
+          "file": "10_探头蹦出/0007.png",
+          "sha256": "44b3ca7f079a794aeae6232bde47277cc9a9962444da475d9c82023168f992d5"
+        },
+        {
+          "file": "10_探头蹦出/0008.png",
+          "sha256": "58a3795538c7652e1578143ede3106782e6f92d5a9622254d7c6139f22f09430"
+        },
+        {
+          "file": "10_探头蹦出/0009.png",
+          "sha256": "6f1230a8ff443e6e98cbf99212995841e61bd08f3cec559aa752e99040848c2e"
+        },
+        {
+          "file": "10_探头蹦出/0010.png",
+          "sha256": "f171fa55c8b14d6fe980866150dd4bce5764230cb3307558da4278787335ecc9"
+        },
+        {
+          "file": "10_探头蹦出/0011.png",
+          "sha256": "ecc4d9257604763ca95d4115edcd2292a19373b1471dcbb87e250ec8c5da9455"
+        },
+        {
+          "file": "10_探头蹦出/0012.png",
+          "sha256": "f4733bdab46d53c58ecc710424f3a85a27fc6b9172d1748e3b8df789781bcd39"
+        },
+        {
+          "file": "10_探头蹦出/0013.png",
+          "sha256": "34b188d6121b797309d73d561de37815e9f9ec6ed2001e06b4c952607140734c"
+        },
+        {
+          "file": "10_探头蹦出/0014.png",
+          "sha256": "e338e81b4b47f3b1643ebfc38483a290666a7257c1502404b89296840701afde"
+        },
+        {
+          "file": "10_探头蹦出/0015.png",
+          "sha256": "d9bec5019d0cc6932399ecbca4cc381cead9a89bed51a303a7e4bff54846eace"
+        },
+        {
+          "file": "10_探头蹦出/0016.png",
+          "sha256": "6fac7a91c1bf212950d5afbe993900e35a99719a2c3b5063094ab07c8b88f0e3"
+        },
+        {
+          "file": "10_探头蹦出/0017.png",
+          "sha256": "23a70f6d2ef940a5c2b11447186f25bf0eb38b2af4e81fd2e1b92f5ed9598049"
+        },
+        {
+          "file": "10_探头蹦出/0018.png",
+          "sha256": "75b9b4569224d5e654d69f957fc7e1400ec15bcdd1cabdbe4a3d936928ed1edf"
+        },
+        {
+          "file": "10_探头蹦出/0019.png",
+          "sha256": "9db8bd7b3eae77363e0af5b35cd6115e392c03f6c8566444ec7bf918fb779c36"
+        },
+        {
+          "file": "10_探头蹦出/0020.png",
+          "sha256": "778b8946fc35c747f8f2c2ea0cd3fab491dd17ec10a6978929f1e9632b44a59e"
+        },
+        {
+          "file": "10_探头蹦出/0021.png",
+          "sha256": "6670c7568e0752b80f20012c5b0e0848eb43bdfc1b207640667b553755cd41a4"
+        },
+        {
+          "file": "10_探头蹦出/0022.png",
+          "sha256": "d0b9c37e7ce4408a2bb089e98ef9e94b146699e87a0ecaee0f9e5fa17d3be434"
+        },
+        {
+          "file": "10_探头蹦出/0023.png",
+          "sha256": "963f79819114cb6cde745251a9ea9b99fd7f550cdb74390dc42d283261515dbf"
+        },
+        {
+          "file": "10_探头蹦出/0024.png",
+          "sha256": "a991f768f0a7b38c2cf1812f65fc4f083c334d0507381cb66048b5a05843752f"
+        },
+        {
+          "file": "10_探头蹦出/0025.png",
+          "sha256": "db8bdf8fc8145491f6f6a44d4713ae05c2d59cafdbc97f10896445b91a8465de"
+        },
+        {
+          "file": "10_探头蹦出/0026.png",
+          "sha256": "47d2161d2bb2afbecb7e1f6e282b1b5af3c9d0ae81f32c09c0ea0c741b70b387"
+        },
+        {
+          "file": "10_探头蹦出/0027.png",
+          "sha256": "b9d7fede6c588c120e0d9919c4aa6f499f8eb298094f21aa602b4ad6f9a926db"
+        },
+        {
+          "file": "10_探头蹦出/0028.png",
+          "sha256": "8ba56479bd389510ff7029c09a9325932f58a39a9617483816f0faa89c455f97"
+        },
+        {
+          "file": "10_探头蹦出/0029.png",
+          "sha256": "21484b2061743915913b444ad8bc50f72bf1ea0e8227e8a67a659e24455c043c"
+        },
+        {
+          "file": "10_探头蹦出/0030.png",
+          "sha256": "a0fd6f90a543f9f61b92a5d9dc6e6f164ab4c8f8cda851cd66fbe87e99bca6af"
+        },
+        {
+          "file": "10_探头蹦出/0031.png",
+          "sha256": "ac6f3bd046d04c7cbbf0c32e09a58c406580302b8fdb0cfe3b83a37d540492f1"
+        },
+        {
+          "file": "10_探头蹦出/0032.png",
+          "sha256": "2fefc87b18781ea67d280064315bcb36e1eda500d30693912a85527ae170885c"
+        },
+        {
+          "file": "10_探头蹦出/0033.png",
+          "sha256": "2df9bdb46f7b05870b6df659cb94c545c8c2540b108d498a03fc81d912c8bfcc"
+        },
+        {
+          "file": "10_探头蹦出/0034.png",
+          "sha256": "9bbbe0c00ed354b83fb1e1f9310f8ea129926e002fd21d3efa2eb9be26bbd1dc"
+        },
+        {
+          "file": "10_探头蹦出/0035.png",
+          "sha256": "f6c1c5f680fd9d7e0402e53cc9fc4dba7995906ad4de929bbfbc68a0e74d6c85"
+        },
+        {
+          "file": "10_探头蹦出/0036.png",
+          "sha256": "a22fad866ab5375cc9d3ac3fb80b747aab2bad5c6325a199e42aff82e01ac66a"
+        },
+        {
+          "file": "10_探头蹦出/0037.png",
+          "sha256": "f699ecef50cc73b4fcd17c87b9e272c5b04f43cc9886d89b0c15ee86f42239ae"
+        },
+        {
+          "file": "10_探头蹦出/0038.png",
+          "sha256": "4ad018845c606c1f11dd3deda01cab586a9dd148d10917da98d90bf71e557925"
+        },
+        {
+          "file": "10_探头蹦出/0039.png",
+          "sha256": "ded952254cd8bcb4dcf76d0636157fc8dedd31a28beedb575f6bc0389f85b697"
+        },
+        {
+          "file": "10_探头蹦出/0040.png",
+          "sha256": "91e7c799123157a912693d091a25eb61cd153b2bba2c1cea7507cf1df07fe233"
+        },
+        {
+          "file": "10_探头蹦出/0041.png",
+          "sha256": "adcbab1493444166359f8847c04578d65a21189428479ebb1ee965e576c3a87d"
+        },
+        {
+          "file": "10_探头蹦出/0042.png",
+          "sha256": "dc1c540c4683b66d4f894e914fc56ff589ca4c9a84a22bdeb53010b2966b8a90"
+        },
+        {
+          "file": "10_探头蹦出/0043.png",
+          "sha256": "0f859883d993f43d4d483539a08c7762b524307ec47cff8ce7fc9ec0dc0b793e"
+        },
+        {
+          "file": "10_探头蹦出/0044.png",
+          "sha256": "b690f81ba3129aa8b8f97aacc26f03de4e73cae3a472316cc8d3ad7321547328"
+        },
+        {
+          "file": "10_探头蹦出/0045.png",
+          "sha256": "c42827da1dbd70f732c00222ff8987d6d39e99207dc33e3db8b9d791e6f58cb3"
+        },
+        {
+          "file": "10_探头蹦出/0046.png",
+          "sha256": "9c8abe23e0248ec2e05d576406d859c50b188992807fce7f5248e74674d45a20"
+        },
+        {
+          "file": "10_探头蹦出/0047.png",
+          "sha256": "4b602f2d8e8d44d82e69117b9feba655c0d53ecc1bcaea9a091fa855d9027883"
+        },
+        {
+          "file": "10_探头蹦出/0048.png",
+          "sha256": "3214c3bacfb79789c945aad6d0fa8fd1b9d15c89129d6daa10d3f392157cd275"
+        },
+        {
+          "file": "10_探头蹦出/0049.png",
+          "sha256": "c80f37761de56984611d95b8e1e73f7de7fb816867b9d516babbc799c93c457c"
+        },
+        {
+          "file": "10_探头蹦出/0050.png",
+          "sha256": "6a450e4c996aadb143ff79f256ec0adfa20824f4440112f157a334f5a6f69819"
+        },
+        {
+          "file": "10_探头蹦出/0051.png",
+          "sha256": "c29b8447f6e2cdd58b7923b4b84ff179db72d802bb180cbb64f8386f2f8c0c12"
+        },
+        {
+          "file": "10_探头蹦出/0052.png",
+          "sha256": "fb08b1a117a330592e6b650008d3bdef15e44d75763a35518b726723544f890e"
+        },
+        {
+          "file": "10_探头蹦出/0053.png",
+          "sha256": "8ec22bc81f3188111c4397bf12d90fc1a2400a5294bf0a67e45123c8cbe77e70"
+        },
+        {
+          "file": "10_探头蹦出/0054.png",
+          "sha256": "52be4d7b3c976e33945c6e2c2c162684518cf2982e033baf0c90939811d03643"
+        },
+        {
+          "file": "10_探头蹦出/0055.png",
+          "sha256": "bec3570f941568299215c69f45c297d4251af8da405847886cb0166b493e1a8e"
+        },
+        {
+          "file": "10_探头蹦出/0056.png",
+          "sha256": "3fd8034f8ee15abb20b3e63d18cf730b5aa6b4184382f9429017faa72118c58d"
+        },
+        {
+          "file": "10_探头蹦出/0057.png",
+          "sha256": "50d36301a8c8611c0bec224290152f0853c20dd757f1c0bf71a6df4472053bba"
+        },
+        {
+          "file": "10_探头蹦出/0058.png",
+          "sha256": "cf523dde56f0d35bc45be8d56e8576bf1ed727b94162f1494376806d04206bc1"
+        },
+        {
+          "file": "10_探头蹦出/0059.png",
+          "sha256": "d8075a3bc11d89d605bb3abacf6b7b862e45b720481a27a6f78aed309f869527"
+        },
+        {
+          "file": "10_探头蹦出/0060.png",
+          "sha256": "f16bd64cf971bfed4eb33252487d86f30bdd37f9f928e9e97147c04fee0c46ef"
+        },
+        {
+          "file": "10_探头蹦出/0061.png",
+          "sha256": "241cc216cc940894ec91dc7bc6b5d07659d787e2942c9b4acbd13ae1df5822b4"
+        },
+        {
+          "file": "10_探头蹦出/0062.png",
+          "sha256": "a58955ad02866e822794d3a79d1a4d1f9aa8d0989ee65ce714201bdbd5051ffc"
+        },
+        {
+          "file": "10_探头蹦出/0063.png",
+          "sha256": "9ff61cd9689c21a1b2e27afc92a4498ef4094b5209deb0b8754fa4c791e8cf70"
+        },
+        {
+          "file": "10_探头蹦出/0064.png",
+          "sha256": "e37d80d237457bc2cdaac88cfd4b4c2e5e2f72e7d9be388254b55fa2d70c2ca0"
+        },
+        {
+          "file": "10_探头蹦出/0065.png",
+          "sha256": "3842cf5626c6029f8cfe761f638eb0b9d2ae1aa24b04f92a0d7b8faa5a75db0e"
+        },
+        {
+          "file": "10_探头蹦出/0066.png",
+          "sha256": "a1ba61a75f3a579be896d063b8f1af49e0c6b2e496da1933ffe92a4f63e3290e"
+        },
+        {
+          "file": "10_探头蹦出/0067.png",
+          "sha256": "a585b82f597557cbf42bf4e183a11b7e689736f9a1f8972c61ae68d892447f6e"
+        },
+        {
+          "file": "10_探头蹦出/0068.png",
+          "sha256": "e1fedcbf86f201f6eeeb1efcfc0aaa915e282262927dac3428a5d6e844cfd86f"
+        },
+        {
+          "file": "10_探头蹦出/0069.png",
+          "sha256": "f6c8997e73116d1ec4463878db8961ae4cbfa7e6a762517bb18ce19425f2c352"
+        },
+        {
+          "file": "10_探头蹦出/0070.png",
+          "sha256": "26f949303cbcc43289e526a54bed792cb568338a4881bcdbb996d093b0e69d58"
+        },
+        {
+          "file": "10_探头蹦出/0071.png",
+          "sha256": "18ca89838dabb222c8b1a6a58e234732a10062c8a32779519abe52e8d55abfe6"
+        },
+        {
+          "file": "10_探头蹦出/0072.png",
+          "sha256": "0e0475e1f1facc2e777c1a254c8cfe256820e9147f58963cffc50893320b0ace"
+        },
+        {
+          "file": "10_探头蹦出/0073.png",
+          "sha256": "11cff0562ed97f1d5469592b077b58b40c3a3a4a6718c911b5d07b7d40b75477"
+        },
+        {
+          "file": "10_探头蹦出/0074.png",
+          "sha256": "bf6d5cdf4ceb77bebc8d020bcd663fea641923b48635ace1fb04090e2f0cd122"
+        },
+        {
+          "file": "10_探头蹦出/0075.png",
+          "sha256": "2a53fb9b2c6760d43f3b169e8109c37da322b31ca813855223aee9bc8bcf8f24"
+        },
+        {
+          "file": "10_探头蹦出/0076.png",
+          "sha256": "38a37a861393f1883527945478c8051d71187b39f2049bccb6b3ab819578b36e"
+        },
+        {
+          "file": "10_探头蹦出/0077.png",
+          "sha256": "d8a5df9a716e31705b8ff9f92b8a56b703d1833bb93382b2357e32fb241fc6e2"
+        },
+        {
+          "file": "10_探头蹦出/0078.png",
+          "sha256": "4ef8133654fa5c1bb3d41493256849ac30c8e57879d669ee339b7aff285214af"
+        },
+        {
+          "file": "10_探头蹦出/0079.png",
+          "sha256": "12cb6609d3634eadc60769c4557298973f2b657da828cd2dd9391503b5c977cb"
+        },
+        {
+          "file": "10_探头蹦出/0080.png",
+          "sha256": "a90e1a71b59b15124f29833ff0c7c1bbd9b7ab01a84f42dce3dbaf98f601e8e9"
+        },
+        {
+          "file": "10_探头蹦出/0081.png",
+          "sha256": "affbd69f04203af311c2a563e8346529353aeffb2fb35499386febf0abb91c05"
+        },
+        {
+          "file": "10_探头蹦出/0082.png",
+          "sha256": "3fe35a86a9dc7ec5310a537f13911dfe6cc29483504916deff9b53b0ec783787"
+        },
+        {
+          "file": "10_探头蹦出/0083.png",
+          "sha256": "8a95908bfff04bbb883e3896ea5a66302e34a2293287eceb96af7c575c2f1c4e"
+        },
+        {
+          "file": "10_探头蹦出/0084.png",
+          "sha256": "3b594376e340b35193e6a9c561736a3c3be4f466f3959f4a7a2b20878c8f012e"
+        },
+        {
+          "file": "10_探头蹦出/0085.png",
+          "sha256": "2a9de3711ec86d3038d3f8033ccbd9a23d5df19f23a0bda3fd81da59a71abd27"
+        },
+        {
+          "file": "10_探头蹦出/0086.png",
+          "sha256": "d049b8c19d454eef95f86dca85d0db722937e8c70113fcabe74332de22fdb22e"
+        },
+        {
+          "file": "10_探头蹦出/0087.png",
+          "sha256": "6716754f76bac0b4c0e9e8b2de1b997123df94a334a1f7025347a2ec12ac0aeb"
+        },
+        {
+          "file": "10_探头蹦出/0088.png",
+          "sha256": "9b00ecbeac3c7eee222536b75557e97a3385bdc17c548cc7f7fad36df31d8bfd"
+        },
+        {
+          "file": "10_探头蹦出/0089.png",
+          "sha256": "6eaa5263df513d0ab5fbe27b2415dae4eceecf8561c0d6439db1917d106ea637"
+        },
+        {
+          "file": "10_探头蹦出/0090.png",
+          "sha256": "2d20ce69dcdf14d65c57d4549805c3173e66ae27b63203558d1ecbff29809602"
+        },
+        {
+          "file": "10_探头蹦出/0091.png",
+          "sha256": "16761fbc09cfb3c515a4104113bac3ba81ba9a1ac71d6e410069b2dcea12fcb5"
+        },
+        {
+          "file": "10_探头蹦出/0092.png",
+          "sha256": "cecbda7b3dcc1d657a3f067af2521c6e66f437e560c7331eba97d7092f595efa"
+        },
+        {
+          "file": "10_探头蹦出/0093.png",
+          "sha256": "44ac1a0ccb86b0ff110763b07130832de6f83dd005cce638b8c34d73a06525e9"
+        },
+        {
+          "file": "10_探头蹦出/0094.png",
+          "sha256": "52963005791b255e3ab8eb792d5b2354b7e3aa252f2a840c703a3a9f9a1fb6a4"
+        },
+        {
+          "file": "10_探头蹦出/0095.png",
+          "sha256": "29f745eba83fcb87cefbac803bb4d1b5114436aa1b00e16e3d9e47186f4a1a9c"
+        }
+      ]
+    },
+    "idle": {
+      "fps": 30,
+      "frames": [
+        {
+          "file": "00_默认_轻呼吸/0000.png",
+          "sha256": "29f745eba83fcb87cefbac803bb4d1b5114436aa1b00e16e3d9e47186f4a1a9c"
+        },
+        {
+          "file": "00_默认_轻呼吸/0001.png",
+          "sha256": "92dd38a78f74fe6332b3064e437803bf00143ffa91468afd82e8172a7bfac926"
+        },
+        {
+          "file": "00_默认_轻呼吸/0002.png",
+          "sha256": "cb879ceef811a4c9b08f66764fa2d43c49a7b78e7709d372e76faa93b86b51a0"
+        },
+        {
+          "file": "00_默认_轻呼吸/0003.png",
+          "sha256": "20c1c3580c92eba44fee7efc9d6360b365290191c6a2f257f1461fe5ecc5acae"
+        },
+        {
+          "file": "00_默认_轻呼吸/0004.png",
+          "sha256": "7efb73c07f6b91ff3dd8f1642f14beb0d9cf620a8cb96f5e5887cd7d0e2ed700"
+        },
+        {
+          "file": "00_默认_轻呼吸/0005.png",
+          "sha256": "f9f65e2273a4eeef5677da9fa447ff5f3b9dc0077dbe4dca8f0e8f06130f4c91"
+        },
+        {
+          "file": "00_默认_轻呼吸/0006.png",
+          "sha256": "3a70dff13c519429d057a4817e57842d016442eada65426b0b936f8f3220931a"
+        },
+        {
+          "file": "00_默认_轻呼吸/0007.png",
+          "sha256": "0007497561fc69d3698fcaaa153200cd223e92d73d64e8b3ff303203d60db776"
+        },
+        {
+          "file": "00_默认_轻呼吸/0008.png",
+          "sha256": "826bdd1a9f7a2454cb3a00ea1ee07c2078cabb3802809de97bb5a6a9b64aa777"
+        },
+        {
+          "file": "00_默认_轻呼吸/0009.png",
+          "sha256": "8bef3463ed07df580d77c7f934cebd344e5ed8c0922b18d5b2974db03df63a0c"
+        },
+        {
+          "file": "00_默认_轻呼吸/0010.png",
+          "sha256": "4f0e3c39b56c5823c0e0a85210cc3779b3879ef2a6d28f5546eb07bdd1ba1f1f"
+        },
+        {
+          "file": "00_默认_轻呼吸/0011.png",
+          "sha256": "c4a297736634324b7b3ca32ae0fbcf92075cf628e99a23fe63c973e59f635fe4"
+        },
+        {
+          "file": "00_默认_轻呼吸/0012.png",
+          "sha256": "6ab1e81e0ce6bcef8795b6c1546e9c32afa0de4e65f9c541d82182931240fe6e"
+        },
+        {
+          "file": "00_默认_轻呼吸/0013.png",
+          "sha256": "eaa0679e40702e7517baa7e5caa2101beb18106023c8524a06d86da97612e623"
+        },
+        {
+          "file": "00_默认_轻呼吸/0014.png",
+          "sha256": "4316e9963ac5cc218ad7ba0a183e6d6b6ae06fb53da647fc03a3334f060640d6"
+        },
+        {
+          "file": "00_默认_轻呼吸/0015.png",
+          "sha256": "92625a5524621a85e50ea41f2a325e424120da3fe44651f2a25dff25dbf8f947"
+        },
+        {
+          "file": "00_默认_轻呼吸/0016.png",
+          "sha256": "19b67f132478df078fdc79b78718d01da3609074982c71e741d1b462382c8e4b"
+        },
+        {
+          "file": "00_默认_轻呼吸/0017.png",
+          "sha256": "c71181a0b23bf924559888e0c192565c8262541fbc222f7b5b0dfe93ea61ab98"
+        },
+        {
+          "file": "00_默认_轻呼吸/0018.png",
+          "sha256": "fcbbb28104b92682756522d872cc509f033ffe377d97af629d623538cfcf578a"
+        },
+        {
+          "file": "00_默认_轻呼吸/0019.png",
+          "sha256": "7a5c77cefdd01f97d5a49de659232ac2d5a1818a8a8764e37a52d52e9049dab9"
+        },
+        {
+          "file": "00_默认_轻呼吸/0020.png",
+          "sha256": "2f61694711afa2e0ac4f74976972b3326072fe0b79da7f95888d1c133ca91cc0"
+        },
+        {
+          "file": "00_默认_轻呼吸/0021.png",
+          "sha256": "abfc9c8c9463099b4b448aba44f60217975ec02305869d2ba90bf9c03f5d315f"
+        },
+        {
+          "file": "00_默认_轻呼吸/0022.png",
+          "sha256": "23d29c17d240892d5a9d875d55e1d4664446c859abf373916652101dfc2fb257"
+        },
+        {
+          "file": "00_默认_轻呼吸/0023.png",
+          "sha256": "afd1aac55b88ae738f6f69198fe554360de1adb04862ef5da5ba1784391760c3"
+        },
+        {
+          "file": "00_默认_轻呼吸/0024.png",
+          "sha256": "94dd4bb9d766a9cb2bfed2bc37bd86d9b77009f67b5e37469dad69fd12a92fa9"
+        },
+        {
+          "file": "00_默认_轻呼吸/0025.png",
+          "sha256": "d94c74229da3343c170e0a9bd374083869c519c6fe4847a0e2f6e510514298f0"
+        },
+        {
+          "file": "00_默认_轻呼吸/0026.png",
+          "sha256": "de65447561cd452c086a66c1ed3f8f12acca1e30a1f1ec2f195b711b48bf1c4d"
+        },
+        {
+          "file": "00_默认_轻呼吸/0027.png",
+          "sha256": "2110eaf93460c7d27859b941c81557ec15b70b0d5cb535d36c0437641254c3fa"
+        },
+        {
+          "file": "00_默认_轻呼吸/0028.png",
+          "sha256": "cd583ad4998c609c26bd30639310be788812242ff1ac6180b1ba9e0d7e4b8260"
+        },
+        {
+          "file": "00_默认_轻呼吸/0029.png",
+          "sha256": "9a0cfc414866ce053aaed01c60702aaacc4a6219a273a83ca5688406a4bf1ecf"
+        },
+        {
+          "file": "00_默认_轻呼吸/0030.png",
+          "sha256": "52348c9a401274df84b171cfbb4a3f60bec4155b1afd64503e1a0fbf97e8e7ef"
+        },
+        {
+          "file": "00_默认_轻呼吸/0031.png",
+          "sha256": "bad530e72e6b4222821df8ead7fbd879e5862e2ade1813f7bd39587e312e9773"
+        },
+        {
+          "file": "00_默认_轻呼吸/0032.png",
+          "sha256": "8174a0ef04446992d825e5955a052c1ae456644434e55911111eef7dc5080450"
+        },
+        {
+          "file": "00_默认_轻呼吸/0033.png",
+          "sha256": "2655685a15f224d7e085569f9e4266dbbb5136d0e62b39393e63fcf601efd879"
+        },
+        {
+          "file": "00_默认_轻呼吸/0034.png",
+          "sha256": "3ef2c57ba9bb151671b5c6513d610e04d26054f8cdf9bb7130a9301be0b12ccb"
+        },
+        {
+          "file": "00_默认_轻呼吸/0035.png",
+          "sha256": "f0be4e68cbfbe546003421459aaae21245ffd7f69ebb4df946e29c7896d044e4"
+        },
+        {
+          "file": "00_默认_轻呼吸/0036.png",
+          "sha256": "36ca5e24a5b20805b5df046febed2ce1473a7f9bd2fda632b63c87994a97c8bf"
+        },
+        {
+          "file": "00_默认_轻呼吸/0037.png",
+          "sha256": "a71de2f0f54560a0d3ba5708359d5d24b1a194f4e5dcbc33c92baae55aec508d"
+        },
+        {
+          "file": "00_默认_轻呼吸/0038.png",
+          "sha256": "9bc965e0bde059ad35990a1331aaecf5cfbbb1d887e1d36bd730532828025ac9"
+        },
+        {
+          "file": "00_默认_轻呼吸/0039.png",
+          "sha256": "0b52a1bc9140c93f77eedceb26883646f70e81c11375ef9b6ca1f0bb1d838636"
+        },
+        {
+          "file": "00_默认_轻呼吸/0040.png",
+          "sha256": "51e8b70941d0ee65144fc6a0f9939dad8e1d0258c91785d9b00da1503d5186c5"
+        },
+        {
+          "file": "00_默认_轻呼吸/0041.png",
+          "sha256": "8e9c29fee248536c2452b291a7a2a289d92a5f4b794e41bea28d8d02a7720639"
+        },
+        {
+          "file": "00_默认_轻呼吸/0042.png",
+          "sha256": "c411dcae8a84e20bbe28acc12aace24be7e644ba3f411a96644ca15caab35aa5"
+        },
+        {
+          "file": "00_默认_轻呼吸/0043.png",
+          "sha256": "60807d63db4f918bef5560ad9c47ccb6f3719d8fd2a1775cc8a9d954b822eafe"
+        },
+        {
+          "file": "00_默认_轻呼吸/0044.png",
+          "sha256": "bfc81d42fe483b82b7fd007c1f30e44a6931390becda9dab9b244943d4fca1ad"
+        },
+        {
+          "file": "00_默认_轻呼吸/0045.png",
+          "sha256": "edcb672b6e15ff5a9b431592db9e67105a931b590a529c63b272cf9258732baf"
+        },
+        {
+          "file": "00_默认_轻呼吸/0046.png",
+          "sha256": "bfc81d42fe483b82b7fd007c1f30e44a6931390becda9dab9b244943d4fca1ad"
+        },
+        {
+          "file": "00_默认_轻呼吸/0047.png",
+          "sha256": "60807d63db4f918bef5560ad9c47ccb6f3719d8fd2a1775cc8a9d954b822eafe"
+        },
+        {
+          "file": "00_默认_轻呼吸/0048.png",
+          "sha256": "c411dcae8a84e20bbe28acc12aace24be7e644ba3f411a96644ca15caab35aa5"
+        },
+        {
+          "file": "00_默认_轻呼吸/0049.png",
+          "sha256": "8e9c29fee248536c2452b291a7a2a289d92a5f4b794e41bea28d8d02a7720639"
+        },
+        {
+          "file": "00_默认_轻呼吸/0050.png",
+          "sha256": "51e8b70941d0ee65144fc6a0f9939dad8e1d0258c91785d9b00da1503d5186c5"
+        },
+        {
+          "file": "00_默认_轻呼吸/0051.png",
+          "sha256": "0b52a1bc9140c93f77eedceb26883646f70e81c11375ef9b6ca1f0bb1d838636"
+        },
+        {
+          "file": "00_默认_轻呼吸/0052.png",
+          "sha256": "9bc965e0bde059ad35990a1331aaecf5cfbbb1d887e1d36bd730532828025ac9"
+        },
+        {
+          "file": "00_默认_轻呼吸/0053.png",
+          "sha256": "a71de2f0f54560a0d3ba5708359d5d24b1a194f4e5dcbc33c92baae55aec508d"
+        },
+        {
+          "file": "00_默认_轻呼吸/0054.png",
+          "sha256": "36ca5e24a5b20805b5df046febed2ce1473a7f9bd2fda632b63c87994a97c8bf"
+        },
+        {
+          "file": "00_默认_轻呼吸/0055.png",
+          "sha256": "f0be4e68cbfbe546003421459aaae21245ffd7f69ebb4df946e29c7896d044e4"
+        },
+        {
+          "file": "00_默认_轻呼吸/0056.png",
+          "sha256": "3ef2c57ba9bb151671b5c6513d610e04d26054f8cdf9bb7130a9301be0b12ccb"
+        },
+        {
+          "file": "00_默认_轻呼吸/0057.png",
+          "sha256": "2655685a15f224d7e085569f9e4266dbbb5136d0e62b39393e63fcf601efd879"
+        },
+        {
+          "file": "00_默认_轻呼吸/0058.png",
+          "sha256": "8174a0ef04446992d825e5955a052c1ae456644434e55911111eef7dc5080450"
+        },
+        {
+          "file": "00_默认_轻呼吸/0059.png",
+          "sha256": "bad530e72e6b4222821df8ead7fbd879e5862e2ade1813f7bd39587e312e9773"
+        },
+        {
+          "file": "00_默认_轻呼吸/0060.png",
+          "sha256": "52348c9a401274df84b171cfbb4a3f60bec4155b1afd64503e1a0fbf97e8e7ef"
+        },
+        {
+          "file": "00_默认_轻呼吸/0061.png",
+          "sha256": "9a0cfc414866ce053aaed01c60702aaacc4a6219a273a83ca5688406a4bf1ecf"
+        },
+        {
+          "file": "00_默认_轻呼吸/0062.png",
+          "sha256": "cd583ad4998c609c26bd30639310be788812242ff1ac6180b1ba9e0d7e4b8260"
+        },
+        {
+          "file": "00_默认_轻呼吸/0063.png",
+          "sha256": "2110eaf93460c7d27859b941c81557ec15b70b0d5cb535d36c0437641254c3fa"
+        },
+        {
+          "file": "00_默认_轻呼吸/0064.png",
+          "sha256": "de65447561cd452c086a66c1ed3f8f12acca1e30a1f1ec2f195b711b48bf1c4d"
+        },
+        {
+          "file": "00_默认_轻呼吸/0065.png",
+          "sha256": "d94c74229da3343c170e0a9bd374083869c519c6fe4847a0e2f6e510514298f0"
+        },
+        {
+          "file": "00_默认_轻呼吸/0066.png",
+          "sha256": "94dd4bb9d766a9cb2bfed2bc37bd86d9b77009f67b5e37469dad69fd12a92fa9"
+        },
+        {
+          "file": "00_默认_轻呼吸/0067.png",
+          "sha256": "afd1aac55b88ae738f6f69198fe554360de1adb04862ef5da5ba1784391760c3"
+        },
+        {
+          "file": "00_默认_轻呼吸/0068.png",
+          "sha256": "23d29c17d240892d5a9d875d55e1d4664446c859abf373916652101dfc2fb257"
+        },
+        {
+          "file": "00_默认_轻呼吸/0069.png",
+          "sha256": "abfc9c8c9463099b4b448aba44f60217975ec02305869d2ba90bf9c03f5d315f"
+        },
+        {
+          "file": "00_默认_轻呼吸/0070.png",
+          "sha256": "2f61694711afa2e0ac4f74976972b3326072fe0b79da7f95888d1c133ca91cc0"
+        },
+        {
+          "file": "00_默认_轻呼吸/0071.png",
+          "sha256": "7a5c77cefdd01f97d5a49de659232ac2d5a1818a8a8764e37a52d52e9049dab9"
+        },
+        {
+          "file": "00_默认_轻呼吸/0072.png",
+          "sha256": "fcbbb28104b92682756522d872cc509f033ffe377d97af629d623538cfcf578a"
+        },
+        {
+          "file": "00_默认_轻呼吸/0073.png",
+          "sha256": "c71181a0b23bf924559888e0c192565c8262541fbc222f7b5b0dfe93ea61ab98"
+        },
+        {
+          "file": "00_默认_轻呼吸/0074.png",
+          "sha256": "19b67f132478df078fdc79b78718d01da3609074982c71e741d1b462382c8e4b"
+        },
+        {
+          "file": "00_默认_轻呼吸/0075.png",
+          "sha256": "92625a5524621a85e50ea41f2a325e424120da3fe44651f2a25dff25dbf8f947"
+        },
+        {
+          "file": "00_默认_轻呼吸/0076.png",
+          "sha256": "4316e9963ac5cc218ad7ba0a183e6d6b6ae06fb53da647fc03a3334f060640d6"
+        },
+        {
+          "file": "00_默认_轻呼吸/0077.png",
+          "sha256": "eaa0679e40702e7517baa7e5caa2101beb18106023c8524a06d86da97612e623"
+        },
+        {
+          "file": "00_默认_轻呼吸/0078.png",
+          "sha256": "6ab1e81e0ce6bcef8795b6c1546e9c32afa0de4e65f9c541d82182931240fe6e"
+        },
+        {
+          "file": "00_默认_轻呼吸/0079.png",
+          "sha256": "c4a297736634324b7b3ca32ae0fbcf92075cf628e99a23fe63c973e59f635fe4"
+        },
+        {
+          "file": "00_默认_轻呼吸/0080.png",
+          "sha256": "4f0e3c39b56c5823c0e0a85210cc3779b3879ef2a6d28f5546eb07bdd1ba1f1f"
+        },
+        {
+          "file": "00_默认_轻呼吸/0081.png",
+          "sha256": "8bef3463ed07df580d77c7f934cebd344e5ed8c0922b18d5b2974db03df63a0c"
+        },
+        {
+          "file": "00_默认_轻呼吸/0082.png",
+          "sha256": "826bdd1a9f7a2454cb3a00ea1ee07c2078cabb3802809de97bb5a6a9b64aa777"
+        },
+        {
+          "file": "00_默认_轻呼吸/0083.png",
+          "sha256": "0007497561fc69d3698fcaaa153200cd223e92d73d64e8b3ff303203d60db776"
+        },
+        {
+          "file": "00_默认_轻呼吸/0084.png",
+          "sha256": "3a70dff13c519429d057a4817e57842d016442eada65426b0b936f8f3220931a"
+        },
+        {
+          "file": "00_默认_轻呼吸/0085.png",
+          "sha256": "f9f65e2273a4eeef5677da9fa447ff5f3b9dc0077dbe4dca8f0e8f06130f4c91"
+        },
+        {
+          "file": "00_默认_轻呼吸/0086.png",
+          "sha256": "7efb73c07f6b91ff3dd8f1642f14beb0d9cf620a8cb96f5e5887cd7d0e2ed700"
+        },
+        {
+          "file": "00_默认_轻呼吸/0087.png",
+          "sha256": "20c1c3580c92eba44fee7efc9d6360b365290191c6a2f257f1461fe5ecc5acae"
+        },
+        {
+          "file": "00_默认_轻呼吸/0088.png",
+          "sha256": "cb879ceef811a4c9b08f66764fa2d43c49a7b78e7709d372e76faa93b86b51a0"
+        },
+        {
+          "file": "00_默认_轻呼吸/0089.png",
+          "sha256": "92dd38a78f74fe6332b3064e437803bf00143ffa91468afd82e8172a7bfac926"
+        }
+      ]
+    }
+  }
+}

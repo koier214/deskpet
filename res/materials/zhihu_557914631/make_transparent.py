@@ -22,12 +22,19 @@ OPEN_BODY = {'zhihu_557914631_002', 'zhihu_557914631_006', 'zhihu_557914631_008'
 
 
 def collect_frames():
-    """只收集三个动作资源目录，绝不打包运行数据或账号配置。"""
+    """只处理本批备份里的稳定动作 ID；新增透明母版动作不进入旧去白底流程。"""
     frames = []
+    archived_actions = None
+    if BACKUP.exists():
+        with ZipFile(BACKUP) as archive:
+            snapshot = json.loads(archive.read('snapshot.json'))
+        archived_actions = {(item['role'], item['action_id']) for item in snapshot['frames']}
     for role in ('yier', 'bubu', 'shared'):
         base = ROOT / 'res' / role
         catalog = json.loads((base / 'act_conf.json').read_text(encoding='utf-8'))
         for action_id, params in sorted(catalog.items(), key=lambda item: item[1]['directory']):
+            if archived_actions is not None and (role, action_id) not in archived_actions:
+                continue
             directory = (base / 'action' / params['directory']).resolve()
             if not directory.is_relative_to((base / 'action').resolve()):
                 raise ValueError('动作目录越出项目角色范围')
@@ -61,14 +68,18 @@ def ensure_backup(frames):
 
 def make_catalog():
     font = ImageFont.truetype('C:/Windows/Fonts/msyh.ttc', 17)
-    canvas = Image.new('RGB', (960, 870), '#eeeeee')
-    draw = ImageDraw.Draw(canvas)
     entries = []
     for role, title in [('yier', '一二（白色）'), ('bubu', '布布（棕色）'), ('shared', '双人（共享）')]:
         catalog = json.loads((ROOT / 'res' / role / 'act_conf.json').read_text(encoding='utf-8'))
         for params in sorted(catalog.values(), key=lambda item: item['directory']):
             files = sorted((ROOT / 'res' / role / 'action' / params['directory']).glob('*.png'))
-            entries.append((title, params['directory'], files[len(files) // 2] if role == 'shared' else files[0]))
+            preview = files[len(files) // 2] if role == 'shared' else files[0]
+            with Image.open(preview) as image:
+                if image.getbbox() is None:
+                    preview = files[-1]  # 登场首帧为空白，目录总览展示其最终形象。
+            entries.append((title, params['directory'], preview))
+    canvas = Image.new('RGB', (960, ((len(entries) + 3) // 4) * 290), '#eeeeee')
+    draw = ImageDraw.Draw(canvas)
     for index, (title, directory, path) in enumerate(entries):
         x, y = (index % 4) * 240, (index // 4) * 290
         canvas.paste(preview_tile(path, (240, 240)), (x, y))
@@ -83,7 +94,8 @@ def main():
     outputs, records = [], []
     prior_path = FOLDER / 'transparency.json'
     prior = json.loads(prior_path.read_text(encoding='utf-8')) if prior_path.exists() else {}
-    prior_hashes = {item['file']: item['sha256'] for item in prior.get('frames', [])}
+    prior_hashes = {(item['role'], item['action_id'], item['index']): item['sha256']
+                    for item in prior.get('frames', [])}
     with ZipFile(BACKUP) as archive:
         snapshot = json.loads(archive.read('snapshot.json'))
         originals = {(item['role'], item['action_id'], item['index']): item for item in snapshot['frames']}
@@ -95,7 +107,7 @@ def main():
             if sha256(data).hexdigest() != old['sha256']:
                 raise ValueError(f'备份校验失败：{old["file"]}')
             current_sha = sha256((ROOT / frame['file']).read_bytes()).hexdigest()
-            if current_sha not in (old['sha256'], prior_hashes.get(frame['file'])):
+            if current_sha not in (old['sha256'], prior_hashes.get((frame['role'], frame['action_id'], frame['index']))):
                 raise FileExistsError(f'素材有处理记录之外的编辑，拒绝覆盖：{frame["file"]}')
             before = Image.open(BytesIO(data)).convert('RGBA')
             after = remove_white_background(before, close_open_body=frame['action_id'] in OPEN_BODY)

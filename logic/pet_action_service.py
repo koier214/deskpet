@@ -1,18 +1,23 @@
 """提供手选动作及任务、计时、聊天场景请求；不读文件，不持有窗口或计时器。"""
 from collections import deque
+import sys
 
 from PySide6.QtCore import QObject, Signal
+from core.pet_config import save_entrance_choice
 
 
 class PetActionService(QObject):
     sig_scene_requested = Signal(str)
     sig_action_requested = Signal(str)
+    sig_entrance_changed = Signal()
+    sig_preference_error = Signal(str)
 
     def __init__(self, pet_conf, task_service, parent=None):
         super().__init__(parent)
         self.pet_conf = pet_conf
         self.task_service = task_service
         self._shutdown = False
+        self.next_entrance_id = pet_conf.entrance_id
         self._ws = None
         self._done = {task['id']: bool(task.get('done')) for task in task_service.tasks()}
         self._messages = deque(maxlen=128)
@@ -40,6 +45,26 @@ class PetActionService(QObject):
         if self._shutdown or action_id not in self.pet_conf.actions:
             return False
         self.sig_action_requested.emit(action_id)
+        return True
+
+    def available_entrances(self):
+        """登记表与动作清单分开，避免把登场方案混进随机待机池。"""
+        return tuple((key, entry['name']) for key, entry in self.pet_conf.entrances.items())
+
+    def select_entrance(self, entrance_id):
+        """选择在下次启动生效；正在播放的登场和配套待机保持成对。"""
+        if self._shutdown or (entrance_id is not None and entrance_id not in self.pet_conf.entrances):
+            return False
+        if entrance_id == self.next_entrance_id:
+            return True
+        try:
+            save_entrance_choice(self.pet_conf.petname, entrance_id)
+        except (OSError, ValueError) as error:
+            print(f'[pet_action] 登场选择保存失败：{error}', file=sys.stderr)
+            self.sig_preference_error.emit('登场动画选择未保存，请稍后重试。')
+            return False
+        self.next_entrance_id = entrance_id
+        self.sig_entrance_changed.emit()
         return True
 
     def bind_ws_client(self, client):

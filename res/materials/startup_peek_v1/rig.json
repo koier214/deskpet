@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "source": "yier_rig.png",
+  "canvas": 480,
+  "floor": 430,
+  "side_convention": "按画面左右，手臂凹弯朝身体内侧",
+  "parts": {
+    "body": [94, 87, 520, 604],
+    "left_arm": [222, 874, 165, 251],
+    "right_arm": [883, 343, 155, 255]
+  },
+  "body_size": [304, 354],
+  "arm_size": [56, 91],
+  "shoulders": [[-112, -112], [112, -112]],
+  "startup": {"fps": 60, "frames": 144, "directory": "10_探头蹦出"},
+  "idle": {"fps": 30, "frames": 90, "directory": "00_默认_轻呼吸"}
+}

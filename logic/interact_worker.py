@@ -1,4 +1,5 @@
 """主线程中的动画交互控制：手动操作优先，自动场景按需排队播放。"""
+import time
 from PySide6.QtCore import QObject, Signal, QTimer, Qt
 
 from core import settings
@@ -23,10 +24,12 @@ class InteractionWorker(QObject):
         self.scene = None
         self._current_act = None
         self._pending = set()      # 每种自动场景最多待播一次，避免消息连发堆积
+        self._started_at = 0.0
 
         # 定时器驱动 tick
         self._timer = QTimer(self)
         self._timer.setTimerType(Qt.PreciseTimer)
+        self._timer.setSingleShot(True)
         self._timer.timeout.connect(self._tick)
         self._timer.setInterval(int(self.pet_conf.interact_speed))
 
@@ -72,7 +75,8 @@ class InteractionWorker(QObject):
         self._playid = 0
         if scene != 'drag':
             self._build_expanded_frames(act)
-            self._timer.start()
+            self._started_at = time.monotonic()
+            self._timer.start(0)
         else:
             self._expanded_frames = []
             self._timer.stop()
@@ -97,14 +101,8 @@ class InteractionWorker(QObject):
 
     # ---------- 帧展开（patpat 用） ----------
     def _build_expanded_frames(self, act):
-        """按 frame_refresh 把 Act 的帧展开为等间隔序列"""
-        ticks_per_frame = max(1, round(
-            act.frame_refresh * 1000 / self.pet_conf.interact_speed
-        ))
-        self._expanded_frames = []
-        for _ in range(act.act_num):
-            for img in act.images:
-                self._expanded_frames.extend([img] * ticks_per_frame)
+        """只展开循环次数；每帧按动作实际时长调度，不再量化到交互间隔。"""
+        self._expanded_frames = act.images * act.act_num
 
     # ---------- 每 tick 分发 ----------
     def _tick(self):
@@ -128,6 +126,10 @@ class InteractionWorker(QObject):
             ]
             self.sig_setimg.emit()
             self._playid += 1
+            # 累计截止时间分摊 16/17ms 等取整误差；GUI 偶发繁忙也不逐帧累积漂移。
+            elapsed_ms = (time.monotonic() - self._started_at) * 1000
+            deadline_ms = self._playid * act.frame_refresh * 1000
+            self._timer.start(max(1, round(deadline_ms - elapsed_ms)))
         else:
             self.stop_interact()
 

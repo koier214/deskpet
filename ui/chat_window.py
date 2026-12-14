@@ -11,13 +11,15 @@
 from datetime import datetime
 from html import escape
 
-from PySide6.QtCore import QEvent, Qt, Signal, QTimer
+from PySide6.QtCore import QPoint, Qt, Signal, QTimer
 from PySide6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
+    QWidget, QVBoxLayout, QHBoxLayout, QLabel,
     QLineEdit, QScrollArea,
 )
 
 from ui import theme
+from ui.placement import bounded
+from ui.window_frame import FramedWindow
 
 WIN_W, WIN_H = 340, 220   # 宽度保持原聊天窗，高度与待办气泡一致
 BUBBLE_MAX_W = 220
@@ -46,62 +48,26 @@ def chronological(messages):
     return list(reversed(messages))
 
 
-class ChatWindow(QWidget):
+class ChatWindow(FramedWindow):
     """右键"聊天窗口"打开的常驻聊天气泡"""
 
     sig_send = Signal(str)   # 底部输入框回车发送（已 strip 的非空文字）
     sig_close_requested = Signal()   # 点了 ×；由 PetWindow 负责隐藏并恢复头顶气泡
 
     def __init__(self, identity='yier', parent=None):
-        super().__init__(parent)
+        super().__init__('一二布布 聊天', parent, flags=Qt.WindowStaysOnTopHint | Qt.Tool,
+                         resizable=False)
         self._identity = identity
-        self._dragging = False
-        self._drag_offset = None
-        self._drag_start_pos = None
         self._user_offset = (0, 0)
-
-        # 无边框置顶气泡（同待办气泡）；需要输入焦点，所以不加 WA_ShowWithoutActivating
-        self.setWindowFlags(
-            Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool)
-        self.setAttribute(Qt.WA_TranslucentBackground, True)
         self.setFixedSize(WIN_W, WIN_H)
-
-        outer = QVBoxLayout(self)
-        outer.setContentsMargins(0, 0, 0, 0)
-
-        # 气泡本体：暖奶油底，衬托白色/棕色消息气泡
-        self._bg = QWidget(self)
-        self._bg.setObjectName('chatBg')
-        self._bg.setStyleSheet(f'''
-            #chatBg {{
-                background: {theme.BG};
-                border: 1px solid {theme.CARD_BORDER};
-                border-radius: 12px;
-            }}
-        ''')
-        self._bg.setFixedSize(WIN_W, WIN_H)
-        outer.addWidget(self._bg)
-
-        inner = QVBoxLayout(self._bg)
+        self._title = self._title_bar
+        self._title_bar.dragged.connect(self._remember_drag)
+        self._close_btn = self._title_bar._close_btn
+        self._close_btn.clicked.disconnect(self._title_bar._on_close)
+        self._close_btn.clicked.connect(self.sig_close_requested.emit)
+        inner = QVBoxLayout(self.body)
         inner.setContentsMargins(8, 6, 8, 8)
         inner.setSpacing(6)
-
-        # ---- 标题条（按住可拖动窗口） ----
-        self._title = QLabel('一二布布 聊天')
-        self._title.setStyleSheet(f'font-size: 12px; color: {theme.TEXT_DIM}; border: none;')
-        self._title.installEventFilter(self)   # 在标题条上按下鼠标 = 拖动窗口
-        self._close_btn = QPushButton('×')
-        self._close_btn.setFixedSize(20, 20)
-        self._close_btn.setStyleSheet(f'''
-            QPushButton {{ border: none; color: {theme.TEXT_DIM}; font-size: 14px; }}
-            QPushButton:hover {{ color: {theme.RUN_RED}; }}
-        ''')
-        self._close_btn.clicked.connect(self.sig_close_requested.emit)
-        title_row = QHBoxLayout()
-        title_row.addWidget(self._title)
-        title_row.addStretch()
-        title_row.addWidget(self._close_btn)
-        inner.addLayout(title_row)
 
         # ---- 消息列表（滚动区，微信式：旧的在上、新的在下） ----
         self._scroll = QScrollArea()
@@ -162,10 +128,11 @@ class ChatWindow(QWidget):
         """打开后把焦点交给输入框，可立即打字"""
         self._edit.setFocus()
 
-    def anchor_to(self, x, y):
+    def anchor_to(self, x, y, *, area=None):
         """按锚点定位（叠加用户拖标题条拖出来的偏移）——PetWindow 跟随用"""
         dx, dy = self._user_offset
-        self.move(x + dx, y + dy)
+        target = QPoint(x + dx, y + dy)
+        self.move(bounded(target, self.size(), area) if area is not None else target)
 
     def user_offset(self):
         """当前记住的相对偏移 (dx, dy)"""
@@ -238,18 +205,6 @@ class ChatWindow(QWidget):
 
     # ---------- 标题条拖动 ----------
 
-    def eventFilter(self, obj, event):
-        if obj is self._title:
-            if event.type() == QEvent.MouseButtonPress and event.button() == Qt.LeftButton:
-                self._dragging = True
-                self._drag_offset = (
-                    event.globalPosition().toPoint() - self.frameGeometry().topLeft())
-                self._drag_start_pos = self.pos()
-            elif event.type() == QEvent.MouseMove and self._dragging:
-                self.move(event.globalPosition().toPoint() - self._drag_offset)
-            elif event.type() == QEvent.MouseButtonRelease and self._dragging:
-                self._dragging = False
-                moved = self.pos() - self._drag_start_pos
-                self._user_offset = (self._user_offset[0] + moved.x(),
-                                     self._user_offset[1] + moved.y())
-        return super().eventFilter(obj, event)
+    def _remember_drag(self, moved):
+        self._user_offset = (self._user_offset[0] + moved.x(),
+                             self._user_offset[1] + moved.y())

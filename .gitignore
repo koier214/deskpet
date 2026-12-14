@@ -2,6 +2,7 @@
 config.json
 __pycache__/
 *.pyc
+*.gif
 res/*/tasks.json
 res/*/usage.json
 res/*/fixed_tasks.json
@@ -16,3 +17,6 @@ AGENTS.md
 coord_picker.py
 docs/
 tests/
+
+# 每位使用者自己的密钥、角色设定和对话
+/data/assistant/

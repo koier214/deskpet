@@ -11,7 +11,7 @@ from PySide6.QtCore import Qt
 from core import settings
 
 
-SCENES = ('idle', 'click', 'drag', 'message_received', 'timer_finished', 'task_completed')
+SCENES = ('idle', 'click', 'drag', 'message_received', 'timer_finished', 'task_completed', 'startup')
 
 
 class Act:
@@ -97,6 +97,9 @@ class PetConfig:
         self.actions = {}             # 稳定动作 ID -> Act；目录序号只用于整理
         self.scene_actions = {}       # 场景 -> Act / None（None 表示禁用）
         self.idle_probability = 0.85   # 每轮优先播放待机动作的概率
+        self.entrances = {}            # 稳定方案 ID -> 名称、登场动作、配套待机
+        self.entrance_id = None        # 下次启动选择；None 表示关闭登场
+        self.startup = None            # 本次启动的有限动作
 
     def action_for_scene(self, scene):
         """只读查询场景绑定；未绑定的自动场景不会播放。"""
@@ -143,6 +146,30 @@ class PetConfig:
             if key is not None and (not isinstance(key, str) or key not in act_dict):
                 raise ValueError(f'{pet_name} 的场景 {scene} 引用了不存在的动作：{key}')
             o.scene_actions[scene] = act_dict[key] if key is not None else None
+        # 登场与待机成对配置，新增方案只需追加资源和配置，不修改窗口。
+        entrances = conf.get('entrances', {})
+        if not isinstance(entrances, dict):
+            raise ValueError(f'{pet_name} 的 entrances 必须是对象')
+        for key, entry in entrances.items():
+            if (not isinstance(key, str) or not key or not isinstance(entry, dict)
+                    or not isinstance(entry.get('name'), str) or not entry['name']):
+                raise ValueError(f'{pet_name} 的登场方案需要非空 ID 与名称')
+            for field in ('action', 'idle'):
+                action_id = entry.get(field)
+                if not isinstance(action_id, str) or action_id not in act_dict:
+                    raise ValueError(f'{pet_name} 的登场方案 {key}.{field} 引用了不存在的动作')
+        selected = conf.get('entrance')
+        if selected is not None and (not isinstance(selected, str) or selected not in entrances):
+            raise ValueError(f'{pet_name} 的 entrance 引用了不存在的登场方案：{selected}')
+        o.entrances = entrances
+        o.entrance_id = selected
+        if selected is not None:
+            entry = entrances[selected]
+            o.scene_actions['startup'] = act_dict[entry['action']]
+            if o.scene_actions['drag'] is o.scene_actions['idle']:
+                o.scene_actions['drag'] = act_dict[entry['idle']]
+            o.scene_actions['idle'] = act_dict[entry['idle']]
+        o.startup = o.scene_actions['startup']
         if o.scene_actions['idle'] is None:
             raise ValueError(f'{pet_name} 的 idle 场景必须绑定默认动作')
         o.default = o.scene_actions['idle']
@@ -180,6 +207,19 @@ class PetConfig:
         o.act_name = act_names
 
         return o
+
+
+def save_entrance_choice(pet_name, entrance_id):
+    """只改角色的下次登场选择，复用现有原子写、占用重试与未知键保留。"""
+    from core.app_config import save_config
+    path = Path(settings.BASEDIR) / 'res' / pet_name / 'pet_conf.json'
+    with path.open('r', encoding='utf-8') as stream:
+        conf = json.load(stream)
+    if not isinstance(conf, dict) or not isinstance(conf.get('entrances', {}), dict):
+        raise ValueError('角色配置格式已变更，未保存登场选择，请检查 pet_conf.json')
+    if entrance_id is not None and entrance_id not in conf.get('entrances', {}):
+        raise ValueError('登场方案已经变更，请重启后重新选择')
+    save_config({'entrance': entrance_id}, path=str(path))
 
 
 def _load_all_pic(pet_name):

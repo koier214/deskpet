@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (
 )
 
 from ui import theme
+from ui.window_frame import FramedDialog
 
 
 def _field(label_text, widget, tag=''):
@@ -125,7 +126,34 @@ class AccountTab(QWidget):
     # ---------- 构造 ----------
 
     def _build(self):
-        outer = QVBoxLayout(self)
+        profile = QVBoxLayout(self)
+        profile.setContentsMargins(18, 24, 18, 24)
+        profile.setSpacing(16)
+        self._values = {}
+        for key, title in [('phone', '手机号'), ('nickname', '昵称')]:
+            card = QFrame()
+            card.setObjectName('profileBlock')
+            card.setFixedWidth(560)
+            row = QHBoxLayout(card)
+            row.setContentsMargins(26, 24, 26, 24)
+            name = QLabel(title)
+            name.setFixedWidth(108)
+            name.setObjectName('profileKey')
+            row.addWidget(name)
+            value = QLabel('—')
+            value.setTextFormat(Qt.PlainText)
+            value.setWordWrap(True)
+            value.setTextInteractionFlags(Qt.TextSelectableByMouse)
+            value.setObjectName('profileValue')
+            self._values[key] = value
+            row.addWidget(value, 1)
+            profile.addWidget(card, 0, Qt.AlignHCenter)
+        profile.addStretch()
+
+        self.manager = FramedDialog('登录与联系人', self)
+        self.manager.body.setStyleSheet(theme.MENU_QSS)
+        self.manager.resize(580, 560)
+        outer = QVBoxLayout(self.manager.body)
         outer.setContentsMargins(14, 12, 14, 12)
         outer.setSpacing(0)
 
@@ -171,24 +199,10 @@ class AccountTab(QWidget):
         self.nickname_edit = QLineEdit()
         self.nickname_edit.setObjectName('taskInput')
         self.nickname_edit.setPlaceholderText('别人看到的名字，可以留空')
-        self.email_edit = QLineEdit()
-        self.email_edit.setObjectName('taskInput')
-        self.email_edit.setPlaceholderText('以后用来找回密码')
-        self.email_edit.setEnabled(False)
-        self.location_edit = QLineEdit()
-        self.location_edit.setObjectName('taskInput')
-        self.location_edit.setPlaceholderText('以后用来看天气')
-        self.location_edit.setEnabled(False)
-
         body.addWidget(_field('手机号', self.phone_edit))
         body.addWidget(_field('密码', self.password_edit))
         self.nickname_row = _field('昵称', self.nickname_edit)
-        self.email_row = _field('邮箱', self.email_edit, tag='以后再做')
-        self.location_row = _field('所在地', self.location_edit, tag='以后再做')
         body.addWidget(self.nickname_row)
-        body.addWidget(self.email_row)
-        body.addWidget(self.location_row)
-
         btns = QWidget()
         bl = QHBoxLayout(btns)
         bl.setContentsMargins(0, 0, 0, 0)
@@ -226,12 +240,6 @@ class AccountTab(QWidget):
         self.nickname_label = QLabel('—')
         body_a.addWidget(_field('手机号', self.phone_label))
         body_a.addWidget(_field('昵称', self.nickname_label))
-        self.email_label = QLabel('—（以后再做）')
-        self.email_label.setObjectName('daySub')
-        self.location_label = QLabel('—（以后再做）')
-        self.location_label.setObjectName('daySub')
-        body_a.addWidget(_field('邮箱', self.email_label))
-        body_a.addWidget(_field('所在地', self.location_label))
         acts = QWidget()
         al = QHBoxLayout(acts)
         al.setContentsMargins(0, 0, 0, 0)
@@ -322,7 +330,10 @@ class AccountTab(QWidget):
         """info 为 None 表示退出登录；否则是登录回执（uid / code / phone / nickname）"""
         self._info = dict(info or {})
         self._logged_in = bool(info)
+        for key, label in self._values.items():
+            label.setText(self._info.get(key) or '—')
         if self._logged_in:
+            self.password_edit.clear()
             self.error_label.setVisible(False)      # 登进去了，上一轮的报错就不留着了
             self.phone_label.setText(self._info.get('phone') or '—')
             self.nickname_label.setText(self._info.get('nickname') or '（没填）')
@@ -372,8 +383,6 @@ class AccountTab(QWidget):
         self._login_box.setVisible(not self._logged_in)
         self._logged_box.setVisible(self._logged_in)
         self.nickname_row.setVisible(self._register_mode)
-        self.email_row.setVisible(self._register_mode)
-        self.location_row.setVisible(self._register_mode)
         self.login_btn.setText('创建账号' if self._register_mode else '登录')
         self.switch_btn.setText('返回登录' if self._register_mode else '注册新账号')
 

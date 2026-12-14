@@ -1,66 +1,116 @@
 """一二菜单的视觉主题 —— 纯 QSS，只换皮不动逻辑
 
-设计基调：2026-10-31 采用暖奶油底、焦糖棕主色与奶白卡片。
+设计基调：方案 A 精修版（奶油极简）—— 暖米底、纯白卡片、焦糖棕主色，
+搭配和谐的语义状态色（进行中=荧光绿、已完成=暖橙、暂停=珊瑚红、顺延=柔和中灰、今日皇冠=暖金黄）。
 周安排、日历、专注、聊天和统计共用配色；业务数据与 service 信号契约保持原样。
-
-用法：MenuPanel 构造末尾调 `theme.apply(self)`；子控件的 objectName 在各自
-创建处设置（entryBtn / entryBtnAlert / batchBtn / addBtn / taskInput /
-taskSelect / taskScroll / dayHeader / daySub / rowDue / rowTag / rowDel /
-taskRow / taskRowOverdue / ruleRow / ruleRowOff / ruleMark / ruleFreq /
-ruleEmpty / ruleBtn / ruleBtnOn / ruleNote / menuTabs / menuTabBar）。
 """
 from string import Template
 
 from PySide6.QtCore import Qt
 
-BG = '#FAF3E7'           # 2026-10-31：采用「陪伴手帐」的暖奶油配色
-CARD = '#FFFDF8'         # 奶白卡片 / 输入框
-CARD_BORDER = '#E9DDCA'
-ACCENT = '#986344'       # 焦糖棕
-ACCENT_DARK = '#7B4E34'
-ACCENT_SOFT = '#F1E3CE'
-TEXT = '#4E3A2E'
-TEXT_DIM = '#82705D'
+# ---------- 基础暖奶油色板 ----------
+FRAME_RADIUS = 14
+BG = '#FAF6F0'           # 暖米底色
+CARD = '#FFFFFF'         # 纯白卡片 / 输入框
+CARD_BORDER = '#E6D9C6'  # 极细 1px 暖棕描边
+PANEL_BORDER = '#D9C8B2' # 柔和强调边
+ACCENT = '#8C5A3C'       # 焦糖主棕
+ACCENT_DARK = '#72472E'
+ACCENT_SOFT = '#F3E8DA'
+TEXT = '#3B2E26'         # 深褐正文
+TEXT_DIM = '#7D6D60'     # 次级暖灰
 
-# 连续七日界面：颜色按动作分工，日期本身保持中性。
-PANEL_BORDER = '#C9AD92'
-PLAN_BLUE, PLAN_BLUE_BG = '#25639B', '#EAF2FB'
-FOCUS_ORANGE, FOCUS_ORANGE_BG = '#A85617', '#FFF0DD'
-REST_PURPLE, REST_PURPLE_BG = '#76509C', '#F2EBF8'
-COMPLETE_GREEN, COMPLETE_GREEN_BG = '#2C7754', '#E8F4EC'
-ACTION_COLORS = {'plan': PLAN_BLUE, 'focus': FOCUS_ORANGE, 'rest': REST_PURPLE,
-                 'complete': COMPLETE_GREEN, 'neutral': TEXT_DIM}
-ACTION_BACKGROUNDS = {'plan': PLAN_BLUE_BG, 'focus': FOCUS_ORANGE_BG,
-                      'rest': REST_PURPLE_BG, 'complete': COMPLETE_GREEN_BG,
-                      'neutral': CARD}
+# ---------- 方案 A 精修版语义状态色（LED 边框与待办左侧 4px 粗条同色系） ----------
+STATUS_RUN = '#22C55E'
+STATUS_RUN_BG = '#ECFDF3'
+STATUS_RUN_TEXT = '#14532D'
+STATUS_RUN_BORDER = '#86EFAC'
+
+STATUS_DONE = '#F59E0B'
+STATUS_DONE_BG = '#FFF7ED'
+STATUS_DONE_TEXT = '#9A3412'
+STATUS_DONE_BORDER = '#FCD34D'
+
+STATUS_PAUSE = '#EF4444'
+STATUS_PAUSE_BG = '#FEF2F2'
+STATUS_PAUSE_TEXT = '#991B1B'
+STATUS_PAUSE_BORDER = '#FCA5A5'
+
+STATUS_OVERDUE = '#9CA3AF'
+STATUS_OVERDUE_BG = '#F3F4F6'
+STATUS_OVERDUE_TEXT = '#6B7280'
+STATUS_OVERDUE_BORDER = '#D1D5DB'
+
+CROWN_FILL = '#F5C33B'
+CROWN_STROKE = '#C88A12'
+CROWN_HIGHLIGHT = '#FFE07D'
+CROWN_TODAY_BORDER = '#D49B2A'
+TODAY_BG = '#F5EFE5'
+TODAY_EXPANDED_BG = '#FCF7E8'
+
+STUDY_COLORS = ('#FF6425', '#3065FF', '#00BD8B', '#992FF4', '#FF326A', '#FFBD00')
+COMPANION_BAR = '#2762FF'
+
+LED_COLORS = {
+    'running': STATUS_RUN,
+    'done': STATUS_DONE,
+    'paused': STATUS_PAUSE,
+}
+
+# 一二登场的离线透明帧与预览共用特效色；角色颜色来自原始母版。
+PET_FX = {'portal': '#87D6D4', 'glow': '#D9F7EB', 'sparkle': '#F5CA70',
+          'dust': '#F8E9DA', 'shadow': '#73523F', 'preview': '#F5F0E9'}
+
+# 兼容旧符号，同时将按钮角色收拢至和谐暖奶油语义体系
+PLAN_BLUE, PLAN_BLUE_BG = ACCENT, ACCENT_SOFT
+FOCUS_ORANGE, FOCUS_ORANGE_BG = '#C2610C', STATUS_DONE_BG
+REST_PURPLE, REST_PURPLE_BG = '#7D5A44', '#F5EFE7'
+COMPLETE_GREEN, COMPLETE_GREEN_BG = '#15803D', STATUS_RUN_BG
+
+ACTION_COLORS = {
+    'plan': ACCENT,
+    'focus': '#15803D',
+    'rest': '#7D5A44',
+    'complete': '#C2610C',
+    'pause': '#DC2626',
+    'neutral': TEXT_DIM,
+}
+ACTION_BACKGROUNDS = {
+    'plan': ACCENT_SOFT,
+    'focus': STATUS_RUN_BG,
+    'rest': '#FAF6F0',
+    'complete': STATUS_DONE_BG,
+    'pause': STATUS_PAUSE_BG,
+    'neutral': CARD,
+}
 ACTION_QSS = '\n'.join(
-    f'''QPushButton[actionRole="{role}"], QWidget#taskTab QPushButton[actionRole="{role}"] {{ color: {color}; background: {ACTION_BACKGROUNDS[role]};
-        border: 1px solid {color}; border-radius: 8px; }}
+    f'''QPushButton[actionRole="{role}"], QWidget#taskTab QPushButton[actionRole="{role}"] {{
+        color: {color}; background: {ACTION_BACKGROUNDS[role]};
+        border: 1px solid {color}; border-radius: 8px;
+    }}
     QPushButton[actionRole="{role}"]:hover {{ border-color: {color}; }}
-    QPushButton[actionRole="{role}"][actionFilled="true"], QWidget#taskTab QPushButton[actionRole="{role}"][actionFilled="true"] {{ background: {color}; color: {CARD}; }}'''
+    QPushButton[actionRole="{role}"][actionFilled="true"],
+    QWidget#taskTab QPushButton[actionRole="{role}"][actionFilled="true"] {{
+        background: {color}; color: {CARD};
+    }}'''
     for role, color in ACTION_COLORS.items()
 )
 
-# 账号标签的分区配色（2026-09-22 起）。规则只有一条：**一个颜色只许有一个意思**。
-#   浅暖灰   = 结构（区块标题条），不承载含义
-#   极浅暖   = 「这是一条记录」（连接码框、申请行、联系人行）
-#   暖棕浅底 = **只**给「需要你动手」的那一块标题条，全页唯一的强调色
-# 改之前先读设计稿第 6 节：连接码框曾经用过 ACCENT_SOFT，和「待你确认的申请」
-# 标题条撞成同一个色号 —— 两件不相干的事看起来像同一类，评审时被指出来了。
-SECTION_HEAD_BG = '#F3EBDD'   # 区块标题条
-INNER_BG = BG                 # 区块里"一行东西"的底
+# 账号标签的分区配色：一个颜色只许有一个意思（ALERT_HEAD_BG != INNER_BG）
+SECTION_HEAD_BG = '#F1E8DC'   # 区块标题条
+INNER_BG = BG                 # 区块里“一行东西”的底
 ALERT_HEAD_BG = ACCENT_SOFT   # 唯一强调色：需要你动手的那块标题条
 
-# 悬浮气泡（待办气泡 / 聊天气泡 / 输入气泡）：半透明暖白，桌面任何壁纸上都融得进去
-BUBBLE_BG = 'rgba(255, 253, 248, 0.96)'
+# 悬浮气泡（待办气泡 / 聊天气泡 / 输入气泡）
+BUBBLE_BG = 'rgba(255, 255, 255, 0.96)'
 BUBBLE_BORDER = CARD_BORDER
 
-# 二维码框选遮罩与结果窗口；配色仍统一从主题取值。
+# 二维码框选遮罩与结果窗口
 QR_MASK = '#80000000'
 QR_HINT_QSS = (f'background: {TEXT}; color: {CARD}; border-radius: 8px; '
                'padding: 10px 18px; font-size: 15px;')
 QR_DIALOG_QSS = f'''
-    QDialog#qrResult {{ background: {BG}; }}
+
     QLabel {{ color: {TEXT}; font-size: 13px; }}
     QLabel#qrTitle {{ font-size: 17px; font-weight: bold; color: {ACCENT_DARK}; }}
     QPlainTextEdit, QComboBox {{
@@ -81,50 +131,75 @@ QR_DIALOG_QSS = f'''
     }}
 '''
 
-# 语义色：状态不改含义，只统一圆角与中性灰的暖调
-DONE_GREEN = '#2E7D32'
-DONE_GREEN_BG = '#E8F5E9'
-RUN_RED = '#C62828'
-RUN_RED_BG = '#FFEBEE'
-PAUSE_ORANGE = '#E65100'
-PAUSE_ORANGE_BG = '#FFF3E0'
-NEUTRAL_BG = '#F6EDDF'
+# 语义色（与状态色统一：已完成=暖橙，进行中=荧光绿，暂停=珊瑚红，顺延=灰）
+DONE_GREEN = '#C2610C'
+DONE_GREEN_BG = STATUS_DONE_BG
+RUN_RED = '#15803D'
+RUN_RED_BG = STATUS_RUN_BG
+PAUSE_ORANGE = '#DC2626'
+PAUSE_ORANGE_BG = STATUS_PAUSE_BG
+NEUTRAL_BG = '#F5EFE7'
 NEUTRAL_TEXT = '#766251'
 
-# 顺延标识（2026-09-18 待办改版，2026-09-22 起统一叫「顺延」）：
-# 行首红条、行内「顺延 N 天」、日历顺延点。
-# 和「进行中」共用同一支红——不新增色号，靠位置与文字区分语义。
-WAIT_BG = ACCENT_SOFT
-WAIT_TEXT = ACCENT_DARK
+WAIT_BG = STATUS_DONE_BG
+WAIT_TEXT = STATUS_DONE_TEXT
+
 FOCUS_QSS = f'''
-    QWidget#focusCard {{ background: {CARD}; border: 3px solid {PANEL_BORDER}; border-radius: 12px; }}
-    QLabel {{ color: {TEXT}; border: none; font-size: 14px; font-weight: 500; }}
-    QLabel#focusTitle {{ color: {FOCUS_ORANGE}; font-size: 18px; font-weight: bold; }}
-    QLabel#focusTime {{ color: {FOCUS_ORANGE}; font-size: 34px; font-weight: bold; }}
+    QWidget#focusCard {{
+        background: {CARD}; border: 1.5px solid {PANEL_BORDER}; border-radius: 12px;
+    }}
+    QWidget#focusCard[ledState="running"] {{ border: 1.5px solid {STATUS_RUN}; }}
+    QWidget#focusCard[ledState="done"] {{ border: 1.5px solid {STATUS_DONE}; }}
+    QWidget#focusCard[ledState="paused"] {{ border: 1.5px solid {STATUS_PAUSE}; }}
+    QLabel {{ color: {TEXT}; border: none; font-size: 13px; font-weight: 500; }}
+    QLabel#focusTitle {{
+        color: {ACCENT}; background: {ACCENT_SOFT};
+        border-radius: 6px; padding: 2px 8px; font-size: 12px; font-weight: bold;
+    }}
+    QWidget#focusCard[ledState="running"] QLabel#focusTitle {{
+        color: {STATUS_RUN_TEXT}; background: {STATUS_RUN_BG};
+    }}
+    QWidget#focusCard[ledState="done"] QLabel#focusTitle {{
+        color: {STATUS_DONE_TEXT}; background: {STATUS_DONE_BG};
+    }}
+    QWidget#focusCard[ledState="paused"] QLabel#focusTitle {{
+        color: {STATUS_PAUSE_TEXT}; background: {STATUS_PAUSE_BG};
+    }}
+    QWidget#focusCard[ledState="todo"] {{ border: 1.5px solid {ACCENT}; }}
+    QWidget#focusCard[ledState="overdue"] {{ border: 1.5px solid {STATUS_OVERDUE}; }}
+    QWidget#focusCard[ledState="overdue"] QLabel#focusTitle {{
+        color: {STATUS_OVERDUE_TEXT}; background: {STATUS_OVERDUE_BG};
+    }}
+    QWidget#focusCard[ledState="overdue"] QLabel#focusTime {{ color: {STATUS_OVERDUE_TEXT}; }}
+    QLabel#focusTaskText {{ color: {TEXT}; font-size: 14px; font-weight: bold; }}
+    QLabel#focusTime {{ color: {ACCENT}; font-size: 26px; font-weight: bold; font-family: "Consolas", "Microsoft YaHei UI"; }}
+    QWidget#focusCard[ledState="running"] QLabel#focusTime {{ color: #16A34A; }}
+    QWidget#focusCard[ledState="done"] QLabel#focusTime {{ color: #D97706; }}
+    QWidget#focusCard[ledState="paused"] QLabel#focusTime {{ color: #DC2626; }}
     QWidget#focusCard[resting="true"] QLabel#focusTitle,
-    QWidget#focusCard[resting="true"] QLabel#focusTime {{ color: {REST_PURPLE}; }}
-    QLabel#focusHint {{ color: {TEXT_DIM}; font-size: 14px; }}
-    QPushButton {{ background: {CARD}; color: {TEXT}; border: 1px solid {CARD_BORDER};
-                   border-radius: 8px; padding: 7px 9px; font-size: 14px; font-weight: 600; }}
+    QWidget#focusCard[resting="true"] QLabel#focusTime {{ color: {ACCENT_DARK}; }}
+    QLabel#focusHint {{ color: {TEXT_DIM}; font-size: 12px; }}
+    QPushButton {{
+        background: {CARD}; color: {TEXT}; border: 1px solid {CARD_BORDER};
+        border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 600;
+    }}
     QPushButton:hover {{ background: {ACCENT_SOFT}; border-color: {ACCENT}; }}
 ''' + ACTION_QSS
 
-OVERDUE = RUN_RED
-OVERDUE_BG = RUN_RED_BG
-OVERDUE_BORDER = '#F0D2D2'   # 顺延按钮/入口的浅红描边
+OVERDUE = STATUS_OVERDUE_TEXT
+OVERDUE_BG = STATUS_OVERDUE_BG
+OVERDUE_BORDER = STATUS_OVERDUE_BORDER
 
-# 日历三态圆点：对应 logic/task_filters.py 的 open / overdue / done
+# 日历三态圆点
 CAL_DOT_OPEN = ACCENT
-CAL_DOT_OVERDUE = RUN_RED
-CAL_DOT_DONE = '#D8CFC2'
+CAL_DOT_OVERDUE = STATUS_OVERDUE
+CAL_DOT_DONE = STATUS_DONE
 CAL_DOT = {'open': CAL_DOT_OPEN, 'overdue': CAL_DOT_OVERDUE, 'done': CAL_DOT_DONE}
 
-# 头顶气泡行首圆点：归属今天=棕，其他任务=暖灰（2026-09-18 评审：气泡用圆点分色）
+# 头顶气泡行首圆点
 DOT_TODAY = ACCENT
 DOT_UNDATED = '#C2B5A5'
 
-# 头顶卡片统一规格（聊天气泡栈 / 待办气泡 / 输入气泡共用）：表面 + 标题色 + 正文色。
-# 2026-09-14 起头顶所有气泡都从这张表取色，保证风格统一。
 CARD_SPEC = {
     'peer':   {'bg': ACCENT,    'border': None,
                'head': '#FFE8D6',     'body': '#FFFFFF'},
@@ -133,19 +208,94 @@ CARD_SPEC = {
     'notice': {'bg': BUBBLE_BG, 'border': BUBBLE_BORDER,
                'head': TEXT_DIM,      'body': TEXT},
 }
-CARD_SPEC['panel'] = CARD_SPEC['me']   # 待办/输入气泡：和白色消息卡同一张脸
+CARD_SPEC['panel'] = dict(CARD_SPEC['me'], bg=BG)
+
+FLOATING_FOCUS_QSS = f'''
+QWidget#focusCard[ledState] {{
+    background: {BG}; border: 1px solid {CARD_BORDER}; border-radius: {FRAME_RADIUS}px;
+}}
+'''
+
+WINDOW_FRAME_QSS = Template("""
+QFrame#menuShell {
+    background: $BG;
+    border-radius: ${RADIUS}px;
+    border: 1px solid $CARD_BORDER;
+}
+
+/* ---------- 自定义标题栏 ---------- */
+QWidget#titleBar {
+    background: transparent;
+    border-bottom: 1px solid rgba(140, 90, 60, 26);
+}
+QLabel#titleLabel {
+    color: $TEXT;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: "Microsoft YaHei UI", "Microsoft YaHei";
+}
+QPushButton#titleBtn, QPushButton#titleCloseBtn {
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    color: $TEXT_DIM;
+    font-size: 13px;
+    padding: 0;
+}
+QPushButton#titleBtn:hover { background: $ACCENT_SOFT; color: $TEXT; }
+QPushButton#titleCloseBtn:hover { background: #FEE2E2; color: #DC2626; }
+
+QFrame#menuShell[maximized="true"] {border-radius: 0;}
+""").substitute(RADIUS=FRAME_RADIUS, BG=BG, CARD_BORDER=CARD_BORDER, TEXT=TEXT, TEXT_DIM=TEXT_DIM, ACCENT_SOFT=ACCENT_SOFT)
+
+CONTEXT_QSS = Template("""
+/* ---------- 右键菜单 ---------- */
+QMenu {
+    background: $BG; border: 1px solid $CARD_BORDER;
+    border-radius: ${RADIUS}px; padding: 6px;
+}
+QMenu::item { padding: 6px 24px 6px 14px; border-radius: 6px; color: $TEXT; }
+QMenu::item:selected { background: $ACCENT_SOFT; }
+QMenu::item:disabled { color: #B9AC9C; }
+QMenu::separator { height: 1px; background: $CARD_BORDER; margin: 4px 10px; }
+
+""").substitute(RADIUS=FRAME_RADIUS, BG=BG, CARD_BORDER=CARD_BORDER, TEXT=TEXT, ACCENT_SOFT=ACCENT_SOFT)
+
+SCROLLBAR_QSS = """
+QScrollBar:vertical {
+    background: transparent;
+    width: 6px;
+    margin: 4px 1px 4px 1px;
+}
+QScrollBar::handle:vertical {
+    background: rgba(140, 90, 60, 74);
+    border-radius: 3px;
+    min-height: 28px;
+}
+QScrollBar::handle:vertical:hover {
+    background: rgba(140, 90, 60, 148);
+}
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical,
+QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {
+    height: 0px;
+    background: transparent;
+}
+"""
 
 _TPL = Template("""
-QWidget#menuPanel { background: $BG; }
-
+QWidget#menuPanel { background: transparent; }
+QFrame#profileBlock { background: $CARD; border: 1px solid $CARD_BORDER; border-radius: 16px; }
+QLabel#profileKey { color: $TEXT_DIM; font-size: 15px; }
+QLabel#profileValue { color: $TEXT; font-size: 19px; font-weight: bold; }
 /* ---------- 标签页 ---------- */
 QTabWidget#menuTabs::pane { border: none; background: transparent; }
 QTabBar#menuTabBar::tab {
     background: transparent; color: $TEXT_DIM;
-    padding: 8px 18px; border: none; border-bottom: 2px solid transparent;
-    font-size: 13px; font-weight: bold;
+    padding: 12px 14px; border: none; border-bottom: 2px solid transparent;
+    font-size: 14px; font-weight: 600;
+    font-family: "Microsoft YaHei UI", "Microsoft YaHei";
 }
-QTabBar#menuTabBar::tab:selected { color: $ACCENT_DARK; border-bottom: 2px solid $ACCENT; }
+QTabBar#menuTabBar::tab:selected { color: $ACCENT; border-bottom: 2px solid $ACCENT; font-weight: bold; }
 QTabBar#menuTabBar::tab:hover:!selected { color: $TEXT; }
 
 /* ---------- 日历 ---------- */
@@ -179,78 +329,84 @@ QCalendarWidget QHeaderView::section {
     color: $TEXT_DIM; padding: 4px 0; font-weight: bold;
 }
 
-/* ---------- 按钮 ---------- */
+/* ---------- 通用按钮 ---------- */
 QPushButton {
     background: $CARD; color: $TEXT; border: 1px solid $CARD_BORDER;
-    border-radius: 8px; padding: 5px 14px; font-size: 12px;
+    border-radius: 8px; padding: 5px 12px; font-size: 12px;
+    font-family: "Microsoft YaHei UI", "Microsoft YaHei";
 }
 QPushButton:hover { background: $ACCENT_SOFT; border-color: $ACCENT; }
-QPushButton:pressed { background: #EADFD0; }
-/* 待办页三个快捷入口（今天 / 顺延 / 其他任务）：胶囊按钮，选中=棕底 */
+QPushButton:pressed { background: #E9DACA; }
+
 QPushButton#entryBtn, QPushButton#entryBtnAlert {
     background: $CARD; color: $NEUTRAL_TEXT; border: 1px solid $CARD_BORDER;
-    border-radius: 11px; padding: 4px 13px; font-size: 12px;
+    border-radius: 10px; padding: 4px 12px; font-size: 12px;
 }
-QPushButton#entryBtn:hover, QPushButton#entryBtnAlert:hover { border-color: $ACCENT; }
 QPushButton#entryBtn:checked {
-    background: $ACCENT_SOFT; border-color: $ACCENT;
-    color: $ACCENT_DARK; font-weight: bold;
+    background: $ACCENT; border-color: $ACCENT;
+    color: $CARD; font-weight: bold;
 }
-/* 有顺延时「顺延」入口整体转红，扫一眼就知道欠着账 */
 QPushButton#entryBtnAlert {
-    background: #FFF7F7; border-color: $OVERDUE_BORDER; color: $OVERDUE;
-}
-QPushButton#entryBtnAlert:checked {
-    background: $OVERDUE_BG; border-color: $OVERDUE; color: $OVERDUE; font-weight: bold;
+    background: $OVERDUE_BG; border-color: $OVERDUE_BORDER; color: $OVERDUE;
 }
 QPushButton#batchBtn {
-    background: $PAUSE_ORANGE_BG; border: 1px solid #F0D4B4;
-    color: $PAUSE_ORANGE; border-radius: 8px; padding: 4px 10px;
-    font-size: 11px; font-weight: bold;
+    background: $ACCENT_SOFT; border: 1px solid $PANEL_BORDER;
+    color: $ACCENT_DARK; border-radius: 8px; padding: 4px 10px;
+    font-size: 12px; font-weight: bold;
 }
-QPushButton#batchBtn:hover { background: #FFE7CC; border-color: $PAUSE_ORANGE; }
-/* 输入行右侧「添加」按钮：主色实底。回车和它走的是同一条路 */
 QPushButton#addBtn {
     background: $ACCENT; border: 1px solid $ACCENT; color: #FFFFFF;
-    border-radius: 8px; padding: 5px 14px; font-weight: bold; font-size: 12px;
+    border-radius: 8px; padding: 5px 14px; font-weight: bold; font-size: 13px;
 }
 QPushButton#addBtn:hover { background: $ACCENT_DARK; border-color: $ACCENT_DARK; }
 
-/* ---------- 输入框 ---------- */
+/* ---------- 输入框与下拉 ---------- */
 QLineEdit#taskInput {
-    background: $CARD; border: 1px solid $CARD_BORDER; border-radius: 8px;
-    padding: 6px 10px; color: $TEXT; selection-background-color: $ACCENT;
+    background: transparent; border: none;
+    padding: 5px 8px; color: $TEXT; font-size: 14px;
+    selection-background-color: $ACCENT; selection-color: #FFFFFF;
 }
-QLineEdit#taskInput:focus { border-color: $ACCENT; }
+QComboBox#taskSelect {
+    background: $BG; border: 1px solid $CARD_BORDER; border-radius: 7px;
+    padding: 4px 22px 4px 9px; color: $TEXT; font-size: 12px;
+}
+QComboBox#taskSelect::drop-down {
+    subcontrol-origin: padding;
+    subcontrol-position: top right;
+    width: 18px;
+    border: none;
+    background: transparent;
+}
+QComboBox#taskSelect:hover { border-color: $ACCENT; }
+QComboBox#taskSelect QAbstractItemView {
+    background: $CARD; border: 1px solid $CARD_BORDER; color: $TEXT;
+    selection-background-color: $ACCENT_SOFT; selection-color: $TEXT; outline: none;
+}
 
-/* ---------- 列表与滚动条 ---------- */
+/* ---------- 极细美观滚动条 ---------- */
 QScrollArea#taskScroll { background: transparent; border: none; }
 QWidget#taskScrollContent, QWidget#taskScrollViewport { background: transparent; }
-QScrollBar:vertical { background: transparent; width: 8px; margin: 2px; }
-QScrollBar::handle:vertical { background: #DCCDBB; border-radius: 4px; min-height: 24px; }
-QScrollBar::handle:vertical:hover { background: $ACCENT; }
-QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
-QScrollBar:horizontal { height: 0; }
+QScrollBar:horizontal { height: 0px; }
 
-/* ---------- 任务行卡片 ---------- */
-/* 顺延行行首是一条 3px 红竖条；普通行用等宽透明竖条占位，两者左边才对齐 */
+/* ---------- 任务行卡片（列表复用） ---------- */
 QWidget#taskRow, QWidget#taskRowOverdue {
     background: $CARD; border: 1px solid $CARD_BORDER;
-    border-left: 3px solid transparent; border-radius: 10px;
+    border-left: 4px solid rgba(140, 90, 60, 55); border-radius: 9px;
 }
-QWidget#taskRowOverdue { border-left: 3px solid $OVERDUE; }
+QWidget#taskRowOverdue {
+    background: $OVERDUE_BG;
+    border-color: $OVERDUE_BORDER;
+    border-left: 4px solid $OVERDUE;
+}
 QWidget#taskRow:hover, QWidget#taskRowOverdue:hover { border-color: $ACCENT; }
-QWidget#taskRowOverdue:hover { border-left: 3px solid $OVERDUE; }
 QWidget#taskRow QLabel, QWidget#taskRowOverdue QLabel { color: $TEXT; }
+QWidget#taskRowOverdue QLabel { color: $OVERDUE; }
 QWidget#taskRow QPushButton, QWidget#taskRowOverdue QPushButton {
     padding: 3px 8px; border-radius: 6px;
 }
-/* 选择器带上 taskRow 前缀：不加就会被上面那条 QLabel 通配压成黑字
-   （Qt 的 QSS 按 CSS2.1 算特异性，后代选择器比单独一条 #id 更「重」） */
 QWidget#taskRow QLabel#rowDue, QWidget#taskRowOverdue QLabel#rowDue {
     color: $OVERDUE; font-size: 11px; font-weight: bold;
 }
-/* 「固定」徽章：贴在任务文字后面，比正文字号小一档 */
 QWidget#taskRow QLabel#rowTag, QWidget#taskRowOverdue QLabel#rowTag {
     background: $ACCENT_SOFT; color: $ACCENT_DARK;
     border: none; border-radius: 6px; padding: 1px 6px; font-size: 10px;
@@ -259,73 +415,23 @@ QPushButton#rowDel {
     padding: 0; border: none; background: transparent;
     color: #B6A897; font-size: 12px;
 }
-QPushButton#rowDel:hover { background: $OVERDUE_BG; color: $OVERDUE; border: none; }
+QPushButton#rowDel:hover { background: #FEE2E2; color: #DC2626; border: none; }
 
-/* ---------- 复选框：圆形 ---------- */
+/* ---------- 复选框 ---------- */
 QCheckBox::indicator {
-    width: 16px; height: 16px; border-radius: 8px;
+    width: 15px; height: 15px; border-radius: 7px;
     border: 1.5px solid #CDBBA6; background: $CARD;
 }
 QCheckBox::indicator:hover { border-color: $ACCENT; }
 QCheckBox::indicator:checked { background: $ACCENT; border-color: $ACCENT; }
 
-/* ---------- 右键菜单 ---------- */
-QMenu {
-    background: $CARD; border: 1px solid $CARD_BORDER;
-    border-radius: 10px; padding: 6px;
-}
-QMenu::item { padding: 6px 26px 6px 14px; border-radius: 6px; color: $TEXT; }
-QMenu::item:selected { background: $ACCENT_SOFT; }
-QMenu::item:disabled { color: #B9AC9C; }
-QMenu::separator { height: 1px; background: $CARD_BORDER; margin: 4px 10px; }
-
-/* ---------- 下拉（输入行的归属 / 时长） ---------- */
-QComboBox#taskSelect {
-    background: $CARD; border: 1px solid $CARD_BORDER; border-radius: 8px;
-    padding: 5px 8px; color: $NEUTRAL_TEXT; font-size: 11px;
-}
-QComboBox#taskSelect:hover { border-color: $ACCENT; }
-QComboBox#taskSelect QAbstractItemView {
-    background: $CARD; border: 1px solid $CARD_BORDER; color: $TEXT;
-    selection-background-color: $ACCENT_SOFT; selection-color: $TEXT; outline: none;
-}
-
 /* ---------- 标题、图例与统计页 ---------- */
-QLabel#dayHeader { color: $TEXT; font-size: 13px; font-weight: bold; }
-QLabel#daySub { color: $TEXT_DIM; font-size: 11px; }
+QLabel#dayHeader { color: $TEXT; font-size: 14px; font-weight: bold; }
+QLabel#daySub { color: $TEXT_DIM; font-size: 12px; }
 QLabel#legendText { color: $TEXT_DIM; font-size: 11px; }
-QWidget#usageTab { background: $CARD; border: 1px solid $CARD_BORDER; border-radius: 10px; }
+QWidget#usageTab { background: transparent; }
 
-/* ---------- 固定任务页（2026-09-22）：说明条 + 规则行 ---------- */
-QLabel#ruleNote {
-    background: $ACCENT_SOFT; color: $ACCENT_DARK;
-    border-radius: 8px; padding: 6px 9px; font-size: 11px;
-}
-QWidget#ruleRow, QWidget#ruleRowOff {
-    background: $CARD; border: 1px solid $CARD_BORDER; border-radius: 10px;
-}
-QWidget#ruleRowOff { background: #FCFBF9; border-color: #F0EAE0; }
-QWidget#ruleRow:hover, QWidget#ruleRowOff:hover { border-color: $ACCENT; }
-QWidget#ruleRow QLabel, QWidget#ruleRowOff QLabel { color: $TEXT; }
-QWidget#ruleRowOff QLabel#ruleText { color: $TEXT_DIM; }
-QWidget#ruleRow QLabel#ruleMark, QWidget#ruleRowOff QLabel#ruleMark {
-    color: $ACCENT; font-size: 12px;
-}
-QWidget#ruleRow QLabel#ruleText, QWidget#ruleRowOff QLabel#ruleText { font-size: 12px; }
-QWidget#ruleRow QLabel#ruleFreq, QWidget#ruleRowOff QLabel#ruleFreq {
-    color: $TEXT_DIM; font-size: 11px;
-}
-QLabel#ruleEmpty { color: $TEXT_DIM; font-size: 12px; }
-QPushButton#ruleBtn, QPushButton#ruleBtnOn {
-    background: $NEUTRAL_BG; color: $NEUTRAL_TEXT;
-    border: none; border-radius: 6px; padding: 2px 0; font-size: 11px;
-}
-QPushButton#ruleBtnOn { background: $ACCENT_SOFT; color: $ACCENT_DARK; font-weight: bold; }
-QPushButton#ruleBtn:hover, QPushButton#ruleBtnOn:hover { background: $ACCENT_SOFT; }
-
-/* ---------- 账号标签的分区 ---------- */
-/* 注意：普通 QWidget 子类要吃 QSS 背景，必须自己开 WA_StyledBackground，
-   否则背景根本画不出来（见 apply() 里 usageTab 的既有做法）。 */
+/* ---------- 账号标签分区 ---------- */
 QWidget#sectionHead { background: $SECTION_HEAD_BG; border: none; }
 QWidget#alertHead { background: $ALERT_HEAD_BG; border: none; }
 QWidget#innerRow {
@@ -334,126 +440,180 @@ QWidget#innerRow {
 """)
 
 MENU_QSS = _TPL.substitute(
-    BG=BG, CARD=CARD, CARD_BORDER=CARD_BORDER, ACCENT=ACCENT,
-    ACCENT_DARK=ACCENT_DARK, ACCENT_SOFT=ACCENT_SOFT, TEXT=TEXT, TEXT_DIM=TEXT_DIM,
-    NEUTRAL_TEXT=NEUTRAL_TEXT, OVERDUE=OVERDUE, OVERDUE_BG=OVERDUE_BG,
-    NEUTRAL_BG=NEUTRAL_BG,
-    OVERDUE_BORDER=OVERDUE_BORDER, PAUSE_ORANGE=PAUSE_ORANGE,
-    PAUSE_ORANGE_BG=PAUSE_ORANGE_BG,
+    BG=BG, CARD=CARD, CARD_BORDER=CARD_BORDER, PANEL_BORDER=PANEL_BORDER,
+    ACCENT=ACCENT, ACCENT_DARK=ACCENT_DARK, ACCENT_SOFT=ACCENT_SOFT,
+    TEXT=TEXT, TEXT_DIM=TEXT_DIM, NEUTRAL_TEXT=NEUTRAL_TEXT,
+    OVERDUE=OVERDUE, OVERDUE_BG=OVERDUE_BG, OVERDUE_BORDER=OVERDUE_BORDER,
     SECTION_HEAD_BG=SECTION_HEAD_BG, INNER_BG=INNER_BG, ALERT_HEAD_BG=ALERT_HEAD_BG,
 )
 
-# 一周安排与选中任务区；只描述显示，不参与日期或专注业务。
-WEEK_QSS = f'''
-QLabel#planningTitle {{ color: {TEXT}; font-size: 22px; font-weight: bold; }}
-QLabel#planningRange {{ color: {TEXT_DIM}; font-size: 12px; }}
-QWidget#planningAddBar {{ background: {CARD}; border: 1px solid {CARD_BORDER}; border-radius: 9px; }}
-QWidget#weekBoard, QWidget#weekColumns, QWidget#weekDayContent {{ background: transparent; }}
-QFrame#weekDay, QFrame#weekDayToday {{
-    background: {BG}; border: 1px solid {CARD_BORDER}; border-radius: 11px;
-}}
-QFrame#weekDayToday {{ background: {ACCENT_SOFT}; border-color: {ACCENT}; }}
-QPushButton#weekDayHeading {{
-    background: transparent; border: none; color: {TEXT}; font-size: 12px;
-    font-weight: bold; padding: 2px 0 7px;
-}}
-QPushButton#weekDayHeading:hover {{ color: {ACCENT_DARK}; }}
-QPushButton#weekDayPicker {{ padding: 5px 3px; font-size: 12px; }}
-QPushButton#weekDayPicker:checked {{ background: {ACCENT_SOFT}; color: {ACCENT_DARK}; border-color: {ACCENT}; }}
-QPushButton#weekNav {{ padding: 4px 10px; min-height: 23px; font-size: 13px; }}
-QScrollArea#weekDayScroll, QScrollArea#weekDayScroll > QWidget {{ background: transparent; border: none; }}
-QFrame#weekTask {{
-    background: {CARD}; border: 1px solid {CARD_BORDER}; border-radius: 9px;
-}}
-QFrame#weekTask:hover {{ border-color: {ACCENT}; }}
-QFrame#weekTask[selected="true"] {{ border: 2px solid {ACCENT}; }}
-QFrame#weekTask[overdue="true"] {{ border-left: 3px solid {OVERDUE}; }}
-QFrame#weekTask QLabel#weekTaskTitle {{ color: {TEXT}; font-size: 13px; }}
-QFrame#weekTask[done="true"] QLabel#weekTaskTitle {{ color: {TEXT_DIM}; }}
-QLabel#weekTaskMeta, QLabel#weekEmpty {{ color: {TEXT_DIM}; font-size: 11px; }}
-QLabel#weekEmpty {{ padding: 9px 0; }}
-QFrame#weekTask QLabel#weekTaskTime {{ color: {ACCENT_DARK}; font-size: 11px; font-weight: bold; }}
-QPushButton#weekTaskAction {{
-    color: {ACCENT_DARK}; background: {BG}; border: 1px solid {CARD_BORDER};
-    border-radius: 6px; padding: 3px 6px; font-size: 11px;
-}}
-QPushButton#weekTaskAction:hover {{ border-color: {ACCENT}; background: {ACCENT_SOFT}; }}
-QToolButton#weekDoneToggle {{ border: none; background: transparent; color: {TEXT_DIM}; font-size: 11px; padding: 7px 0; }}
-QWidget#weekOtherBar {{ border-top: 1px solid {CARD_BORDER}; }}
-QPushButton#weekOtherButton {{ padding: 5px 9px; font-size: 12px; }}
-QFrame#taskInspector {{ background: {CARD}; border: 1px solid {CARD_BORDER}; border-radius: 10px; }}
-QLabel#inspectorTitle {{ color: {TEXT}; font-size: 15px; font-weight: bold; }}
-QLabel#inspectorMeta {{ color: {TEXT_DIM}; font-size: 12px; }}
-QPushButton#inspectorPrimary {{ background: {ACCENT}; color: {CARD}; border-color: {ACCENT}; }}
-QPushButton#inspectorPrimary:hover {{ background: {ACCENT_DARK}; }}
-QPushButton#todayResults {{ padding: 4px 10px; border: none; background: transparent; color: {ACCENT_DARK}; font-size: 12px; }}
-QPushButton#todayResults:hover {{ background: {ACCENT_SOFT}; }}
-QSplitter::handle {{ background: transparent; width: 8px; }}
-'''
-MENU_QSS += WEEK_QSS
-
-# 2026-11-02：七列任务墙。主文字 16px、辅助 14px，减少字号和重复文案。
+# 方案 A 精修版：七日伸缩任务墙 + 状态粗条 + 行内编辑与按钮
 SEVEN_DAY_QSS = f'''
-QWidget#taskTab {{ font-family: "Microsoft YaHei UI", "Microsoft YaHei"; font-size: 16px; }}
-QWidget#taskTab QPushButton {{ font-size: 14px; font-weight: 600; padding: 6px 9px; }}
-QWidget#taskTab QLineEdit#taskInput {{ font-size: 16px; padding: 7px 9px; }}
-QWidget#taskTab QComboBox#taskSelect {{ font-size: 14px; padding: 6px 7px; }}
-QTabBar#menuTabBar::tab {{ font-size: 16px; }}
-QLabel#planningTitle {{ font-size: 24px; }}
-QLabel#planningRange {{ font-size: 14px; font-weight: 600; }}
-QWidget#planningAddBar {{ border: 2px solid {PANEL_BORDER}; border-radius: 12px; }}
-QWidget#taskTab QPushButton#addBtn {{ background: {PLAN_BLUE}; border-color: {PLAN_BLUE}; color: {CARD}; }}
-QWidget#taskTab QPushButton#entryBtn, QWidget#taskTab QPushButton#entryBtnAlert {{ font-size: 14px; }}
-QScrollArea#weekTimeline, QWidget#weekTimelineViewport, QWidget#weekColumns {{ background: transparent; border: none; }}
-QFrame#weekDay, QFrame#weekDayToday {{ background: {CARD}; border: 1px solid {PANEL_BORDER}; border-radius: 12px; }}
-QFrame#weekDayToday {{ background: {ACCENT_SOFT}; border: 2px solid {ACCENT}; }}
-QWidget#taskTab QPushButton#weekDayHeading {{ padding: 3px 0; font-size: 16px; font-weight: bold; }}
-QLabel#weekDayCaption, QLabel#weekPanHint {{ color: {TEXT_DIM}; font-size: 14px; font-weight: 500; }}
-QWidget#weekDayContent {{ background: transparent; }}
-QFrame#weekTask {{ background: {CARD}; border: 1px solid {CARD_BORDER}; border-radius: 8px; }}
-QFrame#weekTask[selected="true"] {{ border: 2px solid {PLAN_BLUE}; }}
-QFrame#weekTask QLabel#weekTaskTitle {{ font-size: 16px; font-weight: 600; }}
-QLabel#weekTaskMeta, QFrame#weekTask QLabel#weekTaskTime {{ font-size: 14px; color: {TEXT_DIM}; }}
-QWidget#taskTab QPushButton#weekTaskAction {{ padding: 3px; min-height: 22px; border-radius: 7px; }}
-QWidget#taskTab QPushButton#weekEmptyAdd {{ padding: 2px; border: 1px dashed {PANEL_BORDER}; color: {PLAN_BLUE}; background: transparent; }}
-QToolButton#weekDoneToggle {{ font-size: 14px; padding: 4px 0; }}
-QWidget#taskTab QCheckBox::indicator {{ border-radius: 4px; }}
-QWidget#taskTab QCheckBox::indicator:checked {{ background: {COMPLETE_GREEN}; border-color: {COMPLETE_GREEN}; }}
-QFrame#taskInspector {{ background: {CARD}; border: 3px solid {PANEL_BORDER}; border-radius: 12px; }}
-QLabel#inspectorTitle {{ font-size: 18px; font-weight: bold; }}
-QLabel#inspectorMeta {{ font-size: 14px; }}
-QWidget#taskTab QPushButton#todayResults {{ font-size: 14px; color: {COMPLETE_GREEN}; }}
-QWidget#taskTab QLabel#daySub {{ font-size: 14px; }}
-QScrollBar:vertical {{ width: 8px; }}
-QScrollBar::handle:vertical {{ background: {PANEL_BORDER}; min-height: 24px; }}
+QWidget#taskTab {{
+    font-family: "Microsoft YaHei UI", "Microsoft YaHei";
+    font-size: 13px;
+    background: transparent;
+}}
+QLabel#planningRange {{ color: {TEXT}; font-size: 13px; font-weight: 600; }}
+QPushButton#todaySummaryPill {{
+    background: {ACCENT_SOFT}; color: {ACCENT};
+    border: none; border-radius: 12px; min-height: 18px;
+    padding: 4px 12px; font-size: 12px; font-weight: 600;
+}}
+QPushButton#todaySummaryPill:hover {{ background: #EBDAC5; }}
+QPushButton#weekNav {{
+    background: {CARD}; color: {TEXT}; border: 1px solid {CARD_BORDER};
+    border-radius: 8px; padding: 4px 10px; min-height: 24px; font-size: 12px; font-weight: 600;
+}}
+QPushButton#weekNav:hover {{ background: {ACCENT_SOFT}; border-color: {ACCENT}; }}
+QPushButton#weekTodayBtn {{
+    background: {CARD}; color: {ACCENT}; border: 1px solid {PANEL_BORDER};
+    border-radius: 8px; padding: 4px 12px; min-height: 24px; font-size: 12px; font-weight: 600;
+}}
+QPushButton#weekTodayBtn:hover {{ background: {ACCENT_SOFT}; border-color: {ACCENT}; }}
+
+QWidget#planningAddBar {{
+    background: {CARD}; border: 1px solid {PANEL_BORDER}; border-radius: 11px;
+}}
+QWidget#taskTab QPushButton#addBtn {{
+    background: {ACCENT}; border: 1px solid {ACCENT}; color: {CARD};
+    border-radius: 8px; padding: 5px 14px; font-size: 13px; font-weight: 600;
+}}
+QWidget#taskTab QPushButton#addBtn:hover {{ background: {ACCENT_DARK}; border-color: {ACCENT_DARK}; }}
+
+/* 七日滚动槽与列卡 */
+QWidget#weekBoard, QWidget#weekColumns, QWidget#weekDayContent {{ background: transparent; }}
+QScrollArea#weekTimeline, QWidget#weekTimelineViewport {{ background: transparent; border: none; }}
+QScrollArea#weekDayScroll, QScrollArea#weekDayScroll > QWidget {{ background: transparent; border: none; }}
+
+QFrame#weekDay, QFrame#weekDayToday {{
+    background: {CARD}; border: 1px solid {CARD_BORDER}; border-radius: 12px;
+}}
+QFrame#weekDayToday {{
+    background: {TODAY_BG}; border: 1.5px solid {CROWN_TODAY_BORDER};
+}}
+QFrame#weekDay[expanded="true"] {{
+    background: {CARD}; border: 1.5px solid {ACCENT};
+}}
+QFrame#weekDayToday[expanded="true"] {{
+    background: {TODAY_EXPANDED_BG}; border: 1.5px solid {CROWN_TODAY_BORDER};
+}}
+QPushButton#weekDayHeading {{
+    background: transparent; border: none; color: {TEXT};
+    font-size: 14px; font-weight: bold; text-align: left; padding: 2px 0;
+}}
+QFrame#weekDayToday QPushButton#weekDayHeading {{ color: {ACCENT}; }}
+QPushButton#weekDayHeading:hover {{ color: {ACCENT_DARK}; }}
+QLabel#weekDayCount {{
+    background: {ACCENT_SOFT}; color: {ACCENT};
+    border-radius: 6px; padding: 1px 7px; font-size: 11px; font-weight: 600;
+}}
+QPushButton#weekCollapseBtn {{
+    background: {CARD}; color: {ACCENT}; border: 1px solid {PANEL_BORDER};
+    border-radius: 6px; padding: 2px 8px; font-size: 11px; font-weight: 600;
+}}
+QPushButton#weekCollapseBtn:hover {{ background: {ACCENT_SOFT}; border-color: {ACCENT}; }}
+QFrame#weekDayDivider {{ background: rgba(140, 90, 60, 28); border: none; }}
+QFrame#weekDoneSep {{ background: transparent; border: none; border-top: 1px dashed rgba(140, 90, 60, 56); }}
+QLabel#weekEmptyHint {{ color: {STATUS_OVERDUE_TEXT}; font-size: 12px; }}
+
+/* 折叠态超量省略条 */
+QPushButton#weekOverflowBtn {{
+    background: rgba(140, 90, 60, 18); color: {ACCENT};
+    border: none; border-radius: 6px;
+    padding: 2px 0; font-size: 14px; font-weight: bold;
+}}
+QPushButton#weekOverflowBtn:hover {{ background: rgba(140, 90, 60, 36); }}
+
+/* 任务卡片：默认 todo / 进行中(绿) / 已完成(橙) / 暂停(红) / 顺延(灰) */
+QFrame#weekTask {{
+    background: {CARD};
+    border: 1px solid {CARD_BORDER};
+    border-left: 3px solid rgba(140, 90, 60, 58);
+    border-radius: 7px;
+}}
+QFrame#weekTask[expanded="true"] {{ border-radius: 9px; }}
+QFrame#weekTask:hover {{ border-color: {ACCENT}; }}
+QFrame#weekTask[selected="true"] {{ border-color: {ACCENT}; }}
+
+QFrame#weekTask[cardState="running"] {{
+    background: {STATUS_RUN_BG};
+    border: 1px solid {STATUS_RUN_BORDER};
+    border-left: 4px solid {STATUS_RUN};
+}}
+QFrame#weekTask[cardState="done"] {{
+    background: {STATUS_DONE_BG};
+    border: 1px solid {STATUS_DONE_BORDER};
+    border-left: 4px solid {STATUS_DONE};
+}}
+QFrame#weekTask[cardState="paused"] {{
+    background: {STATUS_PAUSE_BG};
+    border: 1px solid {STATUS_PAUSE_BORDER};
+    border-left: 4px solid {STATUS_PAUSE};
+}}
+QFrame#weekTask[cardState="overdue"] {{
+    background: {STATUS_OVERDUE_BG};
+    border: 1px solid {STATUS_OVERDUE_BORDER};
+    border-left: 4px solid {STATUS_OVERDUE};
+}}
+
+QFrame#weekTask QLabel#weekTaskTitle {{ color: {TEXT}; font-size: 13px; font-weight: 600; background: transparent; border: none; }}
+QFrame#weekTask[cardState="running"] QLabel#weekTaskTitle {{ color: {STATUS_RUN_TEXT}; }}
+QFrame#weekTask[cardState="done"] QLabel#weekTaskTitle {{ color: {STATUS_DONE_TEXT}; }}
+QFrame#weekTask[cardState="paused"] QLabel#weekTaskTitle {{ color: {STATUS_PAUSE_TEXT}; }}
+QFrame#weekTask[cardState="overdue"] QLabel#weekTaskTitle {{ color: {STATUS_OVERDUE_TEXT}; }}
+
+QFrame#weekTask QLabel#weekTaskMeta {{ color: {TEXT_DIM}; font-size: 11px; background: transparent; border: none; }}
+QFrame#weekTask[cardState="done"] QLabel#weekTaskMeta {{ color: rgba(154, 52, 18, 185); }}
+QFrame#weekTask[cardState="overdue"] QLabel#weekTaskMeta {{ color: {STATUS_OVERDUE_TEXT}; }}
+
+QLabel#weekTaskBadge {{
+    border-radius: 4px; padding: 1px 6px; font-size: 11px; font-weight: 600;
+}}
+QLabel#weekTaskBadge[badgeState="running"] {{ background: rgba(34, 197, 94, 42); color: #15803D; }}
+QLabel#weekTaskBadge[badgeState="done"] {{ background: rgba(245, 158, 11, 46); color: #C2610C; }}
+QLabel#weekTaskBadge[badgeState="paused"] {{ background: rgba(239, 68, 68, 38); color: #DC2626; }}
+QLabel#weekTaskBadge[badgeState="overdue"] {{ background: rgba(156, 163, 175, 48); color: #4B5563; }}
+
+/* 底栏编辑控件 */
+QLineEdit#cardEditInput {{
+    background: {BG}; color: {TEXT}; border: 1px solid {PANEL_BORDER};
+    border-radius: 6px; padding: 4px 8px; font-size: 12px;
+}}
+QLineEdit#cardEditInput:focus {{ border-color: {ACCENT}; }}
+QSpinBox#cardEditMins {{
+    background: {BG}; color: {TEXT}; border: 1px solid {PANEL_BORDER};
+    border-radius: 6px; padding: 3px 6px; font-size: 12px;
+}}
+QPushButton#cardSaveBtn {{
+    background: {ACCENT}; color: #FFFFFF; border: none;
+    border-radius: 6px; padding: 4px 10px; font-size: 12px; font-weight: 600;
+}}
+QPushButton#cardSaveBtn:hover {{ background: {ACCENT_DARK}; }}
+QPushButton#cardCancelBtn {{
+    background: transparent; color: {TEXT_DIM}; border: none;
+    padding: 4px 8px; font-size: 12px;
+}}
+QPushButton#cardCancelBtn:hover {{ color: {TEXT}; }}
+
+/* 提示框 */
+QToolTip {{
+    background: {CARD}; color: {TEXT}; border: 1px solid {PANEL_BORDER};
+    padding: 5px 8px; font-size: 12px; border-radius: 6px;
+}}
 ''' + ACTION_QSS
-MENU_QSS += SEVEN_DAY_QSS
+MENU_QSS += SEVEN_DAY_QSS + SCROLLBAR_QSS
 
-TASK_ROW_QSS = f'''
-QWidget#taskTab QPushButton#rowAction {{ font-size: 14px; padding: 4px 6px; }}
-QWidget#taskTab QPushButton#rowDel {{ font-size: 14px; padding: 0; }}
-QWidget#taskTab QLabel#rowTimer {{ font-size: 14px; }}
-QWidget#taskTab QLabel#rowStatus {{ font-size: 14px; }}
-QWidget#taskTab QLabel#rowDue {{ font-size: 14px; }}
-QWidget#taskTab QLabel#rowText {{ font-size: 16px; font-weight: 500; }}
-QLabel#taskDragHandle {{ color: {TEXT_DIM}; font-size: 14px; padding: 0; }}
-QToolTip {{ background: {CARD}; color: {TEXT}; border: 1px solid {PANEL_BORDER};
-           padding: 5px 7px; font-size: 14px; }}
-'''
-MENU_QSS += TASK_ROW_QSS
-
-# 新增栏的两个下拉框用暖棕边框；在这里调整边框粗细、颜色和圆角。
-# 备忘录沿用正文与辅助文字两级字号。
+# 备忘录样式
 MEMO_QSS = f'''
-QWidget#planningAddBar QComboBox#taskSelect {{ border: 2px solid {PANEL_BORDER}; border-radius: 7px; }}
-QWidget#planningAddBar QPushButton#addBtn {{ border: 2px solid {PLAN_BLUE}; }}
-QPushButton#weekOtherButton {{ text-align: left; }}
-QWidget#memoTab {{ background: {BG}; font-family: "Microsoft YaHei UI", "Microsoft YaHei"; }}
-QLabel#memoTitle {{ color: {TEXT}; font-size: 24px; font-weight: bold; }}
-QLabel#memoStatus {{ color: {TEXT_DIM}; font-size: 14px; }}
-QPlainTextEdit#memoEditor {{ background: {CARD}; color: {TEXT}; border: 2px solid {PANEL_BORDER};
-    border-radius: 12px; padding: 14px; font-size: 16px;
-    selection-background-color: {PLAN_BLUE}; selection-color: {CARD}; }}
+QWidget#memoTab {{ background: transparent; font-family: "Microsoft YaHei UI", "Microsoft YaHei"; }}
+QLabel#memoTitle {{ color: {TEXT}; font-size: 20px; font-weight: bold; }}
+QLabel#memoStatus {{ color: {TEXT_DIM}; font-size: 12px; }}
+QPlainTextEdit#memoEditor {{
+    background: {CARD}; color: {TEXT}; border: 1px solid {CARD_BORDER};
+    border-radius: 12px; padding: 14px; font-size: 14px;
+    selection-background-color: {ACCENT}; selection-color: {CARD};
+}}
 '''
 MENU_QSS += MEMO_QSS
 
@@ -472,12 +632,12 @@ def rgba(color, alpha=1.0):
 
 
 def surface_qss(kind, object_name, alpha=1.0):
-    """卡片表面（底色 + 描边 + 圆角 10px）的 QSS 块"""
+    """卡片表面（底色 + 描边 + 统一圆角）的 QSS 块"""
     spec = CARD_SPEC[kind]
     border = (f'border: 1px solid {rgba(spec["border"], alpha)};'
               if spec['border'] else '')
     return (f'#{object_name} {{ background: {rgba(spec["bg"], alpha)}; '
-            f'{border} border-radius: 10px; }}')
+            f'{border} border-radius: {FRAME_RADIUS}px; }}')
 
 
 def card_qss(kind, alpha=1.0):
@@ -503,8 +663,63 @@ def apply(panel):
     usage = getattr(panel, '_usage_tab', None)
     if usage is not None:
         usage.setObjectName('usageTab')
-        # 普通 QWidget 子类要吃 QSS 背景必须开这个属性
         usage.setAttribute(Qt.WA_StyledBackground, True)
         lay = usage.layout()
         if lay is not None:
             lay.setContentsMargins(14, 12, 14, 12)
+
+# 通用对话框正文。外层与标题栏单独使用 WINDOW_FRAME_QSS。
+BUBBLE_SCROLL_QSS = SCROLLBAR_QSS + """
+QScrollArea, QScrollArea > QWidget, QScrollArea > QWidget > QWidget {background: transparent;}
+"""
+DIALOG_QSS = SCROLLBAR_QSS + f"""
+
+QWidget {{font: 14px "Microsoft YaHei UI"; color:{TEXT};}}
+QLabel#heading {{font-size:20px; font-weight:bold; color:{ACCENT_DARK};}}
+QLabel#note {{color:{TEXT_DIM}; font-size:13px;}}
+QPlainTextEdit, QTextEdit, QLineEdit, QComboBox, QSpinBox, QTimeEdit, QPushButton {{
+ background:{CARD}; border:1px solid {CARD_BORDER}; border-radius:10px; padding:8px 12px;
+}}
+QTextEdit {{padding:14px;}}
+QTimeEdit {{font-size:26px;}}
+QComboBox::drop-down {{border:0; width:30px;}}
+QComboBox::down-arrow {{width:9px; height:9px;}}
+QTimeEdit::up-button, QTimeEdit::down-button {{border:0; width:28px; margin-right:6px;}}
+QLineEdit, QPlainTextEdit, QTextEdit, QSpinBox, QTimeEdit {{selection-background-color:{ACCENT}; selection-color:{CARD};}}
+QLineEdit:focus,QTimeEdit:focus,QSpinBox:focus {{border-color:{ACCENT};}}
+QPushButton:hover {{background:{ACCENT_SOFT};}}
+QPushButton#primary {{background:{ACCENT}; color:{CARD};}}
+QPushButton#primary:hover {{background:{ACCENT_DARK};}}
+QPushButton:disabled, QPushButton#primary:disabled {{background:{ACCENT_SOFT};color:{TEXT_DIM};}}
+"""
+
+
+STATS_STYLE = f"""
+QFrame#companionStats {{background:{CARD}; border:1px solid {CARD_BORDER}; border-radius:14px;}}
+QFrame#statsLine {{background:{CARD_BORDER};}}
+QLabel#statsHeading {{font-size:16px; font-weight:bold; color:{TEXT};}}
+QLabel#statsDuration {{font-size:28px; font-weight:bold; color:{TEXT};}}
+QLabel#statsTotal {{font-size:13px; color:{TEXT_DIM};}}
+QLabel#chartTitle {{font-size:14px; color:{TEXT}; font-weight:bold;}}
+QPushButton {{background:{CARD}; color:{TEXT_DIM}; padding:7px 20px; border:1px solid {CARD_BORDER}; border-radius:10px;}}
+QPushButton:hover {{background:{ACCENT_SOFT};}}
+QPushButton:checked {{background:{ACCENT}; color:{CARD}; border-color:{ACCENT};}}
+"""
+
+# 桌宠右键浮层
+POPUP_BG = '#FFFEFA'
+POPUP_HOVER = '#F5E9DA'
+POPUP_DIVIDER = '#EDE3D7'
+POPUP_OFF = '#CDC3B9'
+POPUP_SHADOW = '#593419'
+POPUP_STYLE = f"""
+QFrame#petMenuPanel {{
+    background: {POPUP_BG}; border: 1px solid {CARD_BORDER}; border-radius: 16px;
+}}
+QToolButton {{
+    font: 12px "Microsoft YaHei UI"; background: transparent; border: none;
+    border-radius: 10px; color: {TEXT}; padding: 0;
+}}
+QToolButton:hover, QToolButton:focus {{background: {POPUP_HOVER}; color: {ACCENT_DARK};}}
+QFrame#petDivider {{background: {POPUP_DIVIDER};}}
+"""

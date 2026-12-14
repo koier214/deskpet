@@ -7,8 +7,10 @@
   消失改成淡出（定时步进透明度，不用 QGraphicsEffect——离屏平台会卡渲染）；
   消息频繁时旧卡片往上挪，同屏最多 3 条，再多最旧的先淡出
 """
+import re
+
 from PySide6.QtCore import Qt, QTimer, Signal
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QScrollArea, QFrame
 
 from ui import theme
 
@@ -17,6 +19,11 @@ CARD_MIN_H = 46     # 单条卡片最小高度：内容只有一行时也保持�
 MAX_CARDS = 3       # 同屏最多三条
 FADE_MS = 360       # 淡出总时长
 FADE_STEP_MS = 30   # 淡出步进间隔
+
+def _wrappable(text):
+    """给连续的长网址、英文串留出换行点，仅影响气泡显示。"""
+    return re.sub(r'([!-~]{12})(?=[!-~])', r'\1' + '\u200b', text)
+
 
 class ChatBubble(QWidget):
     """收到消息时在头顶弹出的气泡卡片栈（旧在上、新在下）"""
@@ -37,7 +44,17 @@ class ChatBubble(QWidget):
         self.setAttribute(Qt.WA_ShowWithoutActivating, True)
         self.setFixedWidth(BUBBLE_W)
 
-        self._layout = QVBoxLayout(self)
+        self._height_limit = self.screen().availableGeometry().height()
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        self._scroll = QScrollArea()
+        self._scroll.setFrameShape(QFrame.NoFrame)
+        self._scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self._scroll.setStyleSheet(theme.BUBBLE_SCROLL_QSS)
+        self._stack = QWidget()
+        self._scroll.setWidget(self._stack)
+        outer.addWidget(self._scroll)
+        self._layout = QVBoxLayout(self._stack)
         self._layout.setContentsMargins(0, 0, 0, 0)
         self._layout.setSpacing(6)
         self._cards = []     # 旧 → 新
@@ -72,6 +89,7 @@ class ChatBubble(QWidget):
         card = self._make_card(kind, head, body)
         self._cards.append(card)
         self._layout.addWidget(card)
+        card.show()  # 连续收到消息时，立即让布局计入新卡片
         self._restack()
 
         timer = QTimer(card)
@@ -95,15 +113,16 @@ class ChatBubble(QWidget):
         lay = QVBoxLayout(card)
         lay.setContentsMargins(12, 8, 12, 8)
         lay.setSpacing(2)
-        lay.setAlignment(Qt.AlignVCenter)      # 内容少时在卡片里上下居中
 
         if head:
-            head_lab = QLabel(head)
+            head_lab = QLabel(_wrappable(head))
+            head_lab.setTextFormat(Qt.PlainText)
             head_lab.setObjectName('head')
             head_lab.setWordWrap(True)
             lay.addWidget(head_lab)
 
-        body_lab = QLabel(body)
+        body_lab = QLabel(_wrappable(body))
+        body_lab.setTextFormat(Qt.PlainText)
         body_lab.setObjectName('body')
         body_lab.setWordWrap(True)
         lay.addWidget(body_lab)
@@ -142,14 +161,32 @@ class ChatBubble(QWidget):
         if card in self._cards:
             self._cards.remove(card)
         self._layout.removeWidget(card)
+        card.hide()
         card.deleteLater()
         self._restack()
         if not self._cards and not self._fading:
             self.hide()      # hideEvent 里发 sig_hidden
 
+    def set_available_height(self, height):
+        if height != self._height_limit:
+            self._height_limit = height
+            self._fit_stack()
+
+    def _fit_stack(self):
+        width = self.width()
+        self._layout.activate()
+        height = self._layout.totalHeightForWidth(width)
+        if height > self._height_limit:
+            width -= self._scroll.verticalScrollBar().sizeHint().width()
+            height = self._layout.totalHeightForWidth(width)
+        self._stack.setFixedSize(width, max(1, height))
+        self.setFixedHeight(min(self._height_limit, max(1, height)))
+        bar = self._scroll.verticalScrollBar()
+        bar.setValue(bar.maximum())
+
     def _restack(self):
         """卡片变了 → 高度跟着变（宽度固定），通知外部重新锚定"""
-        self.adjustSize()
+        self._fit_stack()
         self.sig_changed.emit()
 
     def hideEvent(self, event):

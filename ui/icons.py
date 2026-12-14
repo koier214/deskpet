@@ -56,12 +56,78 @@ def action_icon(name, role='plan', filled=False):
         for y in (5, 10, 15):
             painter.drawPoint(QPointF(3, y))
             painter.drawLine(QPointF(7, y), QPointF(17, y))
+    elif name == 'edit':
+        painter.drawPolyline([QPointF(4, 16), QPointF(5, 12), QPointF(13.5, 3.5),
+                              QPointF(16.5, 6.5), QPointF(8, 15), QPointF(4, 16)])
+    elif name == 'trash':
+        painter.drawLine(QPointF(4, 6), QPointF(16, 6))
+        painter.drawLine(QPointF(8, 3.5), QPointF(12, 3.5))
+        painter.drawRoundedRect(QRectF(5.5, 6, 9, 10.5), 1.5, 1.5)
     else:
         painter.drawEllipse(QRectF(3, 3, 14, 14))
         painter.drawLine(QPointF(10, 6), QPointF(10, 10))
         painter.drawLine(QPointF(10, 10), QPointF(14, 12))
     painter.end()
     return QIcon(pixmap)
+
+
+@lru_cache(maxsize=8)
+def window_dot_icon(color=None):
+    """焦糖棕圆点窗口图标（用于标题栏与任务栏，替代默认 Qt 图标）。"""
+    fill = color or theme.ACCENT
+    pixmap = QPixmap(32, 32)
+    pixmap.fill(Qt.transparent)
+    painter = QPainter(pixmap)
+    painter.setRenderHint(QPainter.Antialiasing)
+    painter.setPen(Qt.NoPen)
+    painter.setBrush(QColor(fill))
+    painter.drawEllipse(QRectF(5, 5, 22, 22))
+    painter.end()
+    return QIcon(pixmap)
+
+
+def draw_crown(painter, rect, angle=40.0):
+    """在 rect 内绘制斜置 45° 风格的暖黄色小皇冠（提示今日待办框）。"""
+    painter.save()
+    painter.setRenderHint(QPainter.Antialiasing, True)
+    painter.translate(rect.center())
+    painter.rotate(angle)
+    w, h = rect.width() * 0.78, rect.height() * 0.66
+    painter.translate(-w / 2.0, -h / 2.0)
+
+    sx = w / 32.0
+    sy = h / 26.0
+    painter.scale(sx, sy)
+
+    # 皇冠主体
+    crown = QPainterPath()
+    crown.moveTo(3.0, 20.0)
+    crown.lineTo(1.8, 7.6)
+    crown.lineTo(9.6, 13.0)
+    crown.lineTo(16.0, 4.2)
+    crown.lineTo(22.4, 13.0)
+    crown.lineTo(30.2, 7.6)
+    crown.lineTo(29.0, 20.0)
+    crown.quadTo(28.7, 22.8, 25.8, 22.8)
+    crown.lineTo(6.2, 22.8)
+    crown.quadTo(3.3, 22.8, 3.0, 20.0)
+    crown.closeSubpath()
+
+    painter.setPen(QPen(QColor(theme.CROWN_STROKE), 1.6, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
+    painter.setBrush(QColor(theme.CROWN_FILL))
+    painter.drawPath(crown)
+
+    # 顶部三颗暖黄圆珠
+    painter.setBrush(QColor(theme.CROWN_HIGHLIGHT))
+    painter.setPen(QPen(QColor(theme.CROWN_STROKE), 1.2))
+    painter.drawEllipse(QPointF(16.0, 3.3), 2.1, 2.1)
+    painter.drawEllipse(QPointF(2.0, 6.8), 1.6, 1.6)
+    painter.drawEllipse(QPointF(30.0, 6.8), 1.6, 1.6)
+
+    # 底部高光细线
+    painter.setPen(QPen(QColor('#FFF4C2'), 1.5, Qt.SolidLine, Qt.RoundCap))
+    painter.drawLine(QPointF(6.8, 19.0), QPointF(25.2, 19.0))
+    painter.restore()
 
 
 def set_action(button, name, role='plan', *, filled=False):

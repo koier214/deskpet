@@ -2,8 +2,8 @@
   "default": {
     "act_num": 1,
     "frame_refresh": 0.08,
-    "directory": "00_默认",
-    "act_name": "默认"
+    "directory": "09_旧默认_背包",
+    "act_name": "旧默认（背包）"
   },
   "interact2": {
     "act_num": 1,
@@ -52,5 +52,23 @@
     "act_name": "呕",
     "act_num": 1,
     "frame_refresh": 0.0832
+  },
+  "entrance_peek_pop": {
+    "directory": "10_探头蹦出",
+    "act_name": "探头蹦出（登场）",
+    "act_num": 1,
+    "frame_refresh": 0.016666666666666666
+  },
+  "entrance_drop": {
+    "directory": "11_从天而降",
+    "act_name": "从天而降（登场）",
+    "act_num": 1,
+    "frame_refresh": 0.1
+  },
+  "idle_wipe": {
+    "directory": "12_微笑待机",
+    "act_name": "微笑待机",
+    "act_num": 1,
+    "frame_refresh": 0.25
   }
 }

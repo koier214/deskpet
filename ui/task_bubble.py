@@ -22,7 +22,7 @@ timer_label 的文本，只有结构真的变了（增/删/换区）才动布局
 from PySide6.QtCore import QEvent, Qt, Signal
 from PySide6.QtGui import QCursor
 from PySide6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QLabel, QScrollArea, QFrame, QMenu,
+    QWidget, QVBoxLayout, QHBoxLayout, QLabel, QScrollArea, QFrame,
     QSizePolicy, QPushButton,
 )
 
@@ -30,6 +30,7 @@ from logic.task_filters import overdue_days, section_of
 
 # 视觉常量集中在 ui/theme.py（暖色系），这里只引用不改含义
 from ui import theme
+from ui.window_frame import ContextMenu
 from ui.focus_card import format_seconds
 from ui.task_details import show_investment
 from logic.focus_service import STATE_TEXT
@@ -553,7 +554,7 @@ class TaskBubble(QWidget):
         task = self._service.task(task_id)
         if not task:
             return
-        menu = QMenu(self)
+        menu = ContextMenu(self)
         running = self._service.active_task_id == task_id
         timer = menu.addAction('暂停' if running else ('继续' if task['status'] == 'paused' else '开始'))
         timer.setEnabled(not task['done'] and task['timer_total_s'] > 0)
@@ -578,7 +579,7 @@ class TaskBubble(QWidget):
 
     def _show_overdue_menu(self, task_id):
         """顺延行右键：先处置顺延（移到今天 / 删除），不在气泡里做别的"""
-        menu = QMenu(self)
+        menu = ContextMenu(self)
         move_action = menu.addAction('移到今天')
         delete_action = menu.addAction('删除任务')
         chosen = menu.exec_(QCursor.pos())
@@ -588,7 +589,7 @@ class TaskBubble(QWidget):
             self._service.remove_task(task_id)
 
     def _show_done_menu(self, task_id):
-        menu = QMenu(self)
+        menu = ContextMenu(self)
         restore_action = menu.addAction('恢复待办')
         delete_action = menu.addAction('删除任务')
         chosen = menu.exec_(QCursor.pos())

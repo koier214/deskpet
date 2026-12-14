@@ -18,10 +18,11 @@ tests/test_task_service.py 能用 QCoreApplication 无头跑完整套回归。
 import math
 from datetime import date, datetime
 
-from PySide6.QtCore import QCoreApplication, QObject, QTimer, Signal
+from PySide6.QtCore import QCoreApplication, QObject, Qt, QTimer, Signal
 
 from core.task_store import ensure_focus_backup, load_data, save_data
 from logic.task_filters import (
+    period_days,
     date_states,
     is_done_today as _is_done_today,
     is_overdue,
@@ -47,6 +48,7 @@ _FIELD_DEFAULTS = (
     ('done_at', None),
     ('fixed', False),
     ('rule_id', None),
+    ('exec_count', 0),
 )
 
 
@@ -79,6 +81,9 @@ class TaskService(QObject):
     sig_round_ended = Signal(str, str)  # round_id, task_id；不代表完成任务
     sig_break_ended = Signal(str)      # round_id
     sig_investment_changed = Signal()  # 投入文字更新
+    sig_encouragement = Signal(str, str, int)  # 场景、任务 ID、剩余分钟
+    sig_deadline = Signal(str)
+    sig_cycle_step = Signal(str)
     sig_day_changed = Signal(str)     # 新的今天 'YYYY-MM-DD'：跨零点后视图要重排分组
 
     def __init__(self, pet_name='yier', *, tick_interval_ms=1000,
@@ -138,6 +143,16 @@ class TaskService(QObject):
                     self.focus.end_task(item['task_id'], 'unavailable')
         self.focus.changed.connect(self._on_focus_change)
         self._sync_focus_tasks()
+        self._encouragement = False
+        self._deadline_timer = QTimer(self)
+        self._deadline_timer.setSingleShot(True)
+        self._deadline_timer.setTimerType(Qt.PreciseTimer)
+        self._deadline_timer.timeout.connect(self._check_deadlines)
+        self._deadline_timer.start(0)
+        self.sig_focus_changed.connect(self._schedule_deadline)
+        self.sig_task_added.connect(self._schedule_deadline)
+        self.sig_task_updated.connect(self._schedule_deadline)
+        self.sig_task_removed.connect(self._schedule_deadline)
 
         app = QCoreApplication.instance()
         if app is not None:
@@ -175,11 +190,139 @@ class TaskService(QObject):
             snap['text'] = task['text']
         return snap
 
+    def sound_enabled(self):
+        return self._data.get('reminder_sound') is True
+
+    def set_sound_enabled(self, enabled):
+        self._data['reminder_sound'] = bool(enabled)
+        self._mark_dirty(immediate=True)
+
+    def set_deadline(self, task_id, value):
+        task = self.task(task_id)
+        if not task or (value is not None and (not task['due_date'] or not self._valid_time(value))):
+            return False
+        if task.get('due_time') == value:
+            return True
+        if value is None:
+            task.pop('due_time', None)
+        else:
+            task['due_time'] = value
+        task.pop('deadline_sent', None)
+        task.pop('advance_notice', None)
+        self._mark_dirty(immediate=True)
+        self.sig_task_updated.emit(task_id)
+        return True
+
+    @staticmethod
+    def _valid_time(value):
+        try:
+            return isinstance(value, str) and datetime.strptime(value, '%H:%M').strftime('%H:%M') == value
+        except ValueError:
+            return False
+
+    def _schedule_deadline(self, *_):
+        if not self._shutdown:
+            self._deadline_timer.start(0)
+
+    def enable_encouragement(self, enabled):
+        self._encouragement = bool(enabled)
+        self._schedule_deadline()
+
+    def unfinished_today(self):
+        sections = self.today_sections()
+        return sections['overdue'] + sections['todo']
+
+    def _check_deadlines(self):
+        if self._shutdown:
+            return
+        now = self.now()
+        delay = None
+        expired = []
+        prompts = []
+        advanced = False
+        if self._encouragement and self._data.get('evening_notice') != self.today_str():
+            until = (now.replace(hour=18, minute=0, second=0, microsecond=0) - now).total_seconds()
+            if until > 0:
+                delay = until
+            elif now.hour < 22 and self.focus_snapshot()['state'] == 'idle':
+                pending = self.unfinished_today()
+                if pending:
+                    self._data['evening_notice'] = self.today_str()
+                    prompts.append(('pending', pending[0]['id'], 0))
+        for task in self.tasks():
+            if task['done'] or not task.get('due_time') or not task['due_date']:
+                continue
+            key = task['due_date'] + 'T' + task['due_time']
+            if task.get('deadline_sent') == key:
+                continue
+            seconds = (datetime.fromisoformat(key).replace(tzinfo=now.tzinfo) - now).total_seconds()
+            if seconds <= 0:
+                task['deadline_sent'] = key
+                expired.append(task['text'])
+            else:
+                if self._encouragement:
+                    for minutes in (10, 5):
+                        left = seconds - minutes * 60
+                        if left > 0:
+                            delay = left if delay is None else min(delay, left)
+                        elif left > -15 and task.get('advance_notice') != [key, minutes]:
+                            task['advance_notice'] = [key, minutes]
+                            advanced = True
+                            snap = self.focus_snapshot()
+                            if not (snap['task_id'] == task['id'] and snap['state'] == 'focus_running'
+                                    and abs(snap['remaining_s'] - minutes * 60) < 20):
+                                prompts.append(('deadline', task['id'], minutes))
+                delay = seconds if delay is None else min(delay, seconds)
+        if delay is not None:
+            self._deadline_timer.start(min(2147483647, math.ceil(delay * 1000)))
+        else:
+            self._deadline_timer.stop()
+        if expired or prompts or advanced:
+            self._mark_dirty(immediate=True)
+        for event in prompts:
+            self.sig_encouragement.emit(*event)
+        if expired:
+            suffix = f' 等 {len(expired)} 项' if len(expired) > 1 else ''
+            self.sig_deadline.emit('到时间了 · ' + expired[0][:32] + suffix)
+
+    def start_pomodoro(self, task_id):
+        task = self.task(task_id)
+        if not task or task['done']:
+            return False
+        def begin():
+            self.focus.end_task(task_id, 'reconfigured')
+            return self.focus.start(task, 1500, fresh=True, tomato=1)
+        return self._focus_command(begin)
+
+    def mobile_list(self):
+        sections = self.today_sections()
+        return '\n'.join(
+            ((task.get('due_time') or '') + ' ' + ' '.join(task['text'].splitlines())).strip()
+            for task in sections['overdue'] + sections['todo'])
+
     def today_sections(self):
         return today_sections(self.tasks(), self.now())
 
     def investment(self, task_id=None, day=None):
         return self.focus.totals(task_id, day)
+
+    def today_study(self):
+        return self.period_study('day')
+
+    def period_study(self, period):
+        days = period_days(self.now().date(), period)
+        parts = self.focus.period_parts(set(days), {t['id']: t for t in self.tasks()})
+        return dict(active_s=sum(value for _, value in parts), parts=parts,
+                    done_count=len(self.done_today()), days=days)
+
+    def task_exec_count(self, task_id):
+        """单条任务的执行次数：兼容旧数据（取 exec_count / 完整轮次 / 已完成下限最大值）。"""
+        task = self.task(task_id)
+        if task is None:
+            return 0
+        count = max(0, int(task.get('exec_count') or 0))
+        rounds = int(self.investment(task_id)['complete_rounds'])
+        return max(count, rounds, 1 if task['done'] else 0)
 
     def tasks_on(self, date_str):
         """某日期的全部任务（保留手动排序；未排序时为插入序）"""
@@ -311,12 +454,16 @@ class TaskService(QObject):
         def complete():
             if done:
                 self.focus.end_task(task_id, 'completed')
+                task['exec_count'] = max(0, int(task.get('exec_count') or 0)) + 1
             task['done'] = done
             task['done_at'] = self.now().timestamp() if done else None
             if not done:
                 task['timer_remaining_s'] = task['timer_total_s']
             return True
-        return self._focus_command(complete, force=(task_id,))
+        result = self._focus_command(complete, force=(task_id,))
+        if result and done and self._encouragement:
+            self.sig_encouragement.emit('done', task_id, 0)
+        return result
 
     def set_timer(self, task_id, minutes):
         """修改下一轮时长：结算旧轮，保持停止，不静默抹掉已有投入。"""
@@ -337,6 +484,9 @@ class TaskService(QObject):
         if task is None:
             return False
         task['due_date'] = _valid_date(due_date)
+        if not task['due_date']:
+            task.pop('due_time', None)
+            task.pop('deadline_sent', None)
         self._mark_dirty(immediate=True)
         self.sig_task_updated.emit(task_id)
         return True
@@ -385,7 +535,7 @@ class TaskService(QObject):
     def start_timer(self, task_id):
         """开始或恢复；完成任务、不计时任务不会开表。"""
         task = self.task(task_id)
-        if task is None or task['done'] or task['timer_total_s'] <= 0:
+        if task is None or task['done'] or (task['timer_total_s'] <= 0 and not self.focus.paused_for(task_id)):
             return False
         return self._focus_command(lambda: self.focus.start(task), force=(task_id,))
 
@@ -403,6 +553,18 @@ class TaskService(QObject):
         if self.is_running() and self.active_task_id == task_id:
             return self.pause_timer(task_id)
         return self.start_timer(task_id)
+
+    def again_task(self, task_id):
+        """已完成待办点击 Again：恢复为待办并立即开启新一轮专注，保留历史执行次数与投入。"""
+        task = self.task(task_id)
+        if task is None:
+            return False
+        if task['done']:
+            if not self.set_done(task_id, False):
+                return False
+        if task['timer_total_s'] > 0:
+            return self.start_timer(task_id)
+        return True
 
     def focus_action(self, action, token):
         """阶段卡的统一命令入口；旧卡片不得作用到新阶段。"""
@@ -485,6 +647,19 @@ class TaskService(QObject):
         if self._commanding:
             self._focus_pending = True
             return
+        if immediate:
+            snap = self.focus_snapshot()
+            n = snap.get('tomato')
+            task = self.task(snap['task_id'])
+            if n and task and not task['done']:
+                if snap['state'] == 'focus_wait':
+                    self._focus_command(lambda: self.focus.begin_break(task['id'], task['text'], tomato=n))
+                    self.sig_cycle_step.emit(f'第 {n} 轮完成，休息 5 分钟')
+                    return
+                if snap['state'] == 'break_wait' and n < 4:
+                    self._focus_command(lambda: self.focus.start(task, 1500, fresh=True, tomato=n+1))
+                    self.sig_cycle_step.emit(f'第 {n+1} 轮开始，专注 25 分钟')
+                    return
         self._publish_focus(immediate)
 
     def _publish_focus(self, immediate, force=()):
@@ -504,8 +679,15 @@ class TaskService(QObject):
         else:
             task = self.task(snap['task_id'])
             if task is not None and snap['state'] == 'focus_running':
+                previous = task['timer_remaining_s']
                 task['timer_remaining_s'] = snap['remaining_s']
                 self.sig_tick.emit(task['id'], snap['remaining_s'])
+                # 只在穿过阈值时触发。保存本轮剩余量，暂停或重启后不会再穿过同一阈值。
+                if self._encouragement:
+                    for minutes in (10, 5):
+                        if previous > minutes * 60 >= snap['remaining_s']:
+                            self._mark_dirty(immediate=True)
+                            self.sig_encouragement.emit('focus', task['id'], minutes)
             self._mark_dirty()
             self.sig_focus_tick.emit(snap['round_id'], snap['remaining_s'])
         self.sig_investment_changed.emit()
@@ -592,6 +774,7 @@ class TaskService(QObject):
         self._flush_timer.stop()
         self._memo_flush_timer.stop()
         self._day_timer.stop()
+        self._deadline_timer.stop()
         self._dirty = True          # shutdown 必须落盘，即使只有 tick 增量
         self.flush()
         _INSTANCES.pop(self.pet_name, None)
@@ -600,10 +783,14 @@ class TaskService(QObject):
 
     def _check_day_change(self):
         """日期变了才发一次 sig_day_changed；同一天内一次都不发"""
+        if self._deadline_timer.isActive():
+            self._check_deadlines()
         today = self.today_str()
         if today == self._today:
             return
         self._today = today
+        if self._encouragement:
+            self._schedule_deadline()
         self.sig_day_changed.emit(today)
 
     def _recompute_status(self, task):
@@ -639,12 +826,14 @@ class TaskService(QObject):
             t['id'] = str(t['id'])
             t['text'] = str(t['text'])
             t['done'] = bool(t['done'])
-            for key in ('timer_total_s', 'timer_remaining_s'):
+            for key in ('timer_total_s', 'timer_remaining_s', 'exec_count'):
                 try:
                     t[key] = max(0, int(t[key]))
                 except (TypeError, ValueError):
                     t[key] = 0
             t['due_date'] = _valid_date(t.get('due_date'))
+            if not t['due_date'] or not self._valid_time(t.get('due_time')):
+                t.pop('due_time', None)
             t['fixed'] = bool(t['fixed'])
             t['rule_id'] = None if t.get('rule_id') is None else str(t['rule_id'])
             if isinstance(t['done_at'], bool) or not isinstance(t['done_at'], (int, float)):
