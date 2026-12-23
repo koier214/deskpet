@@ -1,9 +1,10 @@
 """截止时刻对话框与独立的本机聊天窗口。"""
-from html import escape
+from ui.companion_log import Conversation, avatar
+from ui.icons import action_icon
 
-from PySide6.QtCore import Qt, QTime
+from PySide6.QtCore import Qt, QTime, QTimer
 from PySide6.QtWidgets import (QCheckBox, QHBoxLayout, QLabel, QLineEdit,
-                               QPushButton, QPlainTextEdit, QTextEdit, QTimeEdit, QVBoxLayout)
+                               QPushButton, QPlainTextEdit, QTimeEdit, QVBoxLayout)
 
 from logic.local_assistant import LocalAssistant
 from ui import theme
@@ -136,37 +137,50 @@ class AssistantWindow(FramedDialog):
         super().__init__('聊天', parent)
         self.client = client or LocalAssistant(role, self)
         self.setWindowTitle('和' + self.client.name + '聊天')
-        self.resize(470, 560)
-        root = _layout(self, 'DeepSeek  ·  聊天记录保存在这台电脑上')
+        self.resize(480, 600)
+        self.setMinimumSize(356, 390)
+        self.body.setStyleSheet(theme.COMPANION_QSS)
+        root = QVBoxLayout(self.body)
+        root.setContentsMargins(16, 10, 16, 16)
+        root.setSpacing(12)
         tools = QHBoxLayout()
+        tools.setSpacing(8)
         root.addLayout(tools)
-        self.settings = QPushButton('设置')
+        portrait = QLabel()
+        portrait.setPixmap(avatar(role, 42))
+        tools.addWidget(portrait)
+        name = QLabel(self.client.name)
+        name.setObjectName('friendName')
+        tools.addWidget(name)
+        tools.addStretch()
+        self.settings = QPushButton(action_icon('sliders', 'chatMint'), ' 设置')
+        self.settings.setObjectName('preferences')
         self.settings.clicked.connect(self._settings)
         tools.addWidget(self.settings)
-        tools.addStretch()
-        self.clear = QPushButton('清空聊天')
+        self.clear = QPushButton(action_icon('trash', 'chatPeach'), ' 清空聊天')
+        self.clear.setObjectName('clearChat')
         self.clear.clicked.connect(self._clear)
         tools.addWidget(self.clear)
-        self.log = QTextEdit(readOnly=True)
-        self.log.setPlaceholderText('今天想聊点什么？' if role == 'yier' else '我在听，慢慢说。')
+        self.log = Conversation(role)
         root.addWidget(self.log, 1)
         self.note = QLabel()
-        self.note.setObjectName('note')
+        self.note.setObjectName('chatNote')
         self.note.setWordWrap(True)
         root.addWidget(self.note)
         row = QHBoxLayout()
         root.addLayout(row)
         self.entry = QLineEdit()
         self.entry.setMaxLength(4000)
-        self.entry.setPlaceholderText('回车发送，输入「记住：…」保存长期记忆')
+        self.entry.setAccessibleName('输入消息')
         self.entry.returnPressed.connect(self._submit)
         row.addWidget(self.entry, 1)
         self.send = QPushButton()
-        self.send.setObjectName('primary')
+        self.send.setObjectName('sendChat')
         self.send.clicked.connect(self._submit)
         row.addWidget(self.send)
         for button in self.findChildren(QPushButton):
             button.setAutoDefault(False)
+            button.setCursor(Qt.PointingHandCursor)
         self.client.answered.connect(self._answer)
         self.client.failed.connect(self._ready)
         self._ready()
@@ -196,11 +210,15 @@ class AssistantWindow(FramedDialog):
         self.clear.setEnabled(bool(self.client.history))
         configured = self.client.has_key()
         self.send.setText('发送' if configured else '设置')
-        hint = '发送时会附带人设、长期记忆与最近 6 轮对话' if configured else '首次使用，只需在设置中填写 DeepSeek API Key'
-        if configured and self.client.share_tasks and self.client.tasks:
-            hint = '发送时附带人设、记忆、最近 6 轮和待办摘要'
-        self.note.setText(message or ('本次对话保存失败，退出前请重试保存设置。' if self.client.unsaved else hint))
+        self.send.setIcon(action_icon('send' if configured else 'sliders', filled=True))
+        self.note.setText(message or ('本次对话保存失败，退出前请重试保存设置。' if self.client.unsaved else ''))
+        self.note.setVisible(bool(self.note.text()))
         self._render()
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        QTimer.singleShot(0, self.log.latest)
+        self.entry.setFocus()
 
     def _submit(self):
         if self.client.reply:
@@ -224,7 +242,8 @@ class AssistantWindow(FramedDialog):
             self.settings.setEnabled(False)
             self.clear.setEnabled(False)
             self.send.setText('停止')
-            self.note.setText(self.client.name + '正在思考…')
+            self.send.setIcon(action_icon('pause', filled=True))
+            self.note.hide()
             self._render(self.entry.text())
             self.client.ask(self.entry.text())
 
@@ -234,18 +253,7 @@ class AssistantWindow(FramedDialog):
         self.entry.setFocus()
 
     def _render(self, pending=None):
-        rows = []
         messages = list(self.client.history)
         if pending:
-            messages.append(dict(role='user', content=pending))
-        for message in messages:
-            mine = message['role'] == 'user'
-            label = '我' if mine else self.client.name
-            align = 'right' if mine else 'left'
-            background = theme.ACCENT_SOFT if mine else theme.BG
-            body = escape(message['content']).replace('\n', '<br>')
-            rows.append(f'<p align="{align}" style="color:{theme.TEXT_DIM}">{label}</p>'
-                        f'<table align="{align}" bgcolor="{background}" cellpadding="9">'
-                        f'<tr><td>{body}</td></tr></table><br>')
-        self.log.setHtml(''.join(rows))
-        self.log.verticalScrollBar().setValue(self.log.verticalScrollBar().maximum())
+            messages.append(dict(role='user', content=pending.strip()))
+        self.log.set_messages(messages)

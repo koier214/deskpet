@@ -32,5 +32,29 @@
     "timer_finished": "zhihu_557914631_001",
     "task_completed": "zhihu_557914631_002",
     "random": []
+  },
+  "idle_behavior": {
+    "enabled": true,
+    "patrol_mode": "nearby",
+    "patrol_radius": 140,
+    "patrol_step_px": 2,
+    "night_hours": [23, 6],
+    "yawn_after_s": 180,
+    "lie_after_s": 120,
+    "night_speedup": 0.5,
+    "micro_interval_s": [18, 35],
+    "pace_interval_s": [35, 70],
+    "actions": {
+      "awake": "idle_blink",
+      "micro": ["idle_look"],
+      "walk": null,
+      "walk_facing": "right",
+      "yawn": null,
+      "lie_down": null,
+      "lying": null,
+      "sleep": null,
+      "wake": null,
+      "focus": null
+    }
   }
 }

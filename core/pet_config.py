@@ -5,13 +5,22 @@ import math
 from pathlib import Path
 import re
 
-from PySide6.QtGui import QPixmap
+from PySide6.QtGui import QPixmap, QTransform
 from PySide6.QtCore import Qt
 
 from core import settings
 
 
 SCENES = ('idle', 'click', 'drag', 'message_received', 'timer_finished', 'task_completed', 'startup')
+IDLE_BEHAVIOR_KEYS = frozenset({
+    'enabled', 'patrol_mode', 'patrol_radius', 'patrol_step_px',
+    'night_hours', 'yawn_after_s', 'lie_after_s', 'night_speedup',
+    'micro_interval_s', 'pace_interval_s', 'actions',
+})
+IDLE_ACTION_SLOTS = frozenset({
+    'awake', 'micro', 'walk', 'walk_facing',
+    'yawn', 'lie_down', 'lying', 'sleep', 'wake', 'focus',
+})
 
 
 class Act:
@@ -26,6 +35,17 @@ class Act:
         self.frame_move = frame_move      # 单帧位移像素
         self.frame_refresh = frame_refresh # 每帧停留秒数
         self.anchor = anchor              # 锚点偏移 [x, y]
+        self._mirrored_images = None      # 水平镜像帧缓存（踱步反向复用）
+
+    def mirrored_images(self):
+        """按需生成并缓存水平镜像帧，避免播放循环里重复做图像变换。"""
+        if self._mirrored_images is None:
+            transform = QTransform().scale(-1, 1)
+            self._mirrored_images = [
+                img.transformed(transform, Qt.SmoothTransformation)
+                for img in self.images
+            ]
+        return self._mirrored_images
 
     @classmethod
     def init_act(cls, conf_param, pic_dict, scale, pet_name):
@@ -100,6 +120,7 @@ class PetConfig:
         self.entrances = {}            # 稳定方案 ID -> 名称、登场动作、配套待机
         self.entrance_id = None        # 下次启动选择；None 表示关闭登场
         self.startup = None            # 本次启动的有限动作
+        self.idle_behavior = None      # 可选待机状态机配置；None 表示沿用旧随机待机
 
     def action_for_scene(self, scene):
         """只读查询场景绑定；未绑定的自动场景不会播放。"""
@@ -205,8 +226,91 @@ class PetConfig:
             raise ValueError(f'{pet_name} 的随机动作组至少需要一个正权重')
         o.act_prob = [p / total if total > 0 else 0 for p in act_probs]
         o.act_name = act_names
+        o.idle_behavior = _parse_idle_behavior(pet_name, conf.get('idle_behavior'), act_dict)
 
         return o
+
+
+def _parse_idle_behavior(pet_name, raw, act_dict):
+    """解析并强校验可选的 idle_behavior；缺失时返回 None 保持旧角色兼容。"""
+    if raw is None:
+        return None
+    if not isinstance(raw, dict):
+        raise ValueError(f'{pet_name} 的 idle_behavior 必须是对象')
+    unknown = set(raw) - IDLE_BEHAVIOR_KEYS
+    if unknown:
+        raise ValueError(f'{pet_name} 的 idle_behavior 含未知字段：{sorted(unknown)}')
+
+    enabled = raw.get('enabled', True)
+    if not isinstance(enabled, bool):
+        raise ValueError(f'{pet_name} 的 idle_behavior.enabled 必须是布尔值')
+
+    patrol_mode = raw.get('patrol_mode', 'nearby')
+    if patrol_mode not in ('nearby', 'screen'):
+        raise ValueError(f'{pet_name} 的 idle_behavior.patrol_mode 必须是 nearby 或 screen')
+
+    def _num(field, default, *, min_val=0.0, strict=False, max_val=None):
+        val = raw.get(field, default)
+        if isinstance(val, bool) or not isinstance(val, (int, float)) or not math.isfinite(val):
+            raise ValueError(f'{pet_name} 的 idle_behavior.{field} 必须是有限数字')
+        if (val <= min_val if strict else val < min_val):
+            raise ValueError(f'{pet_name} 的 idle_behavior.{field} 超出允许范围')
+        if max_val is not None and val > max_val:
+            raise ValueError(f'{pet_name} 的 idle_behavior.{field} 超出允许范围')
+        return float(val)
+
+    def _range(field, default):
+        val = raw.get(field, default)
+        if not isinstance(val, (list, tuple)) or len(val) != 2:
+            raise ValueError(f'{pet_name} 的 idle_behavior.{field} 必须是两个数字的区间')
+        lo, hi = val
+        if (isinstance(lo, bool) or isinstance(hi, bool)
+                or not isinstance(lo, (int, float)) or not isinstance(hi, (int, float))
+                or not math.isfinite(lo) or not math.isfinite(hi)
+                or lo <= 0 or hi < lo):
+            raise ValueError(f'{pet_name} 的 idle_behavior.{field} 区间无效')
+        return (float(lo), float(hi))
+
+    night_hours = raw.get('night_hours', [23, 6])
+    if (not isinstance(night_hours, (list, tuple)) or len(night_hours) != 2
+            or any(isinstance(h, bool) or not isinstance(h, int) or not 0 <= h <= 23 for h in night_hours)):
+        raise ValueError(f'{pet_name} 的 idle_behavior.night_hours 必须是两个 0~23 的整数')
+
+    actions_raw = raw.get('actions', {})
+    if not isinstance(actions_raw, dict):
+        raise ValueError(f'{pet_name} 的 idle_behavior.actions 必须是对象')
+    unknown_slots = set(actions_raw) - IDLE_ACTION_SLOTS
+    if unknown_slots:
+        raise ValueError(f'{pet_name} 的 idle_behavior.actions 含未知槽位：{sorted(unknown_slots)}')
+
+    walk_facing = actions_raw.get('walk_facing', 'right')
+    if walk_facing not in ('right', 'left'):
+        raise ValueError(f'{pet_name} 的 idle_behavior.actions.walk_facing 必须是 right 或 left')
+
+    micro_raw = actions_raw.get('micro', [])
+    if not isinstance(micro_raw, list) or any(not isinstance(k, str) or k not in act_dict for k in micro_raw):
+        raise ValueError(f'{pet_name} 的 idle_behavior.actions.micro 包含不存在的动作')
+
+    actions = {'walk_facing': walk_facing, 'micro': list(micro_raw)}
+    for slot in ('awake', 'walk', 'yawn', 'lie_down', 'lying', 'sleep', 'wake', 'focus'):
+        key = actions_raw.get(slot)
+        if key is not None and (not isinstance(key, str) or key not in act_dict):
+            raise ValueError(f'{pet_name} 的 idle_behavior.actions.{slot} 引用了不存在的动作：{key}')
+        actions[slot] = key
+
+    return {
+        'enabled': enabled,
+        'patrol_mode': patrol_mode,
+        'patrol_radius': int(_num('patrol_radius', 140, min_val=0)),
+        'patrol_step_px': int(_num('patrol_step_px', 2, min_val=0, strict=True)),
+        'night_hours': (night_hours[0], night_hours[1]),
+        'yawn_after_s': _num('yawn_after_s', 180, min_val=0, strict=True),
+        'lie_after_s': _num('lie_after_s', 120, min_val=0, strict=True),
+        'night_speedup': _num('night_speedup', 0.5, min_val=0, strict=True, max_val=1.0),
+        'micro_interval_s': _range('micro_interval_s', [18, 35]),
+        'pace_interval_s': _range('pace_interval_s', [35, 70]),
+        'actions': actions,
+    }
 
 
 def save_entrance_choice(pet_name, entrance_id):

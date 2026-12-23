@@ -68,6 +68,7 @@ REST_PURPLE, REST_PURPLE_BG = '#7D5A44', '#F5EFE7'
 COMPLETE_GREEN, COMPLETE_GREEN_BG = '#15803D', STATUS_RUN_BG
 
 ACTION_COLORS = {
+    'chatMint': '#448477', 'chatPeach': '#D96950',
     'plan': ACCENT,
     'focus': '#15803D',
     'rest': '#7D5A44',
@@ -76,6 +77,7 @@ ACTION_COLORS = {
     'neutral': TEXT_DIM,
 }
 ACTION_BACKGROUNDS = {
+    'chatMint': '#E0F1E9', 'chatPeach': '#FCE6DD',
     'plan': ACCENT_SOFT,
     'focus': STATUS_RUN_BG,
     'rest': '#FAF6F0',
@@ -280,6 +282,40 @@ QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {
     height: 0px;
     background: transparent;
 }
+"""
+
+CHAT_PEACH = ACTION_COLORS['chatPeach']
+CHAT_MINT = ACTION_COLORS['chatMint']
+CHAT_SUN = '#FFB64D'
+CHAT_PET = '#FFE4D1'
+CHAT_ME = '#CFEAE2'
+COMPANION_QSS = SCROLLBAR_QSS + f"""
+QWidget {{ font: 14px "Microsoft YaHei UI"; color: {TEXT}; }}
+QLabel#friendName {{ font-size: 18px; font-weight: bold; color: {ACCENT_DARK}; }}
+QLabel#chatNote {{ color: {ACCENT}; font-size: 12px; }}
+QPushButton {{ border: none; border-radius: 12px; padding: 7px 10px; font-weight: 600; }}
+QPushButton#preferences {{ background: #E0F1E9; color: #346F62; }}
+QPushButton#preferences:hover {{ background: {CHAT_ME}; }}
+QPushButton#clearChat {{ background: #FCE6DD; color: #AB5143; }}
+QPushButton#clearChat:hover {{ background: #FFD5C6; }}
+QPushButton:disabled {{ color: {TEXT_DIM}; }}
+QScrollArea#conversation {{ border: 1px solid #F3DBCF; background: #FFF9F4; border-radius: 18px; }}
+QWidget#chatPage {{ background: transparent; }}
+QScrollBar:vertical {{ width: 9px; margin: 14px 2px 14px 0; background: transparent; }}
+QScrollBar::handle:vertical {{ background: #EBBCA8; border-radius: 3px; min-height: 34px; }}
+QScrollBar::handle:vertical:hover, QScrollBar::handle:vertical:pressed {{ background: {CHAT_PEACH}; }}
+QFrame#incoming {{ background: {CARD}; border: 1px solid #F2DDD1; border-radius: 14px; border-top-left-radius: 4px; }}
+QFrame#outgoing {{ background: #FFDFCE; border: 1px solid #FACCB9; border-radius: 14px; border-top-right-radius: 4px; }}
+QTextEdit {{ background: transparent; border: none; padding: 0; selection-background-color: {CHAT_MINT}; selection-color: {CARD}; }}
+QPushButton#fold, QPushButton#earlier {{ background: transparent; color: {CHAT_MINT}; font-size: 12px; padding: 2px 6px; }}
+QPushButton#earlier {{ background: #F4EAE1; color: {ACCENT}; }}
+QPushButton#jumpLatest {{ background: {CHAT_MINT}; color: {CARD}; font-size: 13px; border-radius: 16px; }}
+QPushButton#fold:hover, QPushButton#earlier:hover {{ color: {CHAT_PEACH}; }}
+QLineEdit {{ background: {CARD}; border: 1px solid {CARD_BORDER}; border-radius: 16px; padding: 9px 12px;
+    selection-background-color: {CHAT_MINT}; selection-color: {CARD}; }}
+QLineEdit:focus {{ border-color: #F1A187; }}
+QPushButton#sendChat {{ background: {CHAT_PEACH}; color: {CARD}; border-radius: 16px; padding: 10px 15px; }}
+QPushButton#sendChat:hover {{ background: #C75944; }}
 """
 
 _TPL = Template("""

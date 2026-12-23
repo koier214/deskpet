@@ -3,9 +3,10 @@
 关闭只收起，命令携带阶段令牌；不持有业务状态，完全订阅 TaskService 信号。
 """
 from PySide6.QtCore import Qt, Signal
+from PySide6.QtGui import QPainter
 from PySide6.QtWidgets import (
     QWidget, QLabel, QPushButton, QVBoxLayout, QHBoxLayout, QGridLayout, QSizePolicy,
-    QLineEdit, QSpinBox, QStackedLayout,
+    QLineEdit, QSpinBox, QStackedLayout, QStyle, QStyleOption,
 )
 from logic.task_filters import is_overdue
 from ui import theme
@@ -103,6 +104,16 @@ class FocusCard(QWidget):
         service.sig_task_removed.connect(self._on_task_changed)
         service.sig_investment_changed.connect(self._refresh_meta_only)
         self.refresh()
+
+    def paintEvent(self, event):
+        if not self._floating:
+            return super().paintEvent(event)
+        # 透明顶层窗口需显式绘制样式表背景，只让圆角外侧透出桌面。
+        option = QStyleOption()
+        option.initFrom(self)
+        painter = QPainter(self)
+        self.style().drawPrimitive(QStyle.PE_Widget, option, painter, self)
+        painter.end()
 
     def _build_compact_layout(self):
         """菜单底部单一横向焦点条：左（状态 + 任务名 + 投入），右（大号倒计时 + 核心按钮）。"""

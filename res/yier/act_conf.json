@@ -70,5 +70,17 @@
     "act_name": "微笑待机",
     "act_num": 1,
     "frame_refresh": 0.25
+  },
+  "idle_blink": {
+    "directory": "13_眨眼待机",
+    "act_name": "眨眼待机",
+    "act_num": 1,
+    "frame_refresh": 0.08333333333333333
+  },
+  "idle_look": {
+    "directory": "14_歪头张望",
+    "act_name": "歪头张望",
+    "act_num": 1,
+    "frame_refresh": 0.08333333333333333
   }
 }

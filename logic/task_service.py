@@ -75,6 +75,7 @@ class TaskService(QObject):
     sig_tasks_reordered = Signal()    # 内存次序已更新；保存失败仍保留次序并重试
     sig_memo_changed = Signal(str)    # 同角色的自由备注，与任务状态无关
     sig_memo_save_state = Signal(str)  # saved / pending / retry
+    sig_roam_changed = Signal(bool)    # 桌宠允许溜达开关变更
     sig_tick = Signal(str, int)       # task_id, remaining_s（每秒，高频热路径）
     sig_focus_changed = Signal()     # 阶段改变后安全读取 focus_snapshot()
     sig_focus_tick = Signal(str, int)  # round_id, remaining_s；只改文字
@@ -196,6 +197,17 @@ class TaskService(QObject):
     def set_sound_enabled(self, enabled):
         self._data['reminder_sound'] = bool(enabled)
         self._mark_dirty(immediate=True)
+
+    def roam_enabled(self):
+        return self._data.get('pet_roam_enabled', True) is True
+
+    def set_roam_enabled(self, enabled):
+        value = bool(enabled)
+        if self.roam_enabled() == value:
+            return
+        self._data['pet_roam_enabled'] = value
+        self._mark_dirty(immediate=True)
+        self.sig_roam_changed.emit(value)
 
     def set_deadline(self, task_id, value):
         task = self.task(task_id)

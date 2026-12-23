@@ -77,10 +77,15 @@ class InteractionWorker(QObject):
             self._build_expanded_frames(act)
             self._started_at = time.monotonic()
             self._timer.start(0)
+        elif len(act.images) > 1:
+            # 多帧拖拽动作（如「被拎起晃脚」）循环播放，直到松手 stop_interact
+            self._expanded_frames = list(act.images)
+            self._started_at = time.monotonic()
+            self._timer.start(0)
         else:
             self._expanded_frames = []
             self._timer.stop()
-            self._do_mousedrag()  # 拖拽只需显示一次静态帧，窗口位移由鼠标事件驱动
+            self._do_mousedrag()  # 单帧拖拽只需显示一次静态帧，零额外定时器
         self.sig_scene_started.emit(scene)
 
     def stop_interact(self):
@@ -134,13 +139,21 @@ class InteractionWorker(QObject):
             self.stop_interact()
 
     def _do_mousedrag(self):
-        """拖拽时只显示拖拽图片（窗口位移由 mouseMoveEvent 直接处理）"""
-        img = self._current_act.images[0]
+        """拖拽时显示单帧静态图，或在配置了多帧拖拽动作时按实际帧率循环播放。"""
+        act = self._current_act
+        if self._expanded_frames:
+            img = self._expanded_frames[self._playid % len(self._expanded_frames)]
+            self._playid += 1
+        else:
+            img = act.images[0]
         settings.previous_img = settings.current_img
         settings.current_img = img
-        act = self._current_act
         settings.previous_anchor = settings.current_anchor
         settings.current_anchor = [
             int(i * settings.tunable_scale) for i in act.anchor
         ]
         self.sig_setimg.emit()
+        if self._expanded_frames:
+            elapsed_ms = (time.monotonic() - self._started_at) * 1000
+            deadline_ms = self._playid * act.frame_refresh * 1000
+            self._timer.start(max(1, round(deadline_ms - elapsed_ms)))

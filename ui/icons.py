@@ -16,7 +16,16 @@ def action_icon(name, role='plan', filled=False):
     painter.setRenderHint(QPainter.Antialiasing)
     painter.scale(2, 2)
     painter.setPen(QPen(QColor(color), 1.8, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
-    if name == 'plus':
+    if name == 'send':
+        painter.drawPolyline([QPointF(2, 8), QPointF(18, 2), QPointF(12, 18),
+                              QPointF(9, 11), QPointF(2, 8)])
+        painter.drawLine(QPointF(9, 11), QPointF(18, 2))
+    elif name == 'sliders':
+        for x, y in ((7, 6), (13, 14)):
+            painter.drawLine(QPointF(2, y), QPointF(x - 2, y))
+            painter.drawLine(QPointF(x + 2, y), QPointF(18, y))
+            painter.drawEllipse(QPointF(x, y), 2, 2)
+    elif name == 'plus':
         painter.drawLine(QPointF(10, 4), QPointF(10, 16))
         painter.drawLine(QPointF(4, 10), QPointF(16, 10))
     elif name == 'play':

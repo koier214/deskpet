@@ -16,7 +16,11 @@ _PATHS = {
            'M20.5 10a1.6 1.6 0 1 0 .01 0M3 14C1 19 5 21 9 19Q11 18 14 19C19 21 22 17 18 14L15 11Q11 7 8 10Z'),
     '静音': 'M11 4 5 9H2v6h3l6 5zM16 9l6 6m0-6-6 6',
     '开启': 'M11 4 5 9H2v6h3l6 5zM15 8q4 4 0 8M18.5 4.5q7.5 7.5 0 15',
+    '溜达': ('M7.5 10.5c-1.4 0-2.5 1.3-2.5 3s1.1 3 2.5 3 2.5-1.3 2.5-3-1.1-3-2.5-3z'
+           'M16.5 7.5c-1.4 0-2.5 1.3-2.5 3s1.1 3 2.5 3 2.5-1.3 2.5-3-1.1-3-2.5-3z'
+           'M6.2 19.2c1 .8 2.6.8 3.6 0M15.2 16.2c1 .8 2.6.8 3.6 0'),
     '聊天': 'M21 11.5a9 8 0 0 1-9 8q-2 0-4-.7L3 21l1.6-5a9 8 0 1 1 16.4-4.5M8 12h.1m3.9 0h.1m3.9 0h.1',
+    '登录与联系人': 'M9 4a4 4 0 1 0 .01 0M2 20a7 6 0 0 1 14 0M16 5a3.5 3.5 0 0 1 0 7M17 14q5 1 5 6',
     '二维码扫描': 'M3 8V4q0-1 1-1h4m8 0h4q1 0 1 1v4M3 16v4q0 1 1 1h4m8 0h4q1 0 1-1v-4M3 12h18',
     '退出': 'M12 2v9M6.5 5.3a9 9 0 1 0 11 0',
     '右': 'M9 5l7 7-7 7', '左': 'M15 5l-7 7 7 7',
@@ -46,7 +50,7 @@ class MenuRow(QAbstractButton):
         self.setCursor(Qt.PointingHandCursor)
         self.setFocusPolicy(Qt.TabFocus)
         self.expanded = self.left = False
-        self.setCheckable(title == '声音')
+        self.setCheckable(title in ('声音', '溜达'))
 
     def enterEvent(self, event):
         self.entered.emit(self.text())
@@ -62,8 +66,15 @@ class MenuRow(QAbstractButton):
         if active:
             p.setBrush(QColor(theme.STATUS_PAUSE_BG if danger else theme.POPUP_HOVER))
             p.drawRoundedRect(self.rect(), 10, 10)
-        state = '开启' if self.isChecked() else '静音'
-        icon = state if name == '声音' else name
+        if name == '声音':
+            state = '开启' if self.isChecked() else '静音'
+            icon = state
+        elif name == '溜达':
+            state = '开启' if self.isChecked() else '暂停'
+            icon = '溜达'
+        else:
+            state = ''
+            icon = name
         color = theme.STATUS_PAUSE_TEXT if danger else theme.ACCENT
         p.drawPixmap(QRect(12, 11, 19, 19), _icon(icon, color))
         font = self.font()
@@ -79,7 +90,7 @@ class MenuRow(QAbstractButton):
             p.drawPixmap(QRect(173, 13, 15, 15), _icon('左' if self.left else '右', color))
         elif name == '二维码扫描':
             p.drawText(QRect(130, 0, 58, 41), Qt.AlignRight | Qt.AlignVCenter, 'Alt+Q')
-        elif name == '声音':
+        elif name in ('声音', '溜达'):
             p.drawText(QRect(104, 0, 44, 41), Qt.AlignRight | Qt.AlignVCenter, state)
             p.setPen(Qt.NoPen)
             p.setBrush(QColor(theme.ACCENT if self.isChecked() else theme.POPUP_OFF))
@@ -93,6 +104,8 @@ class PetMenu(QWidget):
     chosen = Signal(str)
     play = Signal(str)
     sound_changed = Signal(bool)
+    roam_changed = Signal(bool)
+    closed = Signal()
 
     def __init__(self, parent):
         super().__init__(parent, Qt.Popup | Qt.FramelessWindowHint | Qt.NoDropShadowWindowHint)
@@ -104,7 +117,7 @@ class PetMenu(QWidget):
         layout.setContentsMargins(7, 7, 7, 7)
         layout.setSpacing(0)
         self.rows = {}
-        for title in ('菜单', '动作', '声音', '聊天', '二维码扫描', '退出'):
+        for title in ('菜单', '动作', '声音', '溜达', '聊天', '登录与联系人', '二维码扫描', '退出'):
             if title in ('聊天', '退出'):
                 divider = QFrame()
                 divider.setObjectName('petDivider')
@@ -117,7 +130,7 @@ class PetMenu(QWidget):
             layout.addWidget(row)
             row.entered.connect(self._hover)
             row.clicked.connect(lambda checked, t=title: self._select(t, checked))
-        self.main.setFixedSize(216, 288)
+        self.main.setFixedSize(216, layout.sizeHint().height() + 2)
         self.grid = self._panel()
         self.grid.hide()
         self.tiles = {}
@@ -168,10 +181,11 @@ class PetMenu(QWidget):
             self.tiles[key] = tile
         self.grid.setFixedSize(layout.sizeHint())
 
-    def popup(self, point, actions, sound):
+    def popup(self, point, actions, sound, roam=True):
         self._collapse.stop()
         self._actions = actions
         self.rows['声音'].setChecked(sound)
+        self.rows['溜达'].setChecked(roam)
         screen = QApplication.screenAt(point) or QApplication.primaryScreen()
         self.area = screen.availableGeometry().adjusted(16, 16, -16, -20)
         x = max(self.area.left(), min(point.x(), self.area.right()+1-self.main.width()))
@@ -220,9 +234,16 @@ class PetMenu(QWidget):
         elif title == '声音':
             self._expand(False)
             self.sound_changed.emit(checked)
+        elif title == '溜达':
+            self._expand(False)
+            self.roam_changed.emit(checked)
         else:
             self.close()
             self.chosen.emit(title)
+
+    def hideEvent(self, event):
+        super().hideEvent(event)
+        self.closed.emit()
 
     def _play(self, key):
         self.close()

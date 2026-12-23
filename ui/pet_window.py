@@ -15,6 +15,7 @@ from logic.anim_worker import AnimationWorker
 from logic.global_hotkey import GlobalHotkey
 from logic.interact_worker import InteractionWorker
 from logic.pet_action_service import PetActionService
+from logic.pet_idle_service import PetIdleService
 from logic.task_service import TaskService
 from logic.session_events import SessionEvents
 from logic.usage_service import UsageService
@@ -24,6 +25,7 @@ from ui.chat_input_bubble import ChatInputBubble
 from ui.chat_window import ChatWindow
 from ui.history_window import HistoryWindow
 from ui.menu_panel import MenuPanel
+from ui.pet_cursor import closed_hand_cursor, open_hand_cursor
 from ui.task_bubble import TaskBubble
 from ui.focus_card import FocusCard
 
@@ -66,6 +68,10 @@ class PetWindow(QWidget):
         self._action_service.sig_action_requested.connect(self._play_pet_action)
         self._action_service.sig_preference_error.connect(
             lambda text: notice(self, '登场动画', text))
+        self._idle_service = PetIdleService(self.pet_conf, self._task_service, parent=self)
+        self._idle_service.sig_play_idle.connect(self._on_idle_clip)
+        self._idle_service.set_home_x(self.pos().x())
+        self._sync_idle_geometry()
         self._focus_card = None
         self._focus_requested = False
         self._dismissed_focus = None
@@ -175,6 +181,16 @@ class PetWindow(QWidget):
             int(self.pet_conf.width),
             int(self.pet_conf.height),
         )
+        self._apply_pet_cursor(dragging=False)
+
+    def _apply_pet_cursor(self, *, dragging=False):
+        """悬停显示张开大手，拖拽显示握紧大手。"""
+        dpr = float(self.devicePixelRatioF() or 1.0)
+        cursor = closed_hand_cursor(dpr) if dragging else open_hand_cursor(dpr)
+        self._cursor_mode = 'closed' if dragging else 'open'
+        self.setCursor(cursor)
+        if hasattr(self, 'label'):
+            self.label.setCursor(cursor)
 
     def _set_img(self):
         """将 settings.current_img 显示到 QLabel 上 (GUI 线程)"""
@@ -187,8 +203,40 @@ class PetWindow(QWidget):
         self.label.setPixmap(settings.current_img)
 
     def _move_window(self, dx, dy):
-        """窗口位移 (AnimationWorker 方向位移用)"""
-        self.move(self.pos().x() + dx, self.pos().y() + dy)
+        """窗口位移 (AnimationWorker 方向位移 / 待机踱步用)"""
+        if self._idle_service.enabled:
+            self._sync_idle_geometry()
+            target_x = self._idle_service.clamp_x(self.pos().x() + dx)
+            self.move(target_x, self.pos().y() + dy)
+            self._idle_service.on_moved(target_x)
+        else:
+            self.move(self.pos().x() + dx, self.pos().y() + dy)
+
+    def _sync_idle_geometry(self):
+        if not hasattr(self, '_idle_service'):
+            return
+        area = work_area(self)
+        self._idle_service.update_geometry(
+            self.pos().x(), self.width(), area.left(), area.right()
+        )
+
+    def _sync_idle_overlay_busy(self):
+        if not hasattr(self, '_idle_service'):
+            return
+        busy = any(
+            getattr(self, name, None) is not None and getattr(self, name).isVisible()
+            for name in (
+                '_task_bubble', '_chat_bubble', '_chat_input',
+                '_chat_window', '_focus_card', '_pet_menu',
+            )
+        )
+        self._idle_service.set_overlay_busy(busy)
+
+    def _on_idle_clip(self, token, action_id, loop, flip_x, step_x):
+        act = self.pet_conf.actions.get(action_id) or self.pet_conf.default
+        self._anim_worker.set_managed_clip(
+            token, act, loop=loop, flip_x=flip_x, step_x=step_x
+        )
 
     # ===================== 线程管理 =====================
     def _init_workers(self):
@@ -207,16 +255,24 @@ class PetWindow(QWidget):
         self._anim_thread.started.connect(self._anim_worker.run)
         self._anim_worker.sig_setimg.connect(self._set_img)
         self._anim_worker.sig_move.connect(self._move_window)
+        self._anim_worker.sig_clip_finished.connect(self._idle_service.on_clip_finished)
 
         # Interaction signals → GUI
         self._inter_worker.sig_setimg.connect(self._set_img)
         self._inter_worker.sig_act_finished.connect(self._resume_animation)
 
+        if self._idle_service.enabled:
+            self._anim_worker.enable_managed_mode(True)
+
         if self.pet_conf.startup is None:
+            if self._idle_service.enabled:
+                self._idle_service.start()
             self._anim_thread.start()
         else:
             # 首次可见前不启动待机线程，避免默认帧抢先闪现或消耗登场帧。
             self._anim_worker.pause()
+            if self._idle_service.enabled:
+                self._idle_service.set_paused(True)
 
     def showEvent(self, event):
         super().showEvent(event)
@@ -226,34 +282,48 @@ class PetWindow(QWidget):
 
     def _play_pet_scene(self, scene):
         """只负责播放接线；事件判定和动作选择归逻辑服务及角色配置。"""
+        if scene != 'startup':
+            self._idle_service.notify_user_active(scene)
         self._pause_animation()
         self._inter_worker.start_scene(scene)
 
     def _play_pet_action(self, action_id):
         """菜单手选动作与点击共用播放器，结束后沿用恢复待机接线。"""
+        self._idle_service.notify_user_active('manual')
         self._pause_animation()
         self._inter_worker.start_action(action_id)
 
     def _pause_animation(self):
         self._anim_worker.pause()
+        self._idle_service.set_paused(True)
 
     def _resume_animation(self):
         """交互结束后恢复待机动画"""
         settings.current_img = self.pet_conf.default.images[0]
         settings.current_anchor = [0, 0]
         self._set_img()
+        self._sync_idle_geometry()
+        self._sync_idle_overlay_busy()
+        self._idle_service.set_paused(False)
         self._anim_worker.resume()
         if not self._anim_thread.isRunning() and not getattr(self, '_quitting', False):
             self._anim_thread.start()
 
     # ===================== 鼠标事件 =====================
+    def enterEvent(self, event):
+        super().enterEvent(event)
+        if not getattr(self, '_is_dragging', False):
+            self._apply_pet_cursor(dragging=False)
+
     def mousePressEvent(self, event):
         if event.button() == Qt.RightButton:
+            self._idle_service.notify_user_active('context_menu')
             self._show_context_menu()
         elif event.button() == Qt.LeftButton:
             self._is_dragging = True
             self._drag_offset = event.globalPos() - self.pos()
             self._has_moved = False
+            self._apply_pet_cursor(dragging=True)
             self._action_service.trigger('drag')
             event.accept()
 
@@ -268,12 +338,15 @@ class PetWindow(QWidget):
     def mouseReleaseEvent(self, event):
         if event.button() == Qt.LeftButton:
             self._is_dragging = False
+            self._apply_pet_cursor(dragging=False)
             if not self._has_moved:
                 # 点击（没拖动）→ 播放交互动画
                 if not self._action_service.trigger('click'):
                     self._inter_worker.stop_interact()
             else:
-                # 拖动结束 → 停止交互，恢复待机
+                # 拖动结束 → 更新停放锚点，停止交互并恢复待机
+                self._idle_service.set_home_x(self.pos().x())
+                self._sync_idle_geometry()
                 self._inter_worker.stop_interact()
 
     # ===================== 右键菜单 =====================
@@ -291,16 +364,27 @@ class PetWindow(QWidget):
             self._pet_menu = PetMenu(self)
             self._pet_menu.chosen.connect(self._on_menu_choice)
             self._pet_menu.sound_changed.connect(self._task_service.set_sound_enabled)
+            self._pet_menu.roam_changed.connect(self._task_service.set_roam_enabled)
             self._pet_menu.play.connect(self._action_service.play_action)
+            self._pet_menu.closed.connect(self._sync_idle_overlay_busy)
         actions = [(key, name, self.pet_conf.actions[key].images)
                    for key, name in self._action_service.available_actions()]
-        self._pet_menu.popup(QCursor.pos(), actions, self._task_service.sound_enabled())
+        self._pet_menu.popup(
+            QCursor.pos(),
+            actions,
+            self._task_service.sound_enabled(),
+            self._task_service.roam_enabled(),
+        )
+        self._sync_idle_overlay_busy()
 
     def _on_menu_choice(self, choice):
         if choice == '菜单':
             self._open_menu_panel()
         elif choice == '聊天':
             self._open_assistant()
+        elif choice == '登录与联系人':
+            self._ensure_menu_panel()
+            self._menu_panel.account_tab().show_manager()
         elif choice == '二维码扫描':
             self._toggle_qr_scan()
         elif choice == '退出':
@@ -374,12 +458,14 @@ class PetWindow(QWidget):
         if busy or not self._focus_requested:
             if self._focus_card:
                 self._focus_card.hide()
+            self._sync_idle_overlay_busy()
             return
         if self._focus_card is None:
             self._focus_card = FocusCard(self._task_service, floating=True)
             self._focus_card.sig_dismissed.connect(self._dismiss_focus_card)
         self._focus_card.show()
         self._sync_focus_position()
+        self._sync_idle_overlay_busy()
 
     def _sync_focus_position(self):
         card = getattr(self, '_focus_card', None)
@@ -400,6 +486,7 @@ class PetWindow(QWidget):
             self._task_bubble.sig_focus_requested.connect(self._show_focus_card)
             self._task_bubble.show()
             self._sync_bubble_position()
+        self._sync_idle_overlay_busy()
 
     def _sync_bubble_position(self):
         if self._task_bubble is not None:
@@ -592,6 +679,7 @@ class PetWindow(QWidget):
         self._suspend_task_bubble()
         self._sync_chat_bubble_position()
         self._chat_bubble.show_message(text, duration_ms)
+        self._sync_idle_overlay_busy()
 
     def _show_chat_bubble(self, pair_id, sender, content, duration_ms=3000):
         """聊天消息气泡：白色=我说的，棕色=对方说的，标题写对方的名字。
@@ -605,6 +693,7 @@ class PetWindow(QWidget):
         self._chat_bubble.show_chat(content, mine=mine,
                                     who='' if mine else self._peer_name(pair_id),
                                     duration_ms=duration_ms)
+        self._sync_idle_overlay_busy()
 
     def _ensure_chat_bubble(self):
         """懒创建头顶气泡；卡片增删导致高度变化时重新锚定位置"""
@@ -616,6 +705,7 @@ class PetWindow(QWidget):
     def _on_chat_bubble_hidden(self):
         """聊天气泡消失 → 若无其他气泡占用头顶，恢复待办气泡"""
         self._restore_task_bubble_if_clear()
+        self._sync_idle_overlay_busy()
 
     def _suspend_task_bubble(self):
         """待办气泡与聊天/输入气泡互斥：隐藏它并记住"""
@@ -707,6 +797,7 @@ class PetWindow(QWidget):
             self._chat_input.raise_()
             self._chat_input.activateWindow()
             self._chat_input.focus_edit()
+        self._sync_idle_overlay_busy()
 
     def _sync_chat_input_position(self):
         """输入气泡悬浮在一二头顶"""
@@ -734,6 +825,7 @@ class PetWindow(QWidget):
             self._chat_window.focus_edit()
             if self._current_pair:
                 self._ws.query_history(self._current_pair, 50)
+        self._sync_idle_overlay_busy()
 
     def _ensure_chat_window(self):
         """懒加载聊天窗：第一次用到才建（AGENTS.md 的懒加载约定）"""
@@ -754,6 +846,7 @@ class PetWindow(QWidget):
         if self._chat_window is not None and self._chat_window.isVisible():
             self._chat_window.hide()
         self._restore_task_bubble_if_clear()
+        self._sync_idle_overlay_busy()
 
     def _sync_chat_window_position(self):
         """聊天窗放在一二头顶，并随一二移动；用户拖过标题条则按记住的偏移跟随"""
@@ -777,6 +870,7 @@ class PetWindow(QWidget):
             self._history_window.activateWindow()
             if self._current_pair:
                 self._ws.query_history(self._current_pair, 50)
+        self._sync_idle_overlay_busy()
 
     def moveEvent(self, event):
         """窗口移动时各个悬浮窗跟随（拖动一二、待机动画位移都会走到这里）"""
@@ -796,6 +890,8 @@ class PetWindow(QWidget):
         self._sync_overlays()
 
     def _sync_overlays(self):
+        self._sync_idle_geometry()
+        self._sync_idle_overlay_busy()
         self._sync_bubble_position()
         self._sync_focus_position()
         if self._chat_input is not None and self._chat_input.isVisible():
@@ -816,6 +912,7 @@ class PetWindow(QWidget):
         if self._assistant is not None:
             self._assistant.close()
         self._action_service.shutdown()
+        self._idle_service.shutdown()
         self._session_events.close()
         if self._focus_card:
             self._focus_card.close()

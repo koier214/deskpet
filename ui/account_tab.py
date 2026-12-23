@@ -148,6 +148,10 @@ class AccountTab(QWidget):
             self._values[key] = value
             row.addWidget(value, 1)
             profile.addWidget(card, 0, Qt.AlignHCenter)
+        self.manager_btn = QPushButton('登录与联系人')
+        self.manager_btn.setObjectName('addBtn')
+        self.manager_btn.clicked.connect(self.show_manager)
+        profile.addWidget(self.manager_btn, 0, Qt.AlignHCenter)
         profile.addStretch()
 
         self.manager = FramedDialog('登录与联系人', self)
@@ -178,6 +182,11 @@ class AccountTab(QWidget):
         outer.addWidget(self._scroll)
         self._apply_state()
         self.set_connected(False)       # 一开始还没连上：按钮先灰着，说清楚原因
+
+    def show_manager(self):
+        self.manager.showNormal()
+        self.manager.raise_()
+        self.manager.activateWindow()
 
     def _build_login(self):
         wrap = QWidget()
@@ -372,10 +381,14 @@ class AccountTab(QWidget):
         connected = bool(connected)
         self.apply_btn.setEnabled(connected)
         self.login_btn.setEnabled(connected)
-        if not connected and not self._logged_in:
-            self.login_hint.setText('正在连服务器…')
-        elif not connected:
-            self.login_hint.setText('连接断了，正在重连…')
+        self._refresh_login_hint()
+
+    def _refresh_login_hint(self):
+        if not self.login_btn.isEnabled():
+            self.login_hint.setText('连接断了，正在重连…' if self._logged_in else '正在连服务器…')
+        else:
+            self.login_hint.setText('注册新账号' if self._register_mode
+                                    else '登录后就能看到自己的连接码')
 
     # ---------- 状态切换 ----------
 
@@ -385,11 +398,10 @@ class AccountTab(QWidget):
         self.nickname_row.setVisible(self._register_mode)
         self.login_btn.setText('创建账号' if self._register_mode else '登录')
         self.switch_btn.setText('返回登录' if self._register_mode else '注册新账号')
+        self._refresh_login_hint()
 
     def _toggle_register(self):
         self._register_mode = not self._register_mode
-        self.login_hint.setText('注册新账号' if self._register_mode
-                                else '登录后就能看到自己的连接码')
         self._apply_state()
 
     # ---------- 按钮 ----------
